@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { API_URL } from './config'
+import { API_URL, CONTACT_EMAIL } from './config'
 import perspectives from './perspectives.json'
 import { caseStudies } from './caseStudies'
 
@@ -14,16 +14,16 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
   const promptsRef = useRef(null)
 
   const defaultPrompts = [
-    "Tell me about a recent project you worked on",
-    "How do you approach ambiguous problems?",
-    "What's your design process like?",
-    "What do you work on at Microsoft?",
-    "How do you work with engineers?"
+    "What does Grant do at Microsoft?",
+    "Is he a strong senior AI design hire?",
+    "How does he use AI in his work?",
+    "Walk me through the Storage Mover project",
+    "How does he work with engineers and PMs?"
   ]
   // Seed the prompts to what this role most wants to know
   const suggestedPrompts = (role && perspectives[role]?.askSeeds) || defaultPrompts
   // Where every answer points next
-  const contact = (role && perspectives[role]?.cta) || { label: 'Get in touch', href: 'mailto:grant.zou@outlook.com' }
+  const contact = (role && perspectives[role]?.cta) || { label: 'Get in touch', href: `mailto:${CONTACT_EMAIL}` }
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -107,7 +107,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
       setMessages(prev => [...prev, {
         role: 'assistant',
         plain: true,
-        content: "I'm Grant, a product designer at Microsoft Azure. I design for the moments where products technically work but still fail users. The API is currently unavailable — feel free to explore my portfolio or try again shortly."
+        content: `The AI guide can't be reached right now. The case studies below cover Grant's work, and you can email him at ${CONTACT_EMAIL}.`
       }])
     } finally {
       setIsLoading(false)
@@ -279,7 +279,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask me a question..."
+              placeholder="Ask about Grant's work…"
               disabled={isLoading}
               rows={1}
             />
@@ -314,8 +314,8 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
             </svg>
           </button>
           <div className="chat-title-wrapper">
-            <span className="chat-title">Chat with Grant's AI</span>
-            <span className="chat-disclaimer">gpt-4o-mini · numbers link to the source · may be incorrect</span>
+            <span className="chat-title">Ask about Grant's work</span>
+            <span className="chat-disclaimer">An AI guide (gpt-4o-mini) · answers only from this site · numbers link to the source</span>
           </div>
           <button className="clear-button" onClick={clearAndClose} aria-label="Clear chat">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -354,7 +354,14 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
                     })()}
                   </ol>
                 ) : (
-                  <div className="message-unsourced">No sources cited for this answer</div>
+                  // Nothing on the site backs this answer: hand the question to Grant.
+                  <div className="message-unsourced">
+                    Not covered on this site ·{' '}
+                    <a
+                      className="message-ask-grant"
+                      href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Question from your portfolio')}&body=${encodeURIComponent(messages[index - 1]?.role === 'user' ? messages[index - 1].content : '')}`}
+                    >Ask Grant directly →</a>
+                  </div>
                 )
               )}
             </div>
@@ -398,7 +405,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask a follow-up question..."
+            placeholder="Ask a follow-up…"
             disabled={isLoading}
             rows={1}
           />

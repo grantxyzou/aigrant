@@ -14,8 +14,8 @@ export const projects = [
     slug: 'bpm',
     name: 'BPM',
     description:
-      'A badminton club app I own end to end, from strategy to store build: sign-ups and waitlists, cost splitting, stringing, stats and multi-club support, on the web with iOS and Android in beta. I write the plans and design rules; AI coding agents write all the code.',
-    tags: ['0→1 Product', 'AI-native Workflow', 'Design Systems', 'Consumer App'],
+      'A badminton club app I own end to end, built entirely by AI agents from my plans. In weekly use on the web; iOS and Android in beta.',
+    tags: ['0→1 Product', 'AI-native Workflow', 'Design Systems'],
     // The app is invite-only, so it links to its case study instead.
     url: null,
     linkLabel: null,

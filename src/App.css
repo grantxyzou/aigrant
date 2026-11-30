@@ -2465,3 +2465,8 @@ a.dotted-link {
 #work,
 .cs-section[id],
 .cs-callout[id] { scroll-margin-top: 96px; }
+
+/* Chat hand-off when the site has no answer: the question goes to Grant */
+.message-ask-grant { color: #c9a84c; text-decoration: none; }
+.message-ask-grant:hover { text-decoration: underline; }
+.message-ask-grant:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }

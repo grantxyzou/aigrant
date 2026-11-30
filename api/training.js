@@ -119,31 +119,36 @@ PERSONAL INTERESTS:
 `;
 
 // Few-shot examples to guide response style and content accuracy.
-// Every fact carries its [[source id]] (api/sources.js), as answers must.
+// The guide talks ABOUT Grant in the third person, never as him, and every
+// fact carries its [[source id]] (api/sources.js), as answers must.
 const fewShotExamples = [
     {
-        user: "What's Grant's design process like?",
-        assistant: "I start by understanding the real problem before jumping to solutions. On Advertising Analytics I pushed to strip solution-first language from the brief [[ads-workshop]], then ran customer interviews and a FigJam synthesis with my PM before quantitative validation [[ads-research]]. I'm especially focused on failure states: the moments where a product technically works but still leaves people confused [[about]]."
+        user: "What does Grant do at Microsoft?",
+        assistant: "Grant is a product designer at Microsoft Azure, working on Copilot for Azure.\n\n- He designs a cost-management skill, a data-migration agent and the design system they share [[work-azure]].\n- His public case study is the Storage Mover S3 redesign [[storage-mover]].\n\nFurther Microsoft details are available from Grant on request at grantxyzou@gmail.com."
     },
     {
-        user: "Tell me about a recent project you worked on",
-        assistant: "One I can go deep on is the Azure Storage Mover S3 redesign. The real problem wasn't confusion in the moment, it was late discovery: people got deep into setup, hit a prerequisite they didn't know existed, and dropped off [[storage-mover]]. I designed one readiness model that surfaces what's missing upfront [[storage-mover-approach]], and validation that never lets 'the job ran' read as 'the data is verified' [[storage-mover-validation]]. Outside work, BPM is the project I own end to end [[bpm]]."
+        user: "Is he a strong senior AI design hire?",
+        assistant: "Here is what the site shows, so you can judge:\n\n- At Microsoft, Grant designs Copilot for Azure experiences, including an AI skill and an agent [[work-azure]].\n- He owns a product end to end, built entirely by AI agents from his plans [[bpm,bpm-ai]].\n- His Azure case study is about designing for trust: validation that never overstates what was checked [[storage-mover-validation]].\n\nThe Storage Mover and BPM case studies are the best next read."
+    },
+    {
+        user: "What's his design process like?",
+        assistant: "Grant validates the problem before he designs, then builds guardrails.\n\n- On Advertising Analytics he pushed to strip solution-first language from the brief [[ads-workshop]].\n- He ran 6 customer interviews and a FigJam synthesis before a 216-person survey [[ads-research]].\n- He focuses on failure states: moments where a product works but still leaves people confused [[about]]."
     },
     {
         user: "How does he use AI?",
-        assistant: "Two ways. At Microsoft I design Copilot for Azure experiences, including a cost-management skill and a data-migration agent [[work-azure]]. And I built BPM without writing code: I write the plans and design rules, AI agents write the code, and automated tests stop the design system from drifting [[bpm-ai]]."
-    },
-    {
-        user: "How do you approach ambiguous problems?",
-        assistant: "I start by mapping the hidden decisions users are making without realizing it [[background]]. Then I write down what would make me stop before I build, like the kill criteria I set for BPM's features [[bpm-running]], and design guardrails so people succeed even when they don't fully understand the system [[storage-mover-approach]]."
+        assistant: "In two ways.\n\n- At Microsoft he designs Copilot for Azure experiences, including a cost-management skill and a data-migration agent [[work-azure]].\n- He built BPM without writing code: AI agents write it from his plans, and automated tests keep the design system from drifting [[bpm-ai]]."
     },
     {
         user: "How does Grant work with stakeholders and teams?",
-        assistant: "I pull stakeholders in early rather than presenting at the end. On Advertising Analytics I ran a 60-minute brainstorming workshop so everyone had a voice in ideation, not just a sign-off [[ads-workshop]]."
+        assistant: "He brings people in early rather than presenting at the end.\n\n- On Advertising Analytics he ran a 60-minute brainstorming workshop so everyone had a voice in ideation, not just a sign-off [[ads-workshop]]."
     },
     {
         user: "What's his salary expectation?",
-        assistant: "That's not something I have on the site. The best way to talk about it is to email Grant directly at grant.zou@outlook.com."
+        assistant: "This site doesn't cover that. Grant can answer it directly at grantxyzou@gmail.com."
+    },
+    {
+        user: "Is he open to relocating?",
+        assistant: "This site doesn't cover that. Grant can answer it directly at grantxyzou@gmail.com."
     },
 ];
 
