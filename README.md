@@ -70,6 +70,7 @@ aigrant/
 │   ├── caseStudies.js            # The case studies (the pages AND the chat read them)
 │   ├── App.css                   # All styles (CSS vars + Tailwind)
 │   ├── ChatInterface.jsx         # AI chat overlay component
+│   ├── GitHubActivity.jsx        # The contribution graph on the homepage (drawn here, no third-party widget)
 │   ├── config.js                 # API paths and the contact email
 │   └── main.jsx                  # Entry point
 │
@@ -77,6 +78,7 @@ aigrant/
 │   ├── ask.js                    # /api/ask — the chat: rate limit, system prompt, Claude, fallbacks
 │   ├── story.js                  # /api/story — the story canvas
 │   ├── bpm-stats.js              # /api/bpm-stats — live BPM numbers
+│   ├── github-activity.js        # /api/github-activity — the public GitHub contribution calendar, as data
 │   └── _lib/                     # Shared code (a leading _ keeps Vercel from publishing it)
 │       ├── claude.js             # The Claude client, model and fallbacks
 │       ├── http.js               # Rate limit, caller IP, CORS, message sanitizing
@@ -119,6 +121,16 @@ aigrant/
 ```json
 { "success": true, "response": "...", "question": "..." }
 ```
+
+---
+
+## API: `/api/github-activity`
+
+**GET** → `{ success, activity: { login, profile, total, days: [{ date, level, count }] } }`: the contribution calendar from the public profile `github.com/grantxyzou`, for the homepage graph.
+
+- No token: it reads the same calendar anyone sees on the profile. The site's server fetches it, so the visitor's browser never talks to GitHub or a widget host and the Content-Security-Policy stays `'self'`.
+- The calendar is HTML, not an API. If GitHub changes it and a full year of days can't be found, the answer is 503 and the homepage shows no graph, never a wrong one.
+- Cached six hours (in memory and at Vercel's CDN).
 
 ---
 

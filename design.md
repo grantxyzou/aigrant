@@ -16,7 +16,7 @@ Reference for colors, typography, components, and interaction patterns.
 | Accent blue | `#5b8fff` | Links (replaced by mustard for tags) |
 | Mustard yellow | `#c9a84c` | Skill tags (border + text + bg wash) |
 | Court green | `#52a850` | Badminton dotted underline |
-| Border | `#3B3B3C` | Section dividers, experience borders |
+| Divider | `#3B3B3C` | Hairline rules between sections. Never an outline around a container (see Surfaces) |
 | Overlay bg | `rgba(255,255,255,0.07–0.08)` | Glass/frost surfaces |
 
 ---
@@ -37,11 +37,24 @@ Line heights: `1.4` (display) · `1.5` (body) · `22–24px` (experience text)
 
 ---
 
+## Surfaces
+
+**No container has an outline** (Grant, 2026-12-01: "I don't like the visual of a container with strokes. The elevation will set foreground and back apart"). A card, the chat, an input, a chip or a toggle is a lighter fill than the page, and a shadow lifts it. That covers gradient rings and inset highlight lines too: they are strokes by another name.
+
+| Height | Used by | Fill | Shadow |
+|---|---|---|---|
+| In the page | Case-study callout, live numbers, next-case-study card, GitHub graph, screenshots | `--surface` (`--surface-hover` on hover) | `--elev-card` |
+| Floating | Bio card (the same card on a phone, where it sits in the page's flow under the header), ask bar, chat card and sheet, tooltip | its own darker glass | `--elev-float` |
+
+The tokens are in `:root` in `src/App.css`. The lines that remain are not containers: the hairline rules between sections, and the gold bar beside a case study's summary. An input in use gets a brighter fill and a soft glow, not a ring; keyboard focus outlines (`:focus-visible`) stay, because they are how someone without a mouse sees where they are.
+
+---
+
 ## Layout
 
 ```
 NAV (sticky) ──────────────────────────────────────
- Grant Zou · ai product designer         [Resume↓] [toggle]
+ Grant Zou · a(i) product designer       [read as: recruiter · collaborator · client]
 
 ┌─── SIDEBAR (fixed/scrolls) ──┬─── MAIN (scrolls) ────────┐
 │ Bio text                      │ About blurb               │
@@ -75,8 +88,8 @@ Description text
 
 ### Skill Tag `.experience-tag`
 - Color: `#c9a84c`
-- Border: `1px solid rgba(201, 168, 76, 0.3)`
-- Background: `rgba(201, 168, 76, 0.07)`
+- No outline
+- Background: `rgba(201, 168, 76, 0.16)`
 - Font: IBM Plex Mono 12px
 - Padding: `3px 8px` · Radius: `4px`
 
@@ -104,7 +117,8 @@ Wraps any inline text with:
 
 ### Sticky Header
 - Scrolled state: triggered at `scrollY > 50`
-- Left: name + "ai product designer" badge
+- Backing when scrolled: the page colour and a 12px blur that both fade out over 40px below the header (`.header-sticky::before`, masked). No hard bottom edge: content dissolves as it passes under
+- Left: name + "a product designer". A semibold "ai" sits on top of the plain "a", invisible at the top of the page; as the page scrolls the two crossfade, and "ai" is fully there by the projects (BPM), where the AI work is. The slot is always as wide as the semibold "ai", so the line never changes width (`revealAi` in `src/App.jsx`, `.header-ai` in `src/App.css`)
 - Right: AI toggle (will become Perspectives segmented control)
 
 ---
@@ -142,6 +156,9 @@ Wraps any inline text with:
 | Hover (pointer devices) | Cards lift 2–3px; a link's arrow leans 4px toward where it goes | 0.2–0.4s |
 | Chat sheet | Slides up; on touch, follows the finger when dragged by its header, and closes if pulled 120px or flicked | 0.5s |
 | A source link in the chat | The page changes at once behind the sheet; the sheet sliding away reveals it | 0.5s |
+| Docked chat (every page, wherever the bio card is on the side: 769px and wider) | The ask bar sits at the bottom of the left column, under the bio card on the homepage. Clicking it grows it upward into a chat card, and the bio card rises by the same distance, so the two stay one column. Closing reverses it. In a window too short for both, the bio fades out while the chat is open. The card stays open while pages change beside it. Case studies keep the left column for it: their text starts where the homepage's does | 0.4s |
+| Chat on the phone layout (768px and narrower, bio card on top) | A centred bar along the bottom and the sheet below | — |
+| "a" → "ai" in the header | Only opacity: a plain "a" fades out as a semibold "ai" fades in over it, tied to how far the page has scrolled | follows the scroll |
 | Lens switch (read as …) | Copy crossfades; tags type in | 0.3s |
 | Footer line | Types once when scrolled into view | — |
 

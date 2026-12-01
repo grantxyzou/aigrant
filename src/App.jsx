@@ -7,6 +7,7 @@ import ChatInterface from './ChatInterface'
 import { CONTACT_EMAIL } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
+import GitHubActivity from './GitHubActivity'
 import { caseStudies } from './caseStudies'
 import { projects } from './projects'
 import { intro, bio, experience } from './profile'
@@ -52,16 +53,6 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
     )}
     <span className="tooltip-glass" aria-hidden="true">{tooltip}</span>
   </span>
-)
-
-// Phones: the same three links as the sidebar list, as one labelled row under
-// the bio. LinkedIn first: it is the one a hiring manager looks for.
-const SocialRowMobile = () => (
-  <div className="social-row-mobile">
-    <a href="https://www.linkedin.com/in/grantxyzou" target="_blank" rel="noopener noreferrer"><FaLinkedinIn aria-hidden="true" /> LinkedIn</a>
-    <a href="https://github.com/grantxyzou" target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" /> GitHub</a>
-    <a href="https://instagram.com/granitez" target="_blank" rel="noopener noreferrer"><FaInstagram aria-hidden="true" /> Instagram</a>
-  </div>
 )
 
 // The reading-lens switch. Rendered twice: in the header on wide screens, and
@@ -344,11 +335,33 @@ export default function App(){
   }
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
+    // The header reads "a product designer" at the top of the page. A
+    // semibold "ai" fades in over the plain "a" with the scroll and is fully
+    // there by the projects (BPM), where the AI work is. The slot is always
+    // the width of the semibold "ai", so the line never changes width; only
+    // opacity moves (--ai, read by .header-a and .header-ai-full).
+    const revealAi = () => {
+      const slot = document.querySelector('.header-ai')
+      if (!slot) return
+      const projectsSection = document.querySelector('.projects-section')
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      const atProjects = projectsSection
+        ? projectsSection.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.55
+        : maxScroll
+      const end = Math.max(1, Math.min(atProjects, maxScroll))
+      const progress = Math.min(1, Math.max(0, window.scrollY / end))
+      // Eased in, so the top of the page stays a plain "a" for a while.
+      slot.style.setProperty('--ai', Math.pow(progress, 1.5).toFixed(3))
     }
 
-    window.addEventListener('scroll', handleScroll)
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50)
+      revealAi()
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', revealAi)
+    revealAi()
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -373,6 +386,7 @@ export default function App(){
 
     return () => {
       window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', revealAi)
       observer.disconnect()
       clearTimeout(fallbackTimer)
     }
@@ -414,8 +428,8 @@ export default function App(){
           }}
           contactHref={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`About ${caseStudies[caseSlug].navLabel || caseStudies[caseSlug].title}`)}`}
         />
-        {/* The same Ask bar as the homepage. The shared key keeps one chat
-            (and its conversation) alive as the reader moves between pages. */}
+        {/* The same chat as the homepage. The shared key keeps one chat (and
+            its conversation) alive as the reader moves between pages. */}
         <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
       </>
     )
@@ -458,7 +472,10 @@ export default function App(){
                 <span className="header-name">Grant Zou</span>
               </div>
               <div className="header-title">
-                <div className="header-ai">ai</div>
+                <div className="header-ai">
+                  <span className="header-a" aria-hidden="true">a</span>
+                  <span className="header-ai-full">ai</span>
+                </div>
                 <div className="header-designer">product designer</div>
               </div>
             </div>
@@ -477,13 +494,16 @@ export default function App(){
 
         {/* Sidebar */}
         <div className="sidebar">
-          <div className="sidebar-bio rise" style={{ '--i': 1 }}>
+          {/* The bio and links are one glass card: floating over the page on
+              wide screens, the first thing in the page's flow on a phone. */}
+          <div className="sidebar-card rise" style={{ '--i': 1 }}>
+          <div className="sidebar-bio">
             <div className="bio-text">
               {bio.before}<TooltipLink href={BPM_CASE} tooltip="BPM case study" linkClass="dotted-link-court" onClick={(e) => { e.preventDefault(); navigate(BPM_CASE) }}>{bio.link}</TooltipLink>{bio.after}
             </div>
           </div>
           <SocialLinks />
-          <SocialRowMobile />
+          </div>
         </div>
 
         {/* Main Content */}
@@ -630,6 +650,9 @@ export default function App(){
               </div>
             </div>
 
+            {/* A year of shipping, from the public GitHub profile */}
+            <GitHubActivity style={{ '--i': 4 + experience.length }} />
+
             {/* The forward nudge: always there, worded for the active lens */}
             <a
               key={perspective || 'default'}
@@ -652,7 +675,8 @@ export default function App(){
         </div>
       </div>
 
-      {/* Ask — always available, seeded per active role */}
+      {/* Ask — always available, seeded per active role. It docks under the
+          bio card whenever the bio is on the side (see ChatInterface). */}
       <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
     </>
   )

@@ -62,15 +62,14 @@
   gap: 6px;
   padding: 22px 24px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--gz-border);
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: var(--elev-card); /* tokens: :root in App.css */
   text-decoration: none;
 }
 
 @media (hover: hover) {
   .cs-next:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(201, 168, 76, 0.45);
+    background: rgba(255, 255, 255, 0.075);
     transform: translateY(-2px);
   }
 }
@@ -263,9 +262,9 @@
 .cs-callout {
   margin-top: 40px;
   padding: 22px 24px;
-  border: 1px solid var(--gz-border);
   border-radius: 10px;
   background: var(--cs-card);
+  box-shadow: var(--elev-card); /* tokens: :root in App.css */
 }
 .cs-callout-label {
   color: var(--cs-accent);
@@ -291,9 +290,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(--gz-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(255, 255, 255, 0.03);
 }
 .cs-figure-caption {
   color: #6a6a6a;
@@ -320,7 +318,7 @@
   max-width: 240px;
   height: auto;
   border-radius: 10px;
-  border: 1px solid var(--gz-border);
+  box-shadow: var(--elev-card); /* tokens: :root in App.css */
 }
 .cs-figure-shots .cs-figure-caption {
   display: block;
@@ -356,9 +354,9 @@
 .cs-live {
   margin: 32px 0 0;
   padding: 16px 20px;
-  border: 1px solid var(--gz-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: var(--elev-card); /* tokens: :root in App.css */
 }
 .cs-live-label {
   display: flex;
@@ -394,4 +392,15 @@
 @media (max-width: 600px) {
   .cs-meta-row { flex-direction: column; gap: 0; }
   .cs-meta-row dt { flex-basis: auto; }
+}
+
+/* Docked chat (see "Docked chat" in App.css; same query). Where there is a
+   left column, the chat sits in it, so the case study's text starts where
+   the homepage's text does instead of in the middle of the window. */
+@media (min-width: 769px) {
+  .cs-page {
+    justify-content: flex-start;
+    padding-left: var(--ask-column);
+    padding-bottom: 96px; /* no bar along the bottom here */
+  }
 }

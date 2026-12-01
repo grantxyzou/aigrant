@@ -66,6 +66,14 @@ html, body {
   --dur-fast: 0.2s;
   --dur: 0.4s;
   --dur-slow: 0.6s;
+
+  /* Surfaces. No container on this site has an outline: a card is a lighter
+     fill than the page, and a shadow lifts it. Two heights: a card that sits
+     in the page, and one that floats over it (bio, chat, tooltip). */
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-hover: rgba(255, 255, 255, 0.075);
+  --elev-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.28);
+  --elev-float: 0 2px 8px rgba(0, 0, 0, 0.25), 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
 /* Base styles */
@@ -191,14 +199,40 @@ body {
   z-index: 100;
   width: 100%;
   padding: clamp(16px, 3vw, 40px) var(--page-padding) 0;
-  transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+  transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The header's backing, once the page has scrolled: the page colour and a
+   blur that both fade out below the header instead of ending on a hard edge.
+   It reaches --header-fade past the header's own bottom; the mask is what
+   makes the blur fade too (a plain backdrop-filter stops at a line). */
+.header-sticky::before {
+  --header-fade: 40px;
+  content: '';
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--header-fade)) 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 15, 15, 0.92) 0%,
+    rgba(16, 15, 15, 0.82) calc(100% - var(--header-fade)),
+    rgba(16, 15, 15, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.header-sticky.scrolled::before {
+  opacity: 1;
 }
 
 .header-sticky.scrolled {
   padding: clamp(10px, 1.5vw, 16px) var(--page-padding);
-  background: rgba(16, 15, 15, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 .header-sticky.scrolled .header-container {
@@ -277,14 +311,32 @@ body {
 }
 
 .header-ai {
-  opacity: 0.20;
+  /* One slot, two layers: a plain "a" and a semibold "ai" on top of each
+     other. The slot is as wide as the wider one, so "a product designer" and
+     "ai product designer" are the same width. App.jsx sets --ai (0 to 1)
+     from how far the page has scrolled toward the projects. */
+  display: inline-grid;
+  justify-items: start;
   color: #ABABAB;
   font-size: 24px;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 500;
   line-height: 31.20px;
-  word-wrap: break-word;
   transition: font-size 0.3s ease, line-height 0.3s ease;
+}
+
+.header-a,
+.header-ai-full {
+  grid-area: 1 / 1;
+}
+
+.header-a {
+  font-weight: 400;
+  opacity: calc(1 - var(--ai, 0));
+}
+
+.header-ai-full {
+  font-weight: 600;
+  opacity: var(--ai, 0);
 }
 
 .header-designer {
@@ -309,8 +361,7 @@ body {
   display: flex;
   align-items: center;
   gap: 2px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
   border-radius: 20px;
   padding: 3px;
 }
@@ -349,9 +400,8 @@ body {
 }
 
 .perspectives-option.active {
-  background: rgba(201, 168, 76, 0.12);
+  background: rgba(201, 168, 76, 0.16);
   color: #c9a84c;
-  border: 1px solid rgba(201, 168, 76, 0.25);
 }
 
 /* Crossfade on perspective-driven content */
@@ -480,8 +530,7 @@ a.dotted-link {
   background: rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   border-radius: 8px;
   font-size: 12px;
   font-family: 'IBM Plex Mono', monospace;
@@ -831,8 +880,8 @@ a.dotted-link {
   gap: 8px;
 }
 .chat-forward-link {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid #3B3B3C;
+  background: rgba(255, 255, 255, 0.07);
+  border: none;
   border-radius: 6px;
   padding: 6px 12px;
   color: rgba(255, 255, 255, 0.8);
@@ -842,10 +891,9 @@ a.dotted-link {
   text-decoration: none;
   transition: background 0.15s ease;
 }
-.chat-forward-link:hover { background: rgba(255, 255, 255, 0.08); }
+.chat-forward-link:hover { background: rgba(255, 255, 255, 0.11); }
 .chat-forward-cta {
   background: rgba(201, 168, 76, 0.16);
-  border-color: rgba(201, 168, 76, 0.3);
   color: #c9a84c;
 }
 .chat-forward-cta:hover { background: rgba(201, 168, 76, 0.24); }
@@ -901,27 +949,26 @@ a.dotted-link {
 .story-rail-prompts { display: flex; flex-direction: column; gap: 8px; }
 .story-rail-chip {
   text-align: left;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid #3B3B3C;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
   border-radius: 8px;
   padding: 10px 12px;
   color: rgba(255, 255, 255, 0.82);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 13px;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease;
 }
 .story-rail-chip:hover:not(:disabled) {
-  background: rgba(201, 168, 76, 0.12);
-  border-color: rgba(201, 168, 76, 0.3);
+  background: rgba(201, 168, 76, 0.14);
 }
 .story-rail-chip:disabled { opacity: 0.5; cursor: default; }
 .story-rail-input { display: flex; gap: 8px; margin-top: auto; }
 .story-rail-input input {
   flex: 1;
   min-width: 0;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid #3B3B3C;
+  background: rgba(255, 255, 255, 0.07);
+  border: none;
   border-radius: 8px;
   padding: 10px 12px;
   color: #e8e4dc;
@@ -1033,17 +1080,17 @@ a.dotted-link {
 /* "Go deeper" under a chat answer that cites a case study */
 .message-story { margin-top: 4px; }
 .message-story-link {
-  border: 1px solid rgba(201, 168, 76, 0.3);
+  border: none;
   border-radius: 6px;
   padding: 4px 10px;
-  background: rgba(201, 168, 76, 0.1);
+  background: rgba(201, 168, 76, 0.14);
   color: #c9a84c;
   font: inherit;
   font-size: 13px;
   text-align: left;
   cursor: pointer;
 }
-.message-story-link:hover { background: rgba(201, 168, 76, 0.18); }
+.message-story-link:hover { background: rgba(201, 168, 76, 0.22); }
 .message-story-link:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
 
 @media (max-width: 860px) {
@@ -1202,6 +1249,12 @@ a.dotted-link {
     padding: 4px 6px;
   }
 
+  /* The narrowest phones: the three words need every pixel of the row. */
+  @media (max-width: 360px) {
+    .perspectives-row-mobile .perspectives-label { padding: 0 2px 0 6px; }
+    .perspectives-row-mobile .perspectives-option { font-size: 11px; letter-spacing: 0; padding: 4px 2px; }
+  }
+
   .header-title { white-space: nowrap; }
 
   /* Scrolled: name and title share one line, so the bar stays slim. */
@@ -1239,11 +1292,6 @@ a.dotted-link {
     border-top: none;
     gap: 0;
     order: 0;
-  }
-
-  /* Hide social links inside sidebar on mobile — they appear in footer instead */
-  .sidebar .social-link {
-    display: none;
   }
 
   .sidebar .sidebar-bio {
@@ -1433,32 +1481,6 @@ a.dotted-link {
   word-wrap: break-word;
 }
 
-/* Social links as one labelled row under the bio. Phones only: wide screens
-   show the full list in the sidebar. Declared before the phone rules below
-   would be overridden by them, so the phone rule lives in the same block. */
-.social-row-mobile { display: none; }
-
-@media (max-width: 768px) {
-  .social-row-mobile {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 20px;
-    margin: 0 0 8px;
-  }
-
-  .social-row-mobile a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px; /* a comfortable tap */
-    color: #E2E1F0;
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    text-decoration: none;
-  }
-}
-
 /* Typewriter Effect */
 .typewriter {
   position: relative;
@@ -1570,8 +1592,8 @@ a.dotted-link {
     min-height: 40px;
     padding: 0 14px 0 8px;
     border-radius: 999px;
-    border: 1px solid #3B3B3C;
-    background: rgba(30, 29, 29, 0.95);
+    background: rgba(44, 43, 43, 0.96);
+    box-shadow: var(--elev-card);
     color: #e8e4dc;
     font-family: 'IBM Plex Sans', sans-serif;
     font-size: 13px;
@@ -1598,6 +1620,7 @@ a.dotted-link {
   background: rgba(59, 59, 60, 0.3);
   border-radius: 24px;
   padding: 12px 12px 12px 20px;
+  box-shadow: var(--elev-float);
   transition: box-shadow 0.2s ease;
   position: relative;
   z-index: 1;
@@ -1614,86 +1637,50 @@ a.dotted-link {
   }
 }
 
-/* Shimmer border effect */
+/* A soft glow behind the bar: it comes up once to point at the chat, then
+   goes. No ring around the bar; the fill and its shadow lift it. */
 .chat-input-container::before {
   content: '';
   position: absolute;
-  top: -1px;
-  left: -1px;
-  right: -1px;
-  bottom: -1px;
-  border-radius: 25px;
-  background: linear-gradient(
-    90deg,
-    #3B3B3C 0%,
-    #657E95 25%,
-    #8FA2B0 50%,
-    #BEB293 75%,
-    #3B3B3C 100%
-  );
-  background-size: 300% 100%;
-  /* Glows in once to point at the chat, then rests. */
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 30px rgba(143, 162, 176, 0.5), 0 0 60px rgba(190, 178, 147, 0.3);
   animation: inputGlowEntrance 1.5s ease-in-out 0.3s forwards;
   z-index: -1;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
 @keyframes inputGlowEntrance {
-  0% {
-    opacity: 0;
-    box-shadow: none;
-  }
-  40% {
-    opacity: 1;
-    box-shadow: 0 0 30px rgba(143, 162, 176, 0.6), 0 0 60px rgba(190, 178, 147, 0.4);
-  }
-  70% {
-    opacity: 1;
-    box-shadow: 0 0 25px rgba(143, 162, 176, 0.5), 0 0 50px rgba(190, 178, 147, 0.3);
-  }
-  100% {
-    opacity: 0.6;
-    box-shadow: none;
-  }
+  0% { opacity: 0; }
+  40% { opacity: 1; }
+  70% { opacity: 0.8; }
+  100% { opacity: 0; }
 }
 
-/* Inner background to cover the gradient except the border */
+/* The bar's fill. */
 .chat-input-container::after {
   content: '';
   position: absolute;
-  top: 1px;
-  left: 1px;
-  right: 1px;
-  bottom: 1px;
-  border-radius: 23px;
-  background: rgba(30, 29, 29, 0.95);
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(38, 37, 37, 0.96);
   z-index: -1;
+  transition: background 0.2s ease;
 }
 
-.chat-input-container:focus-within::before {
-  opacity: 1;
-  animation: none;
-  background: #657E95;
+/* In use: the fill brightens and a soft glow spreads; no ring. */
+.chat-input-container:focus-within::after {
+  background: rgba(46, 45, 45, 0.98);
 }
 
 .chat-input-container:focus-within {
-  box-shadow: 0 0 0 2px rgba(101, 126, 149, 0.2);
+  box-shadow: var(--elev-float), 0 0 24px rgba(143, 162, 176, 0.18);
 }
 
 /* When prompts popup is open - flatten top corners to connect */
 .chat-input-container.prompts-open {
   border-radius: 0 0 24px 24px;
-}
-
-.chat-input-container.prompts-open::before {
-  border-radius: 0 0 25px 25px;
-  top: 0;
-}
-
-.chat-input-container.prompts-open::after {
-  border-radius: 0 0 23px 23px;
-  top: 0;
 }
 
 .chat-input-container textarea {
@@ -1767,7 +1754,8 @@ a.dotted-link {
 
 /* Prompts Popup */
 .prompts-popup {
-  background: rgba(30, 29, 29, 0.98);
+  background: rgba(38, 37, 37, 0.98);
+  box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.35);
   border-radius: 24px 24px 0 0;
   padding: 12px 8px 8px;
   display: flex;
@@ -1778,39 +1766,6 @@ a.dotted-link {
   position: relative;
 }
 
-/* Shimmer border for popup */
-.prompts-popup::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  right: -1px;
-  bottom: 0;
-  border-radius: 25px 25px 0 0;
-  background: linear-gradient(
-    90deg,
-    #3B3B3C 0%,
-    #657E95 25%,
-    #8FA2B0 50%,
-    #BEB293 75%,
-    #3B3B3C 100%
-  );
-  background-size: 300% 100%;
-  z-index: -1;
-  opacity: 0.6;
-}
-
-.prompts-popup::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  left: 1px;
-  right: 1px;
-  bottom: 0;
-  border-radius: 23px 23px 0 0;
-  background: rgba(30, 29, 29, 0.98);
-  z-index: -1;
-}
 
 @keyframes promptsSlideUp {
   from {
@@ -1968,8 +1923,7 @@ a.dotted-link {
   transform: translateY(0);
   box-shadow: 
     0 -10px 60px rgba(0, 0, 0, 0.5),
-    0 -5px 30px rgba(143, 162, 176, 0.1),
-    inset 0 1px 0 rgba(143, 162, 176, 0.1);
+    0 -5px 30px rgba(143, 162, 176, 0.1);
 }
 
 .chat-overlay-header {
@@ -1979,7 +1933,7 @@ a.dotted-link {
   justify-content: space-between;
   padding: 16px 40px;
   touch-action: none; /* the header is the sheet's drag handle */
-  border-bottom: 1px solid #3B3B3C;
+  background: rgba(255, 255, 255, 0.03); /* a band, not a rule, sets it off */
   flex-shrink: 0;
   width: 100%;
   box-sizing: border-box;
@@ -2133,8 +2087,7 @@ a.dotted-link {
   color: white;
   border-bottom-right-radius: 6px;
   box-shadow: 
-    0 2px 10px rgba(101, 126, 149, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    0 2px 10px rgba(101, 126, 149, 0.15);
 }
 
 .chat-overlay-messages .message.assistant .message-content {
@@ -2145,37 +2098,8 @@ a.dotted-link {
   );
   color: #E2E1F0;
   border-bottom-left-radius: 6px;
-  box-shadow: 
-    0 2px 10px rgba(27, 50, 77, 0.2),
-    inset 0 1px 0 rgba(143, 162, 176, 0.08);
+  box-shadow: 0 2px 10px rgba(27, 50, 77, 0.2);
   position: relative;
-}
-
-/* Subtle glow effect on assistant messages */
-.chat-overlay-messages .message.assistant .message-content::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    rgba(143, 162, 176, 0.2) 0%,
-    transparent 50%,
-    rgba(190, 178, 147, 0.1) 100%
-  );
-  -webkit-mask: 
-    linear-gradient(#fff 0 0) content-box, 
-    linear-gradient(#fff 0 0);
-  mask: 
-    linear-gradient(#fff 0 0) content-box, 
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
 }
 
 /* Typing Indicator */
@@ -2214,7 +2138,6 @@ a.dotted-link {
 /* Input inside Overlay */
 .chat-overlay-input {
   padding: 16px calc((100% - 700px) / 2 + 20px) 24px;
-  border-top: 1px solid #3B3B3C;
   display: flex;
   gap: 12px;
   align-items: flex-end;
@@ -2232,8 +2155,8 @@ a.dotted-link {
 
 .chat-overlay-input textarea {
   flex: 1;
-  background: rgba(27, 50, 77, 0.2);
-  border: 1px solid rgba(101, 126, 149, 0.3);
+  background: rgba(101, 126, 149, 0.16);
+  border: none;
   border-radius: 20px;
   padding: 12px 18px;
   color: white;
@@ -2243,15 +2166,17 @@ a.dotted-link {
   resize: none;
   min-height: 24px;
   max-height: 120px;
-  transition: all 0.2s ease;
+  /* Named properties, not "all": the docked card shows itself with
+     visibility, and "all" made this box inherit that a beat late, so it
+     could not take the cursor when the card opened. */
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* In use: a brighter fill and a soft glow, no ring. */
 .chat-overlay-input textarea:focus {
   outline: none;
-  border-color: rgba(143, 162, 176, 0.5);
-  box-shadow: 
-    0 0 0 2px rgba(143, 162, 176, 0.1),
-    0 0 20px rgba(143, 162, 176, 0.1);
+  background: rgba(101, 126, 149, 0.24);
+  box-shadow: 0 0 20px rgba(143, 162, 176, 0.14);
 }
 
 .chat-overlay-input textarea::placeholder {
@@ -2264,7 +2189,7 @@ a.dotted-link {
     rgba(101, 126, 149, 0.3) 0%,
     rgba(143, 162, 176, 0.2) 100%
   );
-  border: 1px solid rgba(143, 162, 176, 0.3);
+  border: none;
   border-radius: 50%;
   width: 44px;
   height: 44px;
@@ -2283,7 +2208,6 @@ a.dotted-link {
     rgba(143, 162, 176, 0.4) 0%,
     rgba(190, 178, 147, 0.3) 100%
   );
-  border-color: rgba(143, 162, 176, 0.5);
   box-shadow: 0 0 20px rgba(143, 162, 176, 0.3);
   transform: scale(1.05);
 }
@@ -2452,8 +2376,6 @@ a.dotted-link {
   object-fit: cover;
   object-position: top;
   border-radius: 12px 12px 0 0;
-  border: 1px solid #3B3B3C;
-  border-bottom: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
   transition: transform var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
@@ -2561,10 +2483,12 @@ html[data-nav="forward"]::view-transition-new(root) { animation-name: page-in-fo
 html[data-nav="back"]::view-transition-old(root) { animation-name: page-out-back; animation-duration: 0.22s; }
 html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back; animation-duration: 0.5s; }
 
-/* The Ask bar belongs to the window, not to a page: it stays put while the
-   page changes beneath it. */
+/* The chat belongs to the window, not to a page: the bar, and the open card
+   beside the page, stay put while the page changes. */
 .chat-input-bar { view-transition-name: ask-bar; }
-::view-transition-group(ask-bar) { animation-duration: 0s; }
+.chat-overlay { view-transition-name: ask-card; }
+::view-transition-group(ask-bar),
+::view-transition-group(ask-card) { animation-duration: var(--dur); animation-timing-function: var(--ease-spring); }
 
 /* Arrival: the first page a visitor lands on settles in once, top to bottom,
    60ms apart. Moving between pages afterwards uses the page transition. */
@@ -2576,7 +2500,10 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 .cs-arrive .cs-back,
 .cs-arrive .cs-hero,
 .cs-arrive .cs-body-blocks {
-  animation: rise-in var(--dur-slow) var(--ease-spring) both;
+  /* "backwards", not "both": hidden while it waits its turn, then it lets go,
+     so nothing else that moves the element (the docked chat moves the bio
+     card) has to fight a finished animation. */
+  animation: rise-in var(--dur-slow) var(--ease-spring) backwards;
   animation-delay: calc(var(--i, 0) * 60ms + 60ms);
 }
 
@@ -2593,8 +2520,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 .chat-forward-link,
 .prompt-chip,
 .notfound-links a,
-.experience-view-work,
-.social-row-mobile a {
+.experience-view-work {
   transition:
     transform var(--dur-fast) var(--ease-spring),
     background-color var(--dur-fast) ease,
@@ -2612,8 +2538,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 .prompt-chip:active { transform: scale(0.97); }
 
 .notfound-links a:active,
-.experience-view-work:active,
-.social-row-mobile a:active { opacity: 0.6; }
+.experience-view-work:active { opacity: 0.6; }
 
 @media (hover: hover) {
   .role-cta:hover { transform: translateY(-1px); }
@@ -2654,6 +2579,322 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 @media (max-width: 768px) {
   .role-cta { margin-top: 16px; }
+}
+
+/* The sidebar as a floating glass card: the bio and links lifted off the page,
+   in the same frosted material as the tooltip and the Ask bar. */
+.sidebar-card {
+  width: 100%;
+  padding: 22px 24px 12px;
+  border-radius: 18px;
+  background: rgba(40, 39, 39, 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--elev-float);
+}
+
+.sidebar-card .sidebar-bio { padding: 0 0 10px; }
+.sidebar-card .social-link { padding: 10px 0; }
+
+/* Phones: the same card, in the page's flow under the header. */
+@media (max-width: 768px) {
+  .sidebar { padding-bottom: 24px; }
+  .sidebar-card { padding: 20px 20px 8px; }
+  .sidebar-card .social-link { min-height: 44px; } /* a comfortable tap */
+}
+
+/* The chat's empty state: the questions people usually start with. */
+.chat-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: auto 0 0; /* sits at the bottom of the card, by the input */
+}
+
+.chat-empty-label {
+  padding: 0 16px 6px;
+  color: rgba(255, 255, 255, 0.45);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chat-empty-prompt { white-space: normal; }
+
+/* Docked chat — every page, at the widths where there is a left column (the
+   bio card is on the side, not on top). Narrower than this, the phone layout,
+   the chat is the centred bar along the bottom and a sheet.
+   The bar sits at the bottom of the left column, under the bio card on the
+   homepage. Clicking it grows it into a chat card of height --ask-h (set by
+   ChatInterface, which knows the window and the bio card), and the bio card
+   moves up by the same amount, so the two read as one column. The query must
+   match DOCK_QUERY there. */
+@media (min-width: 769px) {
+  :root {
+    /* The left column: 280px wide up to 1280px, 368px beyond (see .sidebar),
+       less its 10px of right padding. */
+    --ask-left: var(--page-padding);
+    --ask-width: 270px;
+    --ask-bar-h: 64px;
+    --ask-bottom: 24px;
+    /* Where the homepage's text starts (.main-container's margin plus
+       .content's padding), for pages that have no bio card but keep the
+       column for the chat. */
+    --ask-column: calc(var(--page-padding) + 300px + var(--content-padding));
+  }
+
+  @media (min-width: 1281px) {
+    :root {
+      --ask-left: max(var(--page-padding), calc((100vw - 1212px) / 2));
+      --ask-width: 358px;
+      --ask-column: calc(max(0px, (100vw - 1212px) / 2) + var(--page-padding) + 388px + var(--content-padding));
+    }
+  }
+
+  /* The bar: a pill the width of the column, no full-width fade behind it. */
+  .chat-input-bar.ask-docked {
+    left: var(--ask-left);
+    right: auto;
+    bottom: var(--ask-bottom);
+    width: var(--ask-width);
+    padding: 0;
+    background: none;
+    z-index: 60;
+  }
+  .chat-input-bar.ask-docked.hidden { transform: none; }
+  .chat-input-bar.ask-docked .chat-input-wrapper { max-width: none; }
+  .chat-input-bar.ask-docked .chat-input-container { min-height: var(--ask-bar-h); cursor: text; }
+  .chat-input-bar.ask-docked .expand-chat-button { display: none; }
+
+  /* The card: the same place and width as the bar, growing upward. */
+  .chat-overlay.ask-docked {
+    left: var(--ask-left);
+    right: auto;
+    bottom: var(--ask-bottom);
+    width: var(--ask-width);
+    height: var(--ask-bar-h);
+    border-radius: 24px;
+    background: rgba(34, 33, 33, 0.94);
+    transform: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 61;
+    transition:
+      height var(--dur) var(--ease-spring),
+      opacity var(--dur-fast) ease,
+      visibility 0s linear var(--dur);
+  }
+  .chat-overlay.ask-docked.open {
+    height: var(--ask-h, 420px);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    box-shadow: var(--elev-float);
+    transition: height var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
+  }
+
+  /* A card's worth of chrome, not a sheet's. */
+  .chat-overlay.ask-docked .chat-overlay-header { padding: 12px 10px; gap: 4px; touch-action: auto; }
+  .chat-overlay.ask-docked .chat-title-wrapper { flex: 1; min-width: 0; text-align: center; }
+  .chat-overlay.ask-docked .chat-title { font-size: 14px; }
+  .chat-overlay.ask-docked .chat-disclaimer { line-height: 1.3; }
+  .chat-overlay.ask-docked .chat-overlay-messages { padding: 16px 14px; gap: 12px; }
+  .chat-overlay.ask-docked .chat-overlay-messages .message { max-width: 94%; }
+  .chat-overlay.ask-docked .chat-forward { padding: 10px 14px; }
+  .chat-overlay.ask-docked .chat-overlay-input { padding: 10px 10px 12px 14px; gap: 8px; }
+  /* The starter questions have to fit a small card with their label showing:
+     tighter rows, and four of them rather than five. */
+  .chat-overlay.ask-docked .chat-empty-label { padding: 0 12px 4px; }
+  .chat-overlay.ask-docked .chat-empty-prompt { padding: 7px 12px; line-height: 1.35; }
+  .chat-overlay.ask-docked .chat-empty-prompt:nth-of-type(n + 5) { display: none; }
+
+  /* The bio card leaves room for the bar, and moves up with the card. */
+  .sidebar { padding-bottom: calc(var(--ask-bottom) + var(--ask-bar-h) + 12px); }
+  .sidebar-card {
+    transition: transform var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
+  }
+  html[data-ask="open"] .sidebar-card { transform: translateY(calc(var(--ask-bar-h) - var(--ask-h))); }
+  /* Too short a window for both: the bio steps aside while the chat is open. */
+  html[data-ask="solo"] .sidebar-card { opacity: 0; pointer-events: none; transform: translateY(-16px); }
+
+  /* No bar along the bottom here, so the page needs less room at its end. */
+  .responsive-container { padding-bottom: 96px; }
+
+  /* The narrower left column (up to 1280px): the placeholder has to fit on
+     one line in the bar and in the card's text box. */
+  @media (max-width: 1280px) {
+    .chat-input-bar.ask-docked .prompts-toggle-button { display: none; }
+    .chat-input-bar.ask-docked .chat-input-container { padding-left: 18px; gap: 8px; }
+    .chat-input-bar.ask-docked textarea,
+    .chat-overlay.ask-docked .chat-overlay-input textarea { font-size: 14px; }
+    .chat-overlay.ask-docked .chat-overlay-input textarea { padding: 11px 12px; }
+  }
+
+  /* Pages without a bio card keep the left column for the chat: their text
+     starts where the homepage's text does. (Case studies do the same at the
+     end of CaseStudy.css.) */
+  .notfound { margin: 0 0 0 var(--ask-column); padding-left: 0; }
+}
+
+/* GitHub activity — the contribution calendar, drawn natively.
+   A raised card like the others (a lighter fill and a shadow, no outline),
+   with GitHub's own dark-mode greens for the four levels. */
+.activity-section {
+  border-top: 1px #3B3B3C solid;
+  gap: 24px;
+  padding-top: 20px;
+}
+
+.gh-card {
+  --gh-gap: 2px;
+  container-type: inline-size; /* the year sizes itself to the card (below) */
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  /* Solid, not the translucent --surface: the weekday labels are pinned over
+     the scrolling year on phones and need this exact colour behind them. */
+  --gh-bg: #1c1b1b;
+  background: var(--gh-bg);
+  box-shadow: var(--elev-card);
+  border-radius: 12px;
+  color: #fff;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.gh-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.gh-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.gh-profile:hover { opacity: 0.75; }
+
+.gh-total { color: rgba(255, 255, 255, 0.7); }
+
+/* Wider than a phone: the card scrolls sideways, starting at this week. */
+.gh-scroll {
+  /* width 0 + min-width 100%: fill the card, but never ask the page for the
+     year's full width (on a phone that stretched the whole column to 748px). */
+  width: 0;
+  min-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* A day's size: the 53 weeks share the card's width (less the weekday
+     labels), between 8px and 13px. Narrower than that, the year scrolls. */
+  --gh-cell: clamp(8px, calc((100cqw - 38px - 52 * var(--gh-gap)) / 53), 13px);
+}
+.gh-scroll::-webkit-scrollbar { display: none; }
+
+.gh-graph {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  margin-left: auto; /* a short year sits to the right, under "More" */
+}
+
+.gh-weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, var(--gh-cell));
+  gap: var(--gh-gap);
+  padding-top: 18px; /* the month labels' row */
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+  line-height: var(--gh-cell);
+  position: sticky; /* stays put while the year scrolls under it */
+  left: 0;
+  background: var(--gh-bg);
+  z-index: 1;
+  padding-right: 4px;
+}
+.gh-weekdays span:nth-child(1) { grid-row: 2; }
+.gh-weekdays span:nth-child(2) { grid-row: 4; }
+.gh-weekdays span:nth-child(3) { grid-row: 6; }
+
+.gh-weeks { display: flex; gap: var(--gh-gap); }
+
+.gh-week {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(7, var(--gh-cell));
+  gap: var(--gh-gap);
+  padding-top: 18px;
+}
+
+.gh-month {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.gh-foot { --gh-cell: 10px; }
+
+.gh-cell {
+  display: block;
+  width: var(--gh-cell);
+  height: var(--gh-cell);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.gh-none { background: transparent; }
+.gh-l1 { background: #0e4429; }
+.gh-l2 { background: #006d32; }
+.gh-l3 { background: #26a641; }
+.gh-l4 { background: #39d353; }
+
+/* The year fills in left to right when the data lands. */
+@keyframes gh-in { from { opacity: 0; transform: scale(0.6); } }
+.gh-ready .gh-week .gh-cell {
+  animation: gh-in var(--dur) var(--ease-spring) both;
+  animation-delay: calc(var(--w) * 8ms);
+}
+
+.gh-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gh-gap);
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+}
+.gh-foot span:first-child { margin-right: 4px; }
+.gh-foot span:last-child { margin-left: 4px; }
+
+.activity-note {
+  margin: 0;
+  max-width: 620px;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .activity-section { gap: 16px; }
+  .gh-card { padding: 14px; }
+  .gh-scroll { --gh-cell: 10px; }
 }
 
 /* Less motion, for visitors whose device asks for it (it makes some people
