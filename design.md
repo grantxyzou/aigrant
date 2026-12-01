@@ -117,6 +117,7 @@ Wraps any inline text with:
 
 ### Sticky Header
 - Scrolled state: triggered at `scrollY > 50`
+- Backing when scrolled: the page colour and a 12px blur that both fade out over 40px below the header (`.header-sticky::before`, masked). No hard bottom edge: content dissolves as it passes under
 - Left: name + "a product designer". A semibold "ai" sits on top of the plain "a", invisible at the top of the page; as the page scrolls the two crossfade, and "ai" is fully there by the projects (BPM), where the AI work is. The slot is always as wide as the semibold "ai", so the line never changes width (`revealAi` in `src/App.jsx`, `.header-ai` in `src/App.css`)
 - Right: AI toggle (will become Perspectives segmented control)
 

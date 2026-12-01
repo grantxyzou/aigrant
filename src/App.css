@@ -199,14 +199,40 @@ body {
   z-index: 100;
   width: 100%;
   padding: clamp(16px, 3vw, 40px) var(--page-padding) 0;
-  transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+  transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The header's backing, once the page has scrolled: the page colour and a
+   blur that both fade out below the header instead of ending on a hard edge.
+   It reaches --header-fade past the header's own bottom; the mask is what
+   makes the blur fade too (a plain backdrop-filter stops at a line). */
+.header-sticky::before {
+  --header-fade: 40px;
+  content: '';
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--header-fade)) 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 15, 15, 0.92) 0%,
+    rgba(16, 15, 15, 0.82) calc(100% - var(--header-fade)),
+    rgba(16, 15, 15, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.header-sticky.scrolled::before {
+  opacity: 1;
 }
 
 .header-sticky.scrolled {
   padding: clamp(10px, 1.5vw, 16px) var(--page-padding);
-  background: rgba(16, 15, 15, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 .header-sticky.scrolled .header-container {
