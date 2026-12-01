@@ -596,11 +596,12 @@ export default function App(){
               </div>
             </div>
 
-            {/* Selected projects — SPEC §02 places this between work experience
+            {/* "AI fun times" (Grant's name for it, 2026-12-01; was "Selected
+                projects") — SPEC §02 places this between work experience
                 and the perspectives output. Built from the .experience-* class
                 vocabulary so it inherits the existing responsive behaviour. */}
             <div className="section projects-section rise" style={{ '--i': 3 + experience.length }}>
-              <div className="section-title">Selected projects</div>
+              <div className="section-title">AI fun times</div>
               <div className="experience-list">
                 {projects.map((p, i) => (
                   <div key={p.slug} className={`experience-item ${i > 0 ? 'experience-border' : ''}`}>

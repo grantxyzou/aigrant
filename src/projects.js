@@ -1,4 +1,4 @@
-// Selected projects — things shipped outside of client work.
+// The projects under "AI fun times" on the homepage — things shipped outside of client work.
 // Presentational data only, mirroring caseStudies.js. Rendered as a homepage
 // section between "Work experience" and the perspectives CTA (SPEC.md §02).
 //

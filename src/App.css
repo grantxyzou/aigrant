@@ -631,7 +631,7 @@ a.dotted-link {
   padding-top: 20px;
 }
 
-/* Selected projects — same section treatment as work experience. Everything
+/* "AI fun times" (the projects section) — same section treatment as work experience. Everything
    inside reuses the .experience-* classes, so no further styling is needed. */
 .projects-section {
   border-top: 1px #3B3B3C solid;
