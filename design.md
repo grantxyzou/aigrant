@@ -46,7 +46,7 @@ Line heights: `1.4` (display) · `1.5` (body) · `22–24px` (experience text)
 | In the page | Case-study callout, live numbers, next-case-study card, GitHub graph, screenshots | `--surface` (`--surface-hover` on hover) | `--elev-card` |
 | Floating | Bio card (the same card on a phone, where it sits in the page's flow under the header), ask bar, chat card and sheet, tooltip | `--surface-float` over a backdrop blur (the chat uses a darker glass so text stays readable) | `--elev-float` |
 
-The tokens are in `:root` in `src/App.css`. They are deliberately light (Grant, 2026-12-01: "the cards is a little too heavy"): a card reads as a faint lift off the page, about 3% white with a short soft shadow, not a grey slab. The lines that remain are not containers: the hairline rules between sections, and the gold bar beside a case study's summary. An input in use gets a brighter fill and a soft glow, not a ring; keyboard focus outlines (`:focus-visible`) stay, because they are how someone without a mouse sees where they are.
+The tokens are in `:root` in `src/App.css`. They are deliberately light (Grant, 2026-12-01: "the cards is a little too heavy"): a card reads as a faint lift off the page, about 3% white with a short soft shadow, not a grey slab. Inside the chat, the header, the conversation and the text box share one fill with no bands or rules between them; the conversation fades out at both ends instead (Grant, 2026-12-01: "Blend"). The lines that remain are not containers: the hairline rules between sections, and the gold bar beside a case study's summary. An input in use gets a brighter fill and a soft glow, not a ring; keyboard focus outlines (`:focus-visible`) stay, because they are how someone without a mouse sees where they are.
 
 ---
 
