@@ -1,4 +1,5 @@
-{
+// Written by scripts/export-knowledge.mjs from the published pages. Do not edit.
+export default {
   "about": {
     "label": "About Grant",
     "text": "Homepage introduction (written by Grant, first person): Product designer at Microsoft Azure. I design AI and complex systems that tell the truth about their state, and I own BPM, a product built end to end with AI agents.\n\nHomepage bio: Grant remixes music, experiments with new technologies, and keeps rhythm in life through badminton and running. He sees design as storytelling: blending experience and connection, whether in beats, interfaces, or shared moments."

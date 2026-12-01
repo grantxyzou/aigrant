@@ -4,7 +4,7 @@
 // Section block types (rendered by CaseStudy.jsx):
 //   { heading, body: [paragraphs] }            standard prose section
 //   Any block may carry `id`: its anchor (/work/<slug>#<id>). The Ask chat's
-//   citations link to these, so renaming one means updating api/sources.js
+//   citations link to these, so renaming one means updating api/_lib/sources.js
 //   (npm run build checks the two agree).
 //   { heading, list: [items] }                  bulleted list
 //   { heading, body, list }                     prose + list

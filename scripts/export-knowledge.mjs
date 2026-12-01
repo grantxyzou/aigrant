@@ -1,23 +1,22 @@
 // Builds everything the AI features know, from what the site publishes. Runs as
 // the first step of `npm run build`, so the deployed API always matches the
-// deployed pages. The outputs are committed too, so `func start` works locally
-// without a build.
+// deployed pages. The outputs are committed too, so the API runs locally
+// without a build. They are JS modules, so the function bundler always
+// includes them.
 //
-// 1. api/caseStudies.generated.json: the case studies, section by section, for
-//    the story composer (api/src/functions/story.js). Each block it writes cites
-//    the section ids listed here.
-// 2. api/knowledge.generated.json: the Ask chat's knowledge, grouped by citation
-//    id (api/sources.js). A case-study section belongs to the source whose
+// 1. api/_lib/caseStudies.generated.js: the case studies, section by section,
+//    for the story composer (api/story.js). Each block it writes cites the
+//    section ids listed here.
+// 2. api/_lib/knowledge.generated.js: the Ask chat's knowledge, grouped by
+//    citation id (api/_lib/sources.js). A case-study section belongs to the source whose
 //    anchor it sits under; the homepage text carries its own source id
-//    (src/profile.js); api/facts.json fills [[background]]. There is no second,
+//    (src/profile.js); api/_lib/facts.json fills [[background]]. There is no second,
 //    hand-written copy of any fact.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { caseStudies } from '../src/caseStudies.js'
 import { intro, bio, experience } from '../src/profile.js'
 
-const require = createRequire(import.meta.url)
-const { SOURCES } = require('../api/sources.js')
+import { SOURCES } from '../api/_lib/sources.js'
 
 const blockText = (b) => [
   ...(b.body || []),
@@ -78,15 +77,18 @@ for (const [slug, cs] of Object.entries(caseStudies)) {
   }
 }
 
-const facts = JSON.parse(readFileSync(new URL('../api/facts.json', import.meta.url), 'utf8')).facts
+const facts = JSON.parse(readFileSync(new URL('../api/_lib/facts.json', import.meta.url), 'utf8')).facts
 facts.forEach((f) => add('background', f))
 
 const empty = Object.entries(knowledge).filter(([, k]) => !k.text.length).map(([id]) => id)
 if (empty.length) throw new Error(`export-knowledge: no text for source(s) ${empty.join(', ')}`)
 
-const write = (file, data) => writeFileSync(new URL(`../api/${file}`, import.meta.url), JSON.stringify(data, null, 2) + '\n')
-write('caseStudies.generated.json', stories)
-write('knowledge.generated.json', Object.fromEntries(
+const write = (file, data) => writeFileSync(
+  new URL(`../api/_lib/${file}`, import.meta.url),
+  `// Written by scripts/export-knowledge.mjs from the published pages. Do not edit.\nexport default ${JSON.stringify(data, null, 2)}\n`,
+)
+write('caseStudies.generated.js', stories)
+write('knowledge.generated.js', Object.fromEntries(
   Object.entries(knowledge).map(([id, k]) => [id, { label: k.label, text: k.text.join('\n\n') }]),
 ))
-console.log(`export-knowledge: ${Object.keys(stories).length} case studies, ${Object.keys(knowledge).length} sources → api/`)
+console.log(`export-knowledge: ${Object.keys(stories).length} case studies, ${Object.keys(knowledge).length} sources → api/_lib/`)

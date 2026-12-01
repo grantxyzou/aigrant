@@ -8,13 +8,13 @@
 //
 // What each id covers is not written here: scripts/export-knowledge.mjs files
 // every published section under the source whose anchor it sits below, so the
-// chat reads the page text itself (api/knowledge.generated.json).
+// chat reads the page text itself (api/_lib/knowledge.generated.js).
 //
-// `background` has no href on purpose: it is api/facts.json, the few confirmed
+// `background` has no href on purpose: it is api/_lib/facts.json, the few confirmed
 // facts no page shows. Citing it says so, rather than pointing the reader at a
 // page that would not back the claim up.
 
-const SOURCES = {
+export const SOURCES = {
     about: {
         label: 'About Grant',
         href: '/',
@@ -95,7 +95,7 @@ const SOURCES = {
 
 // The block the system prompt carries, so the model sees exactly the ids the
 // server will accept.
-const sourcesPrompt = Object.entries(SOURCES)
+export const sourcesPrompt = Object.entries(SOURCES)
     .map(([id, s]) => `- ${id}: ${s.label}`)
     .join('\n');
 
@@ -105,7 +105,7 @@ const MARKER = /\[\[([^\]]+)\]\]/g;
 // sources in the order the answer first cites them. The text keeps its
 // [[id]] markers: the page numbers them, and sending the conversation back
 // keeps the model writing in the same format.
-function resolveCitations(text) {
+export function resolveCitations(text) {
     const order = [];
     const cleaned = String(text).replace(MARKER, (_m, inner) => {
         const ids = inner.split(',').map((x) => x.trim()).filter((id) => SOURCES[id]);
@@ -118,4 +118,3 @@ function resolveCitations(text) {
     };
 }
 
-module.exports = { SOURCES, sourcesPrompt, resolveCitations };

@@ -2,7 +2,7 @@
 // history. The page renders it, and scripts/export-knowledge.mjs hands the same
 // words to the Ask chat, so the chat can never say something the page doesn't.
 //
-// `source` is the citation id (api/sources.js) the chat cites for that text.
+// `source` is the citation id (api/_lib/sources.js) the chat cites for that text.
 
 export const intro = {
   source: 'about',

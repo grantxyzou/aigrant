@@ -1,10 +1,9 @@
-const { app } = require('@azure/functions');
-const { checkRateLimit, getClientIp, getCorsHeaders } = require('../../rate-limiter');
-const { claude, MODEL, FALLBACKS, textOf, AnthropicClient } = require('../../claude');
+import { checkRateLimit, getClientIp, getCorsHeaders, toResponse } from './_lib/http.js';
+import { claude, MODEL, FALLBACKS, textOf, AnthropicClient } from './_lib/claude.js';
 // The published case studies, exported at build time by
 // scripts/export-knowledge.mjs. They are the only thing a story may be
 // written from, so a story can never say more than the page it came from.
-const caseStudies = require('../../caseStudies.generated.json');
+import caseStudies from './_lib/caseStudies.generated.js';
 
 // Microsoft work is shareable only as published. The source is already limited
 // to the published page; this adds the rule to the prompt as well.
@@ -94,49 +93,46 @@ function normalizeSections(raw, slug, cs) {
     return { sections, dropped };
 }
 
-app.http('story', {
-    methods: ['POST', 'OPTIONS'],
-    authLevel: 'anonymous',
-    handler: async (request, context) => {
-        const headers = getCorsHeaders(request);
-        if (request.method === 'OPTIONS') return { status: 204, headers };
+async function handle(request) {
+    const headers = getCorsHeaders(request);
+    if (request.method === 'OPTIONS') return { status: 204, headers };
 
-        const clientIp = getClientIp(request)
-            || (process.env.NODE_ENV !== 'production' ? '127.0.0.1' : null);
-        if (!clientIp) {
-            return { status: 400, headers, jsonBody: { success: false, error: 'Unable to identify client.' } };
-        }
+    const clientIp = getClientIp(request)
+        || (process.env.NODE_ENV !== 'production' ? '127.0.0.1' : null);
+    if (!clientIp) {
+        return { status: 400, headers, jsonBody: { success: false, error: 'Unable to identify client.' } };
+    }
 
-        // Its own budget, so writing stories never uses up the chat's.
-        const rate = checkRateLimit(`story:${clientIp}`, { limit: 15, windowMs: 2 * 60 * 1000 });
-        if (!rate.allowed) {
-            return {
-                status: 429,
-                headers: { ...headers, 'Retry-After': rate.retryAfter.toString() },
-                jsonBody: { success: false, error: 'Too many requests. Try again shortly.' }
-            };
-        }
+    // Its own budget, so writing stories never uses up the chat's.
+    const rate = checkRateLimit(`story:${clientIp}`, { limit: 15, windowMs: 2 * 60 * 1000 });
+    if (!rate.allowed) {
+        return {
+            status: 429,
+            headers: { ...headers, 'Retry-After': rate.retryAfter.toString() },
+            jsonBody: { success: false, error: 'Too many requests. Try again shortly.' }
+        };
+    }
 
-        const body = await request.json().catch(() => ({}));
-        const project = typeof body?.project === 'string' ? body.project : '';
-        const question = (typeof body?.question === 'string' && body.question.trim() ? body.question : 'Why did you design it this way?').slice(0, 300);
+    const body = await request.json().catch(() => ({}));
+    const project = typeof body?.project === 'string' ? body.project : '';
+    const question = (typeof body?.question === 'string' && body.question.trim() ? body.question : 'Why did you design it this way?').slice(0, 300);
 
-        // Only a published case study can become a story.
-        const cs = Object.prototype.hasOwnProperty.call(caseStudies, project) ? caseStudies[project] : null;
-        if (!cs) {
-            return { status: 400, headers, jsonBody: { success: false, error: 'There is no published case study by that name.' } };
-        }
+    // Only a published case study can become a story.
+    const cs = Object.prototype.hasOwnProperty.call(caseStudies, project) ? caseStudies[project] : null;
+    if (!cs) {
+        return { status: 400, headers, jsonBody: { success: false, error: 'There is no published case study by that name.' } };
+    }
 
-        const fallback = (reason) => ({
-            status: 200,
-            headers,
-            jsonBody: { success: true, project, question, title: cs.title, mode: 'case-study', reason, sections: caseStudyStory(project, cs) }
-        });
+    const fallback = (reason) => ({
+        status: 200,
+        headers,
+        jsonBody: { success: true, project, question, title: cs.title, mode: 'case-study', reason, sections: caseStudyStory(project, cs) }
+    });
 
-        if (!claude) return fallback('not_configured');
+    if (!claude) return fallback('not_configured');
 
-        try {
-            const system = `You write a short, focused story for Grant Zou's design portfolio that answers a visitor's question about one case study: "${cs.title}".
+    try {
+        const system = `You write a short, focused story for Grant Zou's design portfolio that answers a visitor's question about one case study: "${cs.title}".
 
 RULES:
 - Use ONLY the SOURCE below. Do not add decisions, metrics, names, tools or outcomes it does not state. You choose, order and retell; you never add claims.
@@ -151,34 +147,41 @@ FORMAT: a title and 4-6 blocks: problem → approach → the key decision → wh
 SOURCE:
 ${sourceFor(cs)}`;
 
-            const response = await claude.beta.messages.create({
-                model: MODEL,
-                // Thinking counts toward this too.
-                max_tokens: 6000,
-                // Retelling a source in a new order is moderate work; medium is
-                // this model's default, stated so it is a decision.
-                output_config: {
-                    effort: 'medium',
-                    format: { type: 'json_schema', schema: STORY_SCHEMA },
-                },
-                ...FALLBACKS,
-                system,
-                messages: [{ role: 'user', content: `Visitor question: ${question}` }],
-            // One long attempt, not two short ones: a story takes longer than a
-            // chat answer, and Azure ends the request at 45 seconds.
-            }, { timeout: 38_000, maxRetries: 0 });
+        const response = await claude.beta.messages.create({
+            model: MODEL,
+            // Thinking counts toward this too.
+            max_tokens: 6000,
+            // Retelling a source in a new order is moderate work; medium is
+            // this model's default, stated so it is a decision.
+            output_config: {
+                effort: 'medium',
+                format: { type: 'json_schema', schema: STORY_SCHEMA },
+            },
+            ...FALLBACKS,
+            system,
+            messages: [{ role: 'user', content: `Visitor question: ${question}` }],
+        // One long attempt, not two short ones: a story takes longer than a
+        // chat answer, and the visitor is watching a "Writing…" state.
+        }, { timeout: 60_000, maxRetries: 0 });
 
-            const text = textOf(response);
-            if (!text) return fallback('failed');
-            const parsed = JSON.parse(text);
-            const { sections, dropped } = normalizeSections(parsed?.sections, project, cs);
-            if (!sections.length) return fallback('uncited');
+        const text = textOf(response);
+        if (!text) return fallback('failed');
+        const parsed = JSON.parse(text);
+        const { sections, dropped } = normalizeSections(parsed?.sections, project, cs);
+        if (!sections.length) return fallback('uncited');
 
-            const title = typeof parsed?.title === 'string' && parsed.title.trim() ? parsed.title : cs.title;
-            return { status: 200, headers, jsonBody: { success: true, project, question, title, mode: 'ai', dropped, sections } };
-        } catch (error) {
-            context.error('Story error:', error instanceof AnthropicClient.APIError ? error.status : '', error.message);
-            return fallback('failed');
-        }
+        const title = typeof parsed?.title === 'string' && parsed.title.trim() ? parsed.title : cs.title;
+        return { status: 200, headers, jsonBody: { success: true, project, question, title, mode: 'ai', dropped, sections } };
+    } catch (error) {
+        console.error('Story error:', error instanceof AnthropicClient.APIError ? error.status : '', error.message);
+        return fallback('failed');
     }
-});
+}
+
+export async function POST(request) {
+    return toResponse(await handle(request));
+}
+
+export async function OPTIONS(request) {
+    return toResponse(await handle(request));
+}

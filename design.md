@@ -191,9 +191,10 @@ Requires: React Router (or Next.js pages in future migration)
 | `src/App.css` | All visual styles — tokens, layout, components, animations |
 | `src/ChatInterface.jsx` | Chat overlay, message formatting, API calls |
 | `src/config.js` | API URL (dev vs prod switch) |
-| `api/src/functions/ask.js` | API handler, system prompt, few-shot injection, rate limiter |
-| `api/examples.js` | Few-shot examples (the chat's voice and answer shape) |
-| `api/facts.json` | Confirmed facts no page shows; everything else the chat knows is built from the pages |
+| `api/ask.js` | The chat endpoint: system prompt, few-shot injection, Claude call, fallbacks |
+| `api/_lib/` | Shared API code: Claude client, rate limiter, citation sources |
+| `api/_lib/examples.js` | Few-shot examples (the chat's voice and answer shape) |
+| `api/_lib/facts.json` | Confirmed facts no page shows; everything else the chat knows is built from the pages |
 | `.github/instructions/SPEC.md` | Full redesign specification + launch checklist |
 | `design.md` | This file — design system reference |
 | `README.md` | Project setup, stack, cloud services |

@@ -1,79 +1,73 @@
-const { app } = require('@azure/functions');
-const { fewShotExamples } = require('../../examples');
-const { knowledgePrompt } = require('../../knowledge');
-const { sourcesPrompt, resolveCitations } = require('../../sources');
-const { claude, MODEL, FALLBACKS, textOf, AnthropicClient } = require('../../claude');
-const { checkRateLimit, getClientIp, getCorsHeaders, sanitizeMessages, MAX_MESSAGE_LENGTH } = require('../../rate-limiter');
+import { fewShotExamples } from './_lib/examples.js';
+import { knowledgePrompt } from './_lib/knowledge.js';
+import { sourcesPrompt, resolveCitations } from './_lib/sources.js';
+import { claude, MODEL, FALLBACKS, textOf, AnthropicClient } from './_lib/claude.js';
+import { checkRateLimit, getClientIp, getCorsHeaders, sanitizeMessages, MAX_MESSAGE_LENGTH, toResponse } from './_lib/http.js';
 
-app.http('ask', {
-    methods: ['POST', 'OPTIONS'],
-    authLevel: 'anonymous',
-    handler: async (request, context) => {
-        context.log('Grant AI Assistant - Processing request');
+async function handle(request) {
+    const headers = getCorsHeaders(request);
 
-        const headers = getCorsHeaders(request);
+    // Handle CORS preflight
+    if (request.method === 'OPTIONS') {
+        return { status: 204, headers };
+    }
 
-        // Handle CORS preflight
-        if (request.method === 'OPTIONS') {
-            return { status: 204, headers };
-        }
+    // Rate limiting — fall back to localhost in dev so local testing works
+    const clientIp = getClientIp(request)
+        || (process.env.NODE_ENV !== 'production' ? '127.0.0.1' : null);
 
-        // Rate limiting — fall back to localhost in dev so local testing works
-        const clientIp = getClientIp(request)
-            || (process.env.NODE_ENV !== 'production' ? '127.0.0.1' : null);
-
-        if (!clientIp) {
-            return {
-                status: 400,
-                headers,
-                jsonBody: { success: false, error: 'Unable to identify client.' }
-            };
-        }
-
-        const rateCheck = checkRateLimit(clientIp);
-
-        if (!rateCheck.allowed) {
-            context.log(`Rate limit exceeded for IP: ${clientIp}`);
-            return {
-                status: 429,
-                headers: {
-                    ...headers,
-                    'Retry-After': rateCheck.retryAfter.toString()
-                },
-                jsonBody: {
-                    success: false,
-                    error: "Slow down! You're asking too many questions. Try again in a couple minutes.",
-                    retryAfter: rateCheck.retryAfter
-                }
-            };
-        }
-
-        // Parsed before the model call, so a failure can still answer the question asked.
-        const body = await request.json().catch(() => ({}));
-        const role = ['recruiter', 'collaborator', 'client'].includes(body?.role) ? body.role : null;
-
-        // Sanitize conversation messages — only allow user/assistant roles, enforce length limits
-        const sanitized = sanitizeMessages(body?.messages);
-        const conversationMessages = sanitized?.length ? sanitized : null;
-        const userQuestion = (conversationMessages?.at(-1)?.content || 'Hello').slice(0, MAX_MESSAGE_LENGTH);
-
-        const answer = (text) => {
-            const cited = resolveCitations(text);
-            return {
-                status: 200,
-                headers,
-                jsonBody: { success: true, response: cited.text, sources: cited.sources, question: userQuestion }
-            };
+    if (!clientIp) {
+        return {
+            status: 400,
+            headers,
+            jsonBody: { success: false, error: 'Unable to identify client.' }
         };
+    }
 
-        if (!claude) {
-            context.log('ANTHROPIC_API_KEY not set, using fallback');
-            return answer(generateFallbackResponse(userQuestion));
-        }
+    const rateCheck = checkRateLimit(clientIp);
 
-        try {
-            // System prompt with Grant's personality and knowledge
-            const systemPrompt = `You are the AI guide on Grant Zou's portfolio website. You are an AI, not Grant. Always talk about him in the third person ("Grant designed…", "He leads…"); never speak as Grant. Use "I" only for yourself as the guide, and rarely.
+    if (!rateCheck.allowed) {
+        console.log(`Rate limit exceeded for IP: ${clientIp}`);
+        return {
+            status: 429,
+            headers: {
+                ...headers,
+                'Retry-After': rateCheck.retryAfter.toString()
+            },
+            jsonBody: {
+                success: false,
+                error: "Slow down! You're asking too many questions. Try again in a couple minutes.",
+                retryAfter: rateCheck.retryAfter
+            }
+        };
+    }
+
+    // Parsed before the model call, so a failure can still answer the question asked.
+    const body = await request.json().catch(() => ({}));
+    const role = ['recruiter', 'collaborator', 'client'].includes(body?.role) ? body.role : null;
+
+    // Sanitize conversation messages — only allow user/assistant roles, enforce length limits
+    const sanitized = sanitizeMessages(body?.messages);
+    const conversationMessages = sanitized?.length ? sanitized : null;
+    const userQuestion = (conversationMessages?.at(-1)?.content || 'Hello').slice(0, MAX_MESSAGE_LENGTH);
+
+    const answer = (text) => {
+        const cited = resolveCitations(text);
+        return {
+            status: 200,
+            headers,
+            jsonBody: { success: true, response: cited.text, sources: cited.sources, question: userQuestion }
+        };
+    };
+
+    if (!claude) {
+        console.log('ANTHROPIC_API_KEY not set, using fallback');
+        return answer(generateFallbackResponse(userQuestion));
+    }
+
+    try {
+        // System prompt with Grant's personality and knowledge
+        const systemPrompt = `You are the AI guide on Grant Zou's portfolio website. You are an AI, not Grant. Always talk about him in the third person ("Grant designed…", "He leads…"); never speak as Grant. Use "I" only for yourself as the guide, and rarely.
 
 WHO YOU ARE TALKING TO: mostly recruiters and hiring managers deciding whether to talk to Grant. Help them decide quickly, with evidence.
 
@@ -111,48 +105,47 @@ KNOWLEDGE (each section is cited by the id in its heading):
 
 ${knowledgePrompt}`;
 
-            const fewShots = fewShotExamples.flatMap(ex => [
-                { role: 'user', content: ex.user },
-                { role: 'assistant', content: ex.assistant }
-            ]);
+        const fewShots = fewShotExamples.flatMap(ex => [
+            { role: 'user', content: ex.user },
+            { role: 'assistant', content: ex.assistant }
+        ]);
 
-            const response = await claude.beta.messages.create({
-                model: MODEL,
-                // Thinking counts toward this too; the answer itself stays under ~90 words.
-                max_tokens: 4000,
-                // How hard the model thinks before answering. Short cited answers
-                // from a fixed text need little, and low keeps replies quick.
-                output_config: { effort: 'low' },
-                ...FALLBACKS,
-                system: [
-                    // The same on every request, so it is cached: after the first
-                    // question it is read from cache at a fraction of the price.
-                    { type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } },
-                    ...(role ? [{ type: 'text', text: `The visitor is reading as a ${role}. Frame your answer for what a ${role} cares about, keep it tight, and end by pointing them toward relevant work on the site or how to reach Grant.` }] : []),
-                ],
-                messages: [
-                    ...fewShots,
-                    ...(conversationMessages || [{ role: 'user', content: userQuestion }])
-                ],
-            });
+        const response = await claude.beta.messages.create({
+            model: MODEL,
+            // Thinking counts toward this too; the answer itself stays under ~90 words.
+            max_tokens: 4000,
+            // How hard the model thinks before answering. Short cited answers
+            // from a fixed text need little, and low keeps replies quick.
+            output_config: { effort: 'low' },
+            ...FALLBACKS,
+            system: [
+                // The same on every request, so it is cached: after the first
+                // question it is read from cache at a fraction of the price.
+                { type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } },
+                ...(role ? [{ type: 'text', text: `The visitor is reading as a ${role}. Frame your answer for what a ${role} cares about, keep it tight, and end by pointing them toward relevant work on the site or how to reach Grant.` }] : []),
+            ],
+            messages: [
+                ...fewShots,
+                ...(conversationMessages || [{ role: 'user', content: userQuestion }])
+            ],
+        });
 
-            const text = textOf(response);
-            if (!text) {
-                context.log('No usable answer, stop reason:', response.stop_reason);
-                return answer(generateFallbackResponse(userQuestion));
-            }
-            return answer(text);
-
-        } catch (error) {
-            // Typed SDK errors carry the HTTP status; anything else is a bug here.
-            context.error('Claude error:', error instanceof AnthropicClient.APIError ? error.status : '', error.message);
+        const text = textOf(response);
+        if (!text) {
+            console.log('No usable answer, stop reason:', response.stop_reason);
             return answer(generateFallbackResponse(userQuestion));
         }
+        return answer(text);
+
+    } catch (error) {
+        // Typed SDK errors carry the HTTP status; anything else is a bug here.
+        console.error('Claude error:', error instanceof AnthropicClient.APIError ? error.status : '', error.message);
+        return answer(generateFallbackResponse(userQuestion));
     }
-});
+}
 
 function generateFallbackResponse(question) {
-    // Same voice and [[id]] citation format as the model's answers (api/sources.js):
+    // Same voice and [[id]] citation format as the model's answers (api/_lib/sources.js):
     // a guide talking about Grant, never Grant talking.
     const q = question.toLowerCase();
 
@@ -193,4 +186,12 @@ function generateFallbackResponse(question) {
         return "Hi! I'm an AI guide to Grant's work. Ask about his projects, how he works, or whether he fits a role.";
     }
     return "Grant is a product designer who designs AI and complex systems that tell the truth about their state [[about]]. Ask about his projects, how he works, or whether he fits a role.";
+}
+
+export async function POST(request) {
+    return toResponse(await handle(request));
+}
+
+export async function OPTIONS(request) {
+    return toResponse(await handle(request));
 }

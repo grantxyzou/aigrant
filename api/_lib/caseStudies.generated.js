@@ -1,4 +1,5 @@
-{
+// Written by scripts/export-knowledge.mjs from the published pages. Do not edit.
+export default {
   "advertising-analytics": {
     "title": "Advertising Analytics",
     "navLabel": "Advertising Analytics",

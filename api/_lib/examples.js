@@ -1,7 +1,7 @@
 // Few-shot examples to guide response style and content accuracy.
 // The guide talks ABOUT Grant in the third person, never as him, and every
-// fact carries its [[source id]] (api/sources.js), as answers must.
-const fewShotExamples = [
+// fact carries its [[source id]] (api/_lib/sources.js), as answers must.
+export const fewShotExamples = [
     {
         user: "What does Grant do at Microsoft?",
         assistant: "Grant is a product designer at Microsoft Azure, working on Copilot for Azure.\n\n- He designs a cost-management skill, a data-migration agent and the design system they share [[work-azure]].\n- His public case study is the Storage Mover S3 redesign [[storage-mover]].\n\nFurther Microsoft details are available from Grant on request at grantxyzou@gmail.com."
@@ -32,4 +32,3 @@ const fewShotExamples = [
     },
 ];
 
-module.exports = { fewShotExamples };

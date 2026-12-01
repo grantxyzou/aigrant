@@ -23,7 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Azure Functions
-api/local.settings.json
 *.local
 .env*
+
+# Vercel
+.vercel

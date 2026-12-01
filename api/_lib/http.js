@@ -1,4 +1,5 @@
-// Shared rate limiter for Azure Functions
+// Shared request helpers for the API functions: rate limiting, the caller's IP,
+// CORS headers, message sanitizing, and turning a result into a Response.
 const rateLimitStore = new Map();
 
 const DEFAULTS = {
@@ -6,10 +7,21 @@ const DEFAULTS = {
     windowMs: 2 * 60 * 1000 // 2 minutes
 };
 
-function checkRateLimit(ip, options = {}) {
+// In memory, so the count lives on one server instance. Vercel reuses warm
+// instances, which is enough to slow a curious visitor down; it is not a hard
+// guarantee across instances.
+export function checkRateLimit(ip, options = {}) {
     const limit = options.limit || DEFAULTS.limit;
     const windowMs = options.windowMs || DEFAULTS.windowMs;
     const now = Date.now();
+
+    // Forget expired windows as we go (no timer, which would keep a
+    // serverless instance busy for nothing).
+    if (rateLimitStore.size > 1000) {
+        for (const [key, record] of rateLimitStore) {
+            if (now > record.resetTime) rateLimitStore.delete(key);
+        }
+    }
     const record = rateLimitStore.get(ip);
 
     if (!record || now > record.resetTime) {
@@ -26,37 +38,21 @@ function checkRateLimit(ip, options = {}) {
     return { allowed: true, remaining: limit - record.count };
 }
 
-// Cleanup old entries every 5 minutes
-setInterval(() => {
-    const now = Date.now();
-    for (const [ip, record] of rateLimitStore) {
-        if (now > record.resetTime) {
-            rateLimitStore.delete(ip);
-        }
-    }
-}, 5 * 60 * 1000);
-
 // Extract client IP from request headers
-function getClientIp(request) {
-    // Azure Static Web Apps injects the real client IP here — not spoofable
-    const azureIp = request.headers.get('x-azure-clientip');
-    if (azureIp) return azureIp;
-
-    // x-forwarded-for: use the last hop (set by outermost trusted proxy, not the client)
+export function getClientIp(request) {
+    // Vercel sets both headers to the caller's address and overwrites any value
+    // the caller sent, so neither can be spoofed.
+    const realIp = request.headers.get('x-real-ip');
+    if (realIp) return realIp.trim();
     const forwarded = request.headers.get('x-forwarded-for');
-    if (forwarded) {
-        const parts = forwarded.split(',');
-        return parts[parts.length - 1].trim();
-    }
-
-    return request.headers.get('x-real-ip') || null;
+    return forwarded ? forwarded.split(',')[0].trim() : null;
 }
 
 // Build CORS headers with origin restriction
-function getCorsHeaders(request) {
+export function getCorsHeaders(request) {
     const allowedOrigins = process.env.ALLOWED_ORIGINS
         ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
-        : ['https://grantzou.com'];
+        : ['https://grantzou.com', 'https://www.grantzou.com'];
 
     const requestOrigin = request.headers.get('origin') || '';
     const origin = allowedOrigins.includes(requestOrigin)
@@ -73,10 +69,10 @@ function getCorsHeaders(request) {
 }
 
 // Validate and sanitize conversation messages
-const MAX_MESSAGE_LENGTH = 1000;
+export const MAX_MESSAGE_LENGTH = 1000;
 const MAX_CONVERSATION_LENGTH = 20;
 
-function sanitizeMessages(messages) {
+export function sanitizeMessages(messages) {
     if (!Array.isArray(messages)) return null;
 
     return messages
@@ -90,10 +86,9 @@ function sanitizeMessages(messages) {
         }));
 }
 
-module.exports = {
-    checkRateLimit,
-    getClientIp,
-    getCorsHeaders,
-    sanitizeMessages,
-    MAX_MESSAGE_LENGTH
-};
+// The handlers return { status, headers, jsonBody }; this makes the Response.
+export function toResponse({ status, headers, jsonBody }) {
+    return jsonBody === undefined
+        ? new Response(null, { status, headers })
+        : Response.json(jsonBody, { status, headers });
+}

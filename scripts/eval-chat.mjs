@@ -2,7 +2,8 @@
 // answer slips. Run after a prompt or knowledge change has deployed:
 //
 //   npm run eval:chat                         # https://www.grantzou.com
-//   npm run eval:chat -- http://localhost:7071   # a local `func start`
+//   npm run eval:chat -- https://<preview>.vercel.app   # a preview deploy
+//   npm run eval:chat -- http://localhost:3000   # a local `npx vercel dev`
 //
 // It checks behaviour, not wording, so a reworded answer still passes:
 //   - third person: the guide never speaks as Grant ("I designed…", "my role")
