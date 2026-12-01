@@ -25,7 +25,9 @@ Live: [grantzou.com](https://grantzou.com)
 |---|---|
 | Vercel project `aigrant` | Hosts the site and runs `/api/*`. Settings → Environment Variables holds the keys |
 | Anthropic API | Claude Opus 5.5 for the chat and the story canvas — key in `ANTHROPIC_API_KEY` |
-| Azure Static Web App + Azure OpenAI | **Retired (December 2026)** — the old host and model. Delete once grantzou.com points at Vercel and `npm run eval:chat` passes there |
+| Vercel Web Analytics | Page views on every page (mounted in `src/main.jsx`). Vercel → aigrant → Analytics |
+
+The Azure Static Web App, its Front Door (`portfolio-fd-prod`) and the Azure OpenAI resource were deleted on 2026-12-01, once grantzou.com served from Vercel and `npm run eval:chat` passed there.
 
 ---
 
