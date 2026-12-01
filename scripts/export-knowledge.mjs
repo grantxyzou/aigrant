@@ -1,0 +1,92 @@
+// Builds everything the AI features know, from what the site publishes. Runs as
+// the first step of `npm run build`, so the deployed API always matches the
+// deployed pages. The outputs are committed too, so `func start` works locally
+// without a build.
+//
+// 1. api/caseStudies.generated.json: the case studies, section by section, for
+//    the story composer (api/src/functions/story.js). Each block it writes cites
+//    the section ids listed here.
+// 2. api/knowledge.generated.json: the Ask chat's knowledge, grouped by citation
+//    id (api/sources.js). A case-study section belongs to the source whose
+//    anchor it sits under; the homepage text carries its own source id
+//    (src/profile.js); api/facts.json fills [[background]]. There is no second,
+//    hand-written copy of any fact.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { caseStudies } from '../src/caseStudies.js'
+import { intro, bio, experience } from '../src/profile.js'
+
+const require = createRequire(import.meta.url)
+const { SOURCES } = require('../api/sources.js')
+
+const blockText = (b) => [
+  ...(b.body || []),
+  ...(b.list || []).map((x) => `- ${x}`),
+  ...(b.callout?.body || []),
+].join('\n')
+const hasText = (b) => b.body || b.list || b.callout
+
+// 1. Case studies for the story composer
+const stories = {}
+for (const [slug, cs] of Object.entries(caseStudies)) {
+  stories[slug] = {
+    title: cs.title,
+    navLabel: cs.navLabel || cs.title,
+    sections: cs.sections
+      .filter((b) => b.id && hasText(b))
+      .map((b) => ({ id: b.id, label: b.heading || b.callout.label, text: blockText(b) })),
+  }
+}
+
+// 2. The chat's knowledge, by source id
+const knowledge = Object.fromEntries(
+  Object.entries(SOURCES).map(([id, s]) => [id, { label: s.label, href: s.href, text: [] }]),
+)
+const add = (id, text) => {
+  if (!knowledge[id]) throw new Error(`export-knowledge: unknown source id "${id}"`)
+  knowledge[id].text.push(text)
+}
+
+add(intro.source, `Homepage introduction (written by Grant, first person): ${intro.text}`)
+add(bio.source, `Homepage bio: ${bio.before}${bio.link}${bio.after}`)
+for (const e of experience) {
+  add(e.source, [
+    `${e.company}, ${e.period}: ${e.description}`,
+    `Skills shown: ${e.tags.join(', ')}.`,
+    e.requestDetails ? `More details on ${e.requestDetails} are available from Grant on request.` : null,
+  ].filter(Boolean).join(' '))
+}
+
+for (const [slug, cs] of Object.entries(caseStudies)) {
+  // This case study's sources, in page order: the section each one links to.
+  const anchors = Object.entries(SOURCES)
+    .filter(([, s]) => s.href?.startsWith(`/work/${slug}#`))
+    .map(([id, s]) => ({ id, section: s.href.split('#')[1] }))
+  if (!anchors.length) continue
+  const at = (sectionId) => anchors.find((a) => a.section === sectionId)?.id
+  let current = anchors[0].id
+  add(current, [
+    `Case study "${cs.title}": ${cs.subtitle} (written by Grant, first person)`,
+    cs.summary,
+    ...(cs.meta || []).map((m) => `${m.label}: ${m.value}`),
+  ].join('\n'))
+  for (const b of cs.sections) {
+    current = at(b.id) || current
+    if (!hasText(b)) continue
+    const heading = b.heading || b.callout?.label
+    add(current, (heading ? `${heading}\n` : '') + blockText(b))
+  }
+}
+
+const facts = JSON.parse(readFileSync(new URL('../api/facts.json', import.meta.url), 'utf8')).facts
+facts.forEach((f) => add('background', f))
+
+const empty = Object.entries(knowledge).filter(([, k]) => !k.text.length).map(([id]) => id)
+if (empty.length) throw new Error(`export-knowledge: no text for source(s) ${empty.join(', ')}`)
+
+const write = (file, data) => writeFileSync(new URL(`../api/${file}`, import.meta.url), JSON.stringify(data, null, 2) + '\n')
+write('caseStudies.generated.json', stories)
+write('knowledge.generated.json', Object.fromEntries(
+  Object.entries(knowledge).map(([id, k]) => [id, { label: k.label, text: k.text.join('\n\n') }]),
+))
+console.log(`export-knowledge: ${Object.keys(stories).length} case studies, ${Object.keys(knowledge).length} sources → api/`)

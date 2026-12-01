@@ -1,7 +1,7 @@
 const { app } = require('@azure/functions');
 const { checkRateLimit, getClientIp, getCorsHeaders } = require('../../rate-limiter');
 // The published case studies, exported at build time by
-// scripts/export-case-studies.mjs. They are the only thing a story may be
+// scripts/export-knowledge.mjs. They are the only thing a story may be
 // written from, so a story can never say more than the page it came from.
 const caseStudies = require('../../caseStudies.generated.json');
 

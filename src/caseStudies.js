@@ -1,4 +1,4 @@
-// Case study content for grantzou.com — drop into src/ (or content/ under Next.js later).
+// Case study content for grantzou.com. The pages render it, and the build also hands it to the Ask chat and the story canvas (scripts/export-knowledge.mjs).
 // Presentational data only; no framework coupling. Keyed by URL slug: /work/<slug>.
 //
 // Section block types (rendered by CaseStudy.jsx):

@@ -27,20 +27,6 @@ aigrant/
 │   ├── host.json
 │   ├── local.settings.json       # Local env (gitignored)
 │   └── package.json
-├── content/
-│   ├── training/                 # AI training data
-│   │   ├── README.md
-│   │   ├── conversations/
-│   │   │   └── portfolio-discussions.json
-│   │   ├── behaviors/
-│   │   │   └── personality-traits.json
-│   │   ├── knowledge/
-│   │   │   └── design-expertise.json
-│   │   └── templates/
-│   │       └── response-templates.json
-│   ├── faq.json
-│   ├── profile.json              # Grant's profile data
-│   └── testimonials.json
 ├── src/
 │   ├── App.jsx                   # Main app with dynamic intro blurb
 │   ├── App.css                   # All styles including chat UI
@@ -330,24 +316,7 @@ git push origin main
 
 ### Current Architecture
 
-**Actually Used (hardcoded in `ask.js`):**
-| Component | Location | Purpose |
-|-----------|----------|---------|
-| `trainingContext` | ask.js L150-200 | Profile, philosophy, projects, skills, voice |
-| `systemPrompt` | ask.js L200-240 | Personality, response rules, guardrails |
-| `generateFallbackResponse()` | ask.js L303-321 | Keyword-based fallbacks when API fails |
-| `generateIntroBlurb()` | ask.js L292-300 | Random intro taglines |
-
-**Exists but NOT Used (orphaned files):**
-| File | Status | Notes |
-|------|--------|-------|
-| `content/profile.json` | ❌ Unused | Duplicate of trainingContext |
-| `content/training/behaviors/personality-traits.json` | ❌ Unused | Voice, values, traits |
-| `content/training/conversations/portfolio-discussions.json` | ❌ Unused | Generic Q&A pairs |
-| `content/training/knowledge/design-expertise.json` | ❌ Unused | Generic methodologies |
-| `content/training/templates/response-templates.json` | ❌ Unused | Response structure rules |
-| `content/faq.json` | ❌ Empty | — |
-| `content/testimonials.json` | ❌ Empty | — |
+**Updated December 2026.** The chat's knowledge is no longer hand-written. `npm run build` builds it from the published pages (`src/caseStudies.js`, `src/profile.js`) plus `api/facts.json` (confirmed facts with no page) into `api/knowledge.generated.json`. Few-shot examples are in `api/examples.js`. `content/` and `api/training.js` were deleted. See the README's `/api/ask` section.
 
 ### Improvement Checklist
 
@@ -363,10 +332,10 @@ git push origin main
 - [ ] Add example user interview quotes/insights
 
 #### Phase 3: Cleanup
-- [ ] Delete or archive unused JSON files in `/content/training/`
-- [ ] Consolidate `profile.json` data into `ask.js` or remove
-- [ ] Populate `faq.json` with common questions OR delete
-- [ ] Populate `testimonials.json` OR delete
+- [x] Delete or archive unused JSON files in `/content/training/` (deleted, December 2026)
+- [x] Consolidate `profile.json` data into `ask.js` or remove (deleted, December 2026)
+- [x] Populate `faq.json` with common questions OR delete (deleted, December 2026)
+- [x] Populate `testimonials.json` OR delete (deleted, December 2026)
 
 #### Phase 4: Advanced Features
 - [ ] Add conversation memory (multi-turn context)

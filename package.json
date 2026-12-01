@@ -7,9 +7,10 @@
     "dev": "vite",
     "dev:api": "cd api && func start",
     "dev:all": "concurrently \"npm run dev\" \"npm run dev:api\"",
-    "build": "node scripts/export-case-studies.mjs && node scripts/check-sources.mjs && vite build",
+    "build": "node scripts/export-knowledge.mjs && node scripts/check-sources.mjs && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "eval:chat": "node scripts/eval-chat.mjs"
   },
   "dependencies": {
     "react": "^19.1.1",
