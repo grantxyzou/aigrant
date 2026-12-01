@@ -94,7 +94,7 @@ export default function StoryCanvas({ slug, question: initialQuestion, onBack, o
   const notice = story && (
     <p className={`story-notice${fromAI ? '' : ' story-notice-fallback'}`}>
       {fromAI
-        ? `Written just now by gpt-4o-mini, using only the ${cs.navLabel} case study. Each part links to the section it came from; the model can still get things wrong.`
+        ? `Written just now by Claude, using only the ${cs.navLabel} case study. Each part links to the section it came from; the model can still get things wrong.`
         : `Live writing isn’t available right now, so this is the ${cs.navLabel} case study as Grant wrote it, section by section.`}
       {fromAI && story.dropped > 0 && ` ${story.dropped} part${story.dropped > 1 ? 's were' : ' was'} left out for not citing a section.`}
     </p>
@@ -104,7 +104,7 @@ export default function StoryCanvas({ slug, question: initialQuestion, onBack, o
     ? 'Writing…'
     : status === 'error'
       ? 'Not available'
-      : fromAI ? 'Written by gpt-4o-mini from the case study' : 'Showing the case study'
+      : fromAI ? 'Written by Claude from the case study' : 'Showing the case study'
 
   return (
     <div className="story-view">

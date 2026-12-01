@@ -315,7 +315,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
           </button>
           <div className="chat-title-wrapper">
             <span className="chat-title">Ask about Grant's work</span>
-            <span className="chat-disclaimer">An AI guide (gpt-4o-mini) · answers only from this site · numbers link to the source</span>
+            <span className="chat-disclaimer">An AI guide (Claude) · answers only from this site · numbers link to the source</span>
           </div>
           <button className="clear-button" onClick={clearAndClose} aria-label="Clear chat">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

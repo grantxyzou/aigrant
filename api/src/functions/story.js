@@ -1,5 +1,6 @@
 const { app } = require('@azure/functions');
 const { checkRateLimit, getClientIp, getCorsHeaders } = require('../../rate-limiter');
+const { claude, MODEL, FALLBACKS, textOf, AnthropicClient } = require('../../claude');
 // The published case studies, exported at build time by
 // scripts/export-knowledge.mjs. They are the only thing a story may be
 // written from, so a story can never say more than the page it came from.
@@ -12,6 +13,33 @@ const MICROSOFT = new Set(['azure-storage-mover-s3']);
 const sourceFor = (cs) => cs.sections
     .map((s) => `[${s.id}] ${s.label}\n${s.text}`)
     .join('\n\n');
+
+// The shape the API holds the model to, so a story always parses. Every field
+// is required (structured outputs ask for that); an unused one comes back empty.
+const STORY_SCHEMA = {
+    type: 'object',
+    additionalProperties: false,
+    required: ['title', 'sections'],
+    properties: {
+        title: { type: 'string' },
+        sections: {
+            type: 'array',
+            items: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['kind', 'heading', 'label', 'body', 'list', 'cites'],
+                properties: {
+                    kind: { type: 'string', enum: ['section', 'callout'] },
+                    heading: { type: 'string' },
+                    label: { type: 'string' },
+                    body: { type: 'array', items: { type: 'string' } },
+                    list: { type: 'array', items: { type: 'string' } },
+                    cites: { type: 'array', items: { type: 'string' } },
+                },
+            },
+        },
+    },
+};
 
 const citeFor = (slug, cs, id) => {
     const s = cs.sections.find((x) => x.id === id);
@@ -105,10 +133,7 @@ app.http('story', {
             jsonBody: { success: true, project, question, title: cs.title, mode: 'case-study', reason, sections: caseStudyStory(project, cs) }
         });
 
-        const endpoint = process.env.AZURE_OPENAI_ENDPOINT;
-        const apiKey = process.env.AZURE_OPENAI_API_KEY;
-        const deployment = process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-4o-mini';
-        if (!endpoint || !apiKey) return fallback('not_configured');
+        if (!claude) return fallback('not_configured');
 
         try {
             const system = `You write a short, focused story for Grant Zou's design portfolio that answers a visitor's question about one case study: "${cs.title}".
@@ -119,41 +144,40 @@ RULES:
 - Every block cites the source sections it draws on, by their [id], in "cites". A block that cites nothing will be removed.
 - If the source can't answer the question fully, tell the closest honest story it supports and say plainly what it doesn't cover.${MICROSOFT.has(project) ? '\n- This is Microsoft work. Say nothing beyond the source, and never mention any other Microsoft project, team or internal tool.' : ''}
 
-Return STRICT JSON only:
-{"title": string, "sections": Block[]}
-Block is one of:
-- {"kind":"section","heading":string,"body":string[],"list":string[],"cites":string[]}
-- {"kind":"callout","label":string,"body":string[],"cites":string[]}   // once, for the single most important insight
-Write 4-6 blocks: problem → approach → the key decision (the callout) → why it matters.
+FORMAT: a title and 4-6 blocks: problem → approach → the key decision → why it matters.
+- A block of kind "section" has a heading, body paragraphs and an optional list; leave "label" empty.
+- Exactly one block, the key decision, has kind "callout": a short label and its body; leave "heading" and "list" empty.
 
 SOURCE:
 ${sourceFor(cs)}`;
 
-            const apiUrl = `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=2024-10-21`;
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'api-key': apiKey },
-                body: JSON.stringify({
-                    messages: [
-                        { role: 'system', content: system },
-                        { role: 'user', content: `Visitor question: ${question}` }
-                    ],
-                    max_tokens: 1400,
-                    temperature: 0.4,
-                    response_format: { type: 'json_object' }
-                })
-            });
-            if (!response.ok) throw new Error(`API error: ${response.status}`);
+            const response = await claude.beta.messages.create({
+                model: MODEL,
+                // Thinking counts toward this too.
+                max_tokens: 6000,
+                // Retelling a source in a new order is moderate work; medium is
+                // this model's default, stated so it is a decision.
+                output_config: {
+                    effort: 'medium',
+                    format: { type: 'json_schema', schema: STORY_SCHEMA },
+                },
+                ...FALLBACKS,
+                system,
+                messages: [{ role: 'user', content: `Visitor question: ${question}` }],
+            // One long attempt, not two short ones: a story takes longer than a
+            // chat answer, and Azure ends the request at 45 seconds.
+            }, { timeout: 38_000, maxRetries: 0 });
 
-            const data = await response.json();
-            const parsed = JSON.parse(data?.choices?.[0]?.message?.content || '{}');
+            const text = textOf(response);
+            if (!text) return fallback('failed');
+            const parsed = JSON.parse(text);
             const { sections, dropped } = normalizeSections(parsed?.sections, project, cs);
             if (!sections.length) return fallback('uncited');
 
             const title = typeof parsed?.title === 'string' && parsed.title.trim() ? parsed.title : cs.title;
             return { status: 200, headers, jsonBody: { success: true, project, question, title, mode: 'ai', dropped, sections } };
         } catch (error) {
-            context.error('Story error:', error.message);
+            context.error('Story error:', error instanceof AnthropicClient.APIError ? error.status : '', error.message);
             return fallback('failed');
         }
     }

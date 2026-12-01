@@ -9,7 +9,7 @@ It showcases his design career through a conversational, AI-driven experience, w
 
 **Frontend:** React + Vite, hosted as Azure Static Web App
 **Backend:** Azure Functions v4 (Node.js) at `/api/src/functions/ask.js`
-**LLM:** Azure OpenAI (gpt-4o-mini deployment)
+**LLM:** Claude Opus 5.5 via the Anthropic API (`api/claude.js`, key `ANTHROPIC_API_KEY`). Moved from Azure OpenAI gpt-4o-mini in December 2026; older notes below that mention Azure OpenAI describe the earlier setup.
 **Secret Access:** URL hash `#chat-grant2026` enables chat interface
 
 ## File Structure

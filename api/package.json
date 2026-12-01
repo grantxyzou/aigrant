@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
     "@azure/functions": "^4.8.0"
   }
 }

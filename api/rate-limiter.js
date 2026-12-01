@@ -81,12 +81,12 @@ function sanitizeMessages(messages) {
 
     return messages
         .slice(-MAX_CONVERSATION_LENGTH)
-        .filter(msg => msg.role === 'user' || msg.role === 'assistant')
+        .filter(msg => msg && (msg.role === 'user' || msg.role === 'assistant'))
+        // The model API refuses an empty message, so one is dropped, not sent.
+        .filter(msg => typeof msg.content === 'string' && msg.content.trim())
         .map(msg => ({
             role: msg.role,
-            content: typeof msg.content === 'string'
-                ? msg.content.slice(0, MAX_MESSAGE_LENGTH)
-                : ''
+            content: msg.content.slice(0, MAX_MESSAGE_LENGTH)
         }));
 }
 

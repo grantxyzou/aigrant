@@ -2,6 +2,7 @@ const { app } = require('@azure/functions');
 const { fewShotExamples } = require('../../examples');
 const { knowledgePrompt } = require('../../knowledge');
 const { sourcesPrompt, resolveCitations } = require('../../sources');
+const { claude, MODEL, FALLBACKS, textOf, AnthropicClient } = require('../../claude');
 const { checkRateLimit, getClientIp, getCorsHeaders, sanitizeMessages, MAX_MESSAGE_LENGTH } = require('../../rate-limiter');
 
 app.http('ask', {
@@ -47,75 +48,30 @@ app.http('ask', {
             };
         }
 
+        // Parsed before the model call, so a failure can still answer the question asked.
+        const body = await request.json().catch(() => ({}));
+        const role = ['recruiter', 'collaborator', 'client'].includes(body?.role) ? body.role : null;
+
+        // Sanitize conversation messages — only allow user/assistant roles, enforce length limits
+        const sanitized = sanitizeMessages(body?.messages);
+        const conversationMessages = sanitized?.length ? sanitized : null;
+        const userQuestion = (conversationMessages?.at(-1)?.content || 'Hello').slice(0, MAX_MESSAGE_LENGTH);
+
+        const answer = (text) => {
+            const cited = resolveCitations(text);
+            return {
+                status: 200,
+                headers,
+                jsonBody: { success: true, response: cited.text, sources: cited.sources, question: userQuestion }
+            };
+        };
+
+        if (!claude) {
+            context.log('ANTHROPIC_API_KEY not set, using fallback');
+            return answer(generateFallbackResponse(userQuestion));
+        }
+
         try {
-            const body = await request.json().catch(() => ({}));
-            const isIntroRequest = body?.isIntroRequest === true;
-            const role = ['recruiter', 'collaborator', 'client'].includes(body?.role) ? body.role : null;
-
-            // Sanitize conversation messages — only allow user/assistant roles, enforce length limits
-            const conversationMessages = body?.messages?.length > 0 ? sanitizeMessages(body.messages) : null;
-            const userQuestion = (conversationMessages?.at(-1)?.content || 'Hello').slice(0, MAX_MESSAGE_LENGTH);
-
-            context.log('Request type:', isIntroRequest ? 'intro' : conversationMessages ? 'conversation' : 'legacy');
-
-            // Get Azure OpenAI config from environment
-            const endpoint = process.env.AZURE_OPENAI_ENDPOINT;
-            const apiKey = process.env.AZURE_OPENAI_API_KEY;
-            const deployment = process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-4o-mini';
-
-            if (!endpoint || !apiKey) {
-                // Fallback to local response if not configured
-                context.log('Azure OpenAI not configured, using fallback');
-                if (isIntroRequest) {
-                    return { status: 200, headers, jsonBody: { success: true, response: generateIntroBlurb() } };
-                }
-                const cited = resolveCitations(generateFallbackResponse(userQuestion));
-                return {
-                    status: 200,
-                    headers,
-                    jsonBody: { success: true, response: cited.text, sources: cited.sources, question: userQuestion }
-                };
-            }
-
-            // Handle intro blurb request
-            if (isIntroRequest) {
-                const introPrompt = `Write a one-sentence playful intro about Grant for his portfolio. Max 15 words. Be witty and intriguing. Don't use quotes. Examples of tone: "Making cloud feel less cloudy at Azure." or "Designs for the confused, works at Microsoft."`;
-
-                const apiUrl = `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=2024-10-21`;
-
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'api-key': apiKey
-                    },
-                    body: JSON.stringify({
-                        messages: [
-                            { role: 'system', content: 'You write ultra-short, witty portfolio taglines. One sentence max. No quotes.' },
-                            { role: 'user', content: introPrompt }
-                        ],
-                        max_tokens: 50,
-                        temperature: 0.95
-                    })
-                });
-
-                if (!response.ok) {
-                    context.error('Azure OpenAI intro error:', response.status);
-                    throw new Error(`API error: ${response.status}`);
-                }
-
-                const data = await response.json();
-                const introResponse = data?.choices?.[0]?.message?.content;
-                if (!introResponse) throw new Error('Empty response from Azure OpenAI');
-
-                return {
-                    status: 200,
-                    headers,
-                    jsonBody: { success: true, response: introResponse }
-                };
-            }
-
-
             // System prompt with Grant's personality and knowledge
             const systemPrompt = `You are the AI guide on Grant Zou's portfolio website. You are an AI, not Grant. Always talk about him in the third person ("Grant designed…", "He leads…"); never speak as Grant. Use "I" only for yourself as the guide, and rarely.
 
@@ -155,69 +111,45 @@ KNOWLEDGE (each section is cited by the id in its heading):
 
 ${knowledgePrompt}`;
 
-            // Call Azure OpenAI
-            const apiUrl = `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=2024-10-21`;
-
             const fewShots = fewShotExamples.flatMap(ex => [
                 { role: 'user', content: ex.user },
                 { role: 'assistant', content: ex.assistant }
             ]);
 
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'api-key': apiKey
-                },
-                body: JSON.stringify({
-                    messages: [
-                        { role: 'system', content: systemPrompt + (role ? `\n\nThe visitor is reading as a ${role}. Frame your answer for what a ${role} cares about, keep it tight, and end by pointing them toward relevant work on the site or how to reach Grant.` : '') },
-                        ...fewShots,
-                        ...(conversationMessages || [{ role: 'user', content: userQuestion }])
-                    ],
-                    max_tokens: 500,
-                    // Low, so the same question gets the same answer.
-                    temperature: 0.3
-                })
+            const response = await claude.beta.messages.create({
+                model: MODEL,
+                // Thinking counts toward this too; the answer itself stays under ~90 words.
+                max_tokens: 4000,
+                // How hard the model thinks before answering. Short cited answers
+                // from a fixed text need little, and low keeps replies quick.
+                output_config: { effort: 'low' },
+                ...FALLBACKS,
+                system: [
+                    // The same on every request, so it is cached: after the first
+                    // question it is read from cache at a fraction of the price.
+                    { type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } },
+                    ...(role ? [{ type: 'text', text: `The visitor is reading as a ${role}. Frame your answer for what a ${role} cares about, keep it tight, and end by pointing them toward relevant work on the site or how to reach Grant.` }] : []),
+                ],
+                messages: [
+                    ...fewShots,
+                    ...(conversationMessages || [{ role: 'user', content: userQuestion }])
+                ],
             });
 
-            if (!response.ok) {
-                context.error('Azure OpenAI error:', response.status);
-                throw new Error(`API error: ${response.status}`);
+            const text = textOf(response);
+            if (!text) {
+                context.log('No usable answer, stop reason:', response.stop_reason);
+                return answer(generateFallbackResponse(userQuestion));
             }
-
-            const data = await response.json();
-            const aiResponse = data?.choices?.[0]?.message?.content;
-            if (!aiResponse) throw new Error('Empty response from Azure OpenAI');
-
-            const cited = resolveCitations(aiResponse);
-            return {
-                status: 200,
-                headers,
-                jsonBody: { success: true, response: cited.text, sources: cited.sources, question: userQuestion }
-            };
+            return answer(text);
 
         } catch (error) {
-            context.error('Error:', error.message);
-            return {
-                status: 200,
-                headers,
-                jsonBody: { success: true, ...(({ text, sources }) => ({ response: text, sources }))(resolveCitations(generateFallbackResponse('hello'))) }
-            };
+            // Typed SDK errors carry the HTTP status; anything else is a bug here.
+            context.error('Claude error:', error instanceof AnthropicClient.APIError ? error.status : '', error.message);
+            return answer(generateFallbackResponse(userQuestion));
         }
     }
 });
-
-function generateIntroBlurb() {
-    const blurbs = [
-        "Making cloud feel less cloudy at Microsoft Azure.",
-        "Designs for the confused. Works at Microsoft.",
-        "Part-time DJ, full-time user advocate at Azure.",
-        "Turning complex systems into 'oh, that makes sense' at Microsoft.",
-        "Obsessed with the moment before users fail."
-    ];
-    return blurbs[Math.floor(Math.random() * blurbs.length)];
-}
 
 function generateFallbackResponse(question) {
     // Same voice and [[id]] citation format as the model's answers (api/sources.js):

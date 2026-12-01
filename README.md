@@ -13,7 +13,7 @@ Live: [grantzou.com](https://grantzou.com)
 | Frontend | React 19 + Vite 7 |
 | Styling | TailwindCSS 4 + custom CSS (IBM Plex Sans/Mono) |
 | Backend | Azure Functions v4 (Node.js) |
-| AI | Azure OpenAI — `gpt-4o-mini` |
+| AI | Claude Opus 5.5 (Anthropic API) via `@anthropic-ai/sdk`, in `api/claude.js` |
 | Hosting | Azure Static Web Apps |
 | CI/CD | GitHub Actions — push to `main` triggers deploy (~2 min) |
 
@@ -25,7 +25,8 @@ Live: [grantzou.com](https://grantzou.com)
 |---|---|---|
 | Azure Static Web Apps | Global CDN | Hosts frontend + routes `/api/*` to Functions |
 | Azure Functions (in Static Web App) | — | Serverless API (`/api/ask`) |
-| Azure OpenAI `grantxyzou-agentic-analysis-reso` | East US 2 | gpt-4o-mini completions — **active** |
+| Anthropic API | — | Claude Opus 5.5 for the chat and the story canvas — key in `ANTHROPIC_API_KEY` |
+| Azure OpenAI `grantxyzou-agentic-analysis-reso` | East US 2 | gpt-4o-mini — **no longer called** since the move to Claude (December 2026); safe to delete once Claude is confirmed live |
 | Azure OpenAI `aigrant` | Canada Central | No deployment — unused |
 
 ---
@@ -47,12 +48,17 @@ Requires `api/local.settings.json` (gitignored):
   "Values": {
     "AzureWebJobsStorage": "",
     "FUNCTIONS_WORKER_RUNTIME": "node",
-    "AZURE_OPENAI_ENDPOINT": "https://grantxyzou-agentic-analysis-reso.cognitiveservices.azure.com/",
-    "AZURE_OPENAI_API_KEY": "<your-key>",
-    "AZURE_OPENAI_DEPLOYMENT": "gpt-4o-mini"
+    "ANTHROPIC_API_KEY": "<your-key>"
   }
 }
 ```
+
+**The AI** is Claude Opus 5.5, called from `api/claude.js` (the one place the API talks to Claude). Production reads `ANTHROPIC_API_KEY` from Azure Portal → Static Web App → Environment variables; it is never in code. Without it the chat answers from its built-in replies and the story page shows the case study itself, saying so. `CLAUDE_MODEL` (optional) swaps the model without a code change, e.g. `claude-haiku-5-5`; run `npm run eval:chat` after any swap.
+
+- The chat asks for **low effort** (how hard the model thinks before answering): short cited answers from a fixed text need little, and replies stay quick. The story asks for medium.
+- The system prompt is **cached**: it is identical on every question, so after the first it is billed at about a tenth of the price.
+- If the model declines a request on safety grounds, the API re-runs it on another model in the same call (`fallbacks: "default"`). If everything declines, the chat falls back to its built-in reply.
+- Static Web Apps ends an API request at 45 seconds, so the chat gets 20 seconds and one retry, and the story one 38-second attempt; past that, each shows its non-AI fallback.
 
 Optional: `BPM_REPORTS_KEY` (minted on BPM's Metrics page) turns on the live numbers strip on `/work/bpm`, served by `/api/bpm-stats`. Without it the strip stays hidden and the case study keeps its dated figures.
 
@@ -106,11 +112,6 @@ aigrant/
 { "messages": [{ "role": "user", "content": "..." }, ...] }
 ```
 
-**POST** — intro blurb
-```json
-{ "isIntroRequest": true }
-```
-
 **Citations:** answers cite their sources inline as `[[id]]`. `api/sources.js` is the list of ids the server accepts (anything else is dropped), each pointing at a case-study section (`/work/<slug>#<section id>`). The response carries `sources: [{ id, label, href }]` in the order they're first cited, and `npm run build` fails if a source points at a section that no longer exists (`scripts/check-sources.mjs`).
 
 **What it knows:** only what the site publishes, plus `api/facts.json`. `npm run build` first runs `scripts/export-knowledge.mjs`, which files every case-study section under the citation id whose anchor it sits below, and the homepage text (`src/profile.js`) under its own id, into `api/knowledge.generated.json`; the prompt carries that block. There is no hand-written copy of a fact to drift: change a page and the chat changes with the next build. A fact with no page goes in `api/facts.json`, and only once Grant has confirmed it.
@@ -132,7 +133,7 @@ aigrant/
 
 - The only source is the published case study, exported by `scripts/export-knowledge.mjs` to `api/caseStudies.generated.json` as the first step of `npm run build`. Re-run it (or the build) after editing a case study.
 - Every block must cite the section ids it draws on; blocks citing nothing real are dropped (`dropped` counts them).
-- `mode: "ai"` when gpt-4o-mini wrote it; `mode: "case-study"` (with a `reason`) when it couldn't, in which case the response is the case study itself. The page says which, every time.
+- `mode: "ai"` when Claude wrote it, held to a JSON schema by the API (`output_config.format`); `mode: "case-study"` (with a `reason`) when it couldn't, in which case the response is the case study itself. The page says which, every time.
 - 15 requests / 2 min per IP, counted separately from the chat.
 
 ---
@@ -161,14 +162,13 @@ See [`design.md`](./design.md) for design system reference.
 See [`.github/instructions/SPEC.md`](./.github/instructions/SPEC.md) for full roadmap.
 
 ### Done
-- AI chat with full conversation history + Azure OpenAI
+- AI chat with full conversation history, on Claude Opus 5.5
 - Chat knowledge built from the published pages at build time, plus confirmed facts in `api/facts.json`; `npm run eval:chat` checks its answers
 - Skill tags on all work entries (mustard yellow)
 - Dotted tooltip links in bio (music, tech, badminton → /bpm)
 - Resume in sidebar (disabled, doc icon)
 - AI disclaimer removed
 - Typewriter footer updated
-- Default model corrected to gpt-4o-mini
 - npm vulnerabilities patched (March 2026)
 
 ### Next
