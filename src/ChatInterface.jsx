@@ -3,7 +3,15 @@ import { API_URL, CONTACT_EMAIL } from './config'
 import perspectives from './perspectives.json'
 import { caseStudies } from './caseStudies'
 
-export default function ChatInterface({ role = null, onNavigate } = {}) {
+// Wide enough for the left column to hold a chat card, and tall enough for it
+// to open under the header. Must match the "Docked chat" block in App.css.
+const DOCK_QUERY = '(min-width: 1281px) and (min-height: 640px)'
+
+// Two presentations of one chat:
+//  - docked (the homepage on a wide screen): a bar under the bio card in the
+//    left column; clicking it grows it into a chat card that pushes the bio up.
+//  - sheet (everywhere else): a bar along the bottom and a sheet that slides up.
+export default function ChatInterface({ role = null, onNavigate, docked = false } = {}) {
   const [messages, setMessages] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -15,6 +23,56 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
   const sheetRef = useRef(null)
   const drag = useRef(null)
   const dragJustEnded = useRef(false)
+  const cardInputRef = useRef(null)
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(DOCK_QUERY).matches)
+  const isDocked = docked && wide
+
+  useEffect(() => {
+    const mq = window.matchMedia?.(DOCK_QUERY)
+    if (!mq) return
+    const onChange = () => setWide(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  // Leaving docked mode with the card open (a page change, or the window got
+  // narrow) must not turn it into a sheet over the new page: close it.
+  const wasDocked = useRef(isDocked)
+  useEffect(() => {
+    if (wasDocked.current && !isDocked) setIsOverlayOpen(false)
+    wasDocked.current = isDocked
+  }, [isDocked])
+
+  // Docked and open: tell the page how tall the card is, so the bio card above
+  // it moves up by exactly that much (see "Docked chat" in App.css). If the
+  // window is too short for both, the bio steps aside ("solo").
+  useEffect(() => {
+    const root = document.documentElement
+    if (!(isDocked && isOverlayOpen)) {
+      delete root.dataset.ask
+      return
+    }
+    const TOP = 150, BOTTOM = 24, GAP = 12, MAX = 560, MIN = 260
+    const measure = () => {
+      const bioHeight = document.querySelector('.sidebar-card')?.offsetHeight || 0
+      const room = window.innerHeight - TOP - BOTTOM - GAP - bioHeight
+      const solo = room < MIN
+      const height = Math.min(MAX, solo ? window.innerHeight - TOP - BOTTOM : room)
+      root.style.setProperty('--ask-h', `${Math.round(height)}px`)
+      root.dataset.ask = solo ? 'solo' : 'open'
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => { window.removeEventListener('resize', measure); delete root.dataset.ask }
+  }, [isDocked, isOverlayOpen])
+
+  // Escape closes the chat, in either presentation.
+  useEffect(() => {
+    if (!isOverlayOpen) return
+    const onKey = (e) => { if (e.key === 'Escape') setIsOverlayOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [isOverlayOpen])
 
   const defaultPrompts = [
     "What does Grant do at Microsoft?",
@@ -35,9 +93,10 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
     }
   }, [messages, isLoading, isOverlayOpen])
 
-  // Lock body scroll when overlay is open
+  // Lock body scroll while the sheet is open. The docked card sits beside the
+  // page, which stays scrollable.
   useEffect(() => {
-    if (isOverlayOpen) {
+    if (isOverlayOpen && !isDocked) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
@@ -46,7 +105,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
     return () => {
       document.body.style.overflow = ''
     }
-  }, [isOverlayOpen])
+  }, [isOverlayOpen, isDocked])
 
   // Close prompts when clicking outside
   useEffect(() => {
@@ -68,8 +127,26 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
   const handlePromptClick = (prompt) => {
     setInputValue(prompt)
     setShowPrompts(false)
-    inputRef.current?.focus()
+    ;(isOverlayOpen ? cardInputRef : inputRef).current?.focus()
   }
+
+  // Docked: clicking the bar opens the card and moves the cursor into it.
+  const openDockedCard = () => {
+    if (!isDocked) return
+    setShowPrompts(false)
+    setIsOverlayOpen(true)
+  }
+
+  // Once the docked card is open and painted, the cursor moves into it (the
+  // bar that was clicked has just faded out underneath).
+  useEffect(() => {
+    if (!(isDocked && isOverlayOpen)) return
+    let second = 0
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => cardInputRef.current?.focus({ preventScroll: true }))
+    })
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second) }
+  }, [isDocked, isOverlayOpen])
 
   const sendMessage = async () => {
     if (!inputValue.trim()) return
@@ -141,7 +218,10 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
   // sheet (instant: no page animation), and the sheet sliding away reveals it.
   const openSource = (href) => {
     closeOverlay()
-    onNavigate?.(href, { instant: true })
+    // The sheet covers the page and reveals the new one as it slides away, so
+    // the page changes at once. The docked card covers nothing: the page
+    // animates as usual.
+    onNavigate?.(href, { instant: !isDocked })
   }
 
   // Drag the sheet down by its header to dismiss it, like a native sheet: it
@@ -285,7 +365,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
   return (
     <>
       {/* Fixed Bottom Input Bar */}
-      <div className={`chat-input-bar ${isOverlayOpen ? 'hidden' : ''}`}>
+      <div className={`chat-input-bar${docked ? ' ask-docked' : ''} ${isOverlayOpen ? 'hidden' : ''}`} onClickCapture={isDocked ? (e) => { e.stopPropagation(); openDockedCard() } : undefined}>
         <div className={`chat-input-wrapper ${showPrompts ? 'prompts-open' : ''}`}>
           {/* Prompts popup */}
           {showPrompts && (
@@ -322,9 +402,10 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about Grant's work…"
+              placeholder={isDocked && messages.length > 0 ? 'Back to your conversation…' : "Ask about Grant's work…"}
               disabled={isLoading}
               rows={1}
+              onFocus={isDocked ? openDockedCard : undefined}
             />
             <button
               onClick={sendMessage}
@@ -348,7 +429,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
       </div>
 
       {/* Chat Overlay */}
-      <div ref={sheetRef} className={`chat-overlay ${isOverlayOpen ? 'open' : ''}`}>
+      <div ref={sheetRef} className={`chat-overlay${docked ? ' ask-docked' : ''} ${isOverlayOpen ? 'open' : ''}`} aria-hidden={!isOverlayOpen}>
         <div className="chat-overlay-bg-glow" />
 
         <div
@@ -378,6 +459,18 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
         </div>
 
         <div className="chat-overlay-messages">
+          {/* Nothing asked yet (the docked card opens before a question): offer
+              the questions people usually start with. */}
+          {messages.length === 0 && !isLoading && (
+            <div className="chat-empty">
+              <div className="chat-empty-label">Try asking</div>
+              {suggestedPrompts.map((prompt) => (
+                <button key={prompt} type="button" className="prompt-chip chat-empty-prompt" onClick={() => handlePromptClick(prompt)}>
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
           {messages.map((message, index) => (
             <div key={index} className={`message ${message.role}`}>
               <div className="message-content">
@@ -443,7 +536,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
                 <button
                   key={cs.slug}
                   className="chat-forward-link"
-                  onClick={() => { closeOverlay(); onNavigate?.(`/work/${cs.slug}`, { instant: true }) }}
+                  onClick={() => { closeOverlay(); onNavigate?.(`/work/${cs.slug}`, { instant: !isDocked }) }}
                 >{cs.navLabel} →</button>
               ))}
               <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label} →</a>
@@ -454,10 +547,11 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
         {/* Input inside overlay for continued conversation */}
         <div className="chat-overlay-input">
           <textarea
+            ref={cardInputRef}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask a follow-up…"
+            placeholder={messages.length > 0 ? 'Ask a follow-up…' : "Ask about Grant's work…"}
             disabled={isLoading}
             rows={1}
           />
@@ -472,7 +566,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
       </div>
 
       {/* Backdrop */}
-      {isOverlayOpen && <div className="chat-backdrop" onClick={closeOverlay} />}
+      {isOverlayOpen && !isDocked && <div className="chat-backdrop" onClick={closeOverlay} />}
     </>
   )
 }

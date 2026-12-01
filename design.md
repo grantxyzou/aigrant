@@ -41,7 +41,7 @@ Line heights: `1.4` (display) · `1.5` (body) · `22–24px` (experience text)
 
 ```
 NAV (sticky) ──────────────────────────────────────
- Grant Zou · ai product designer         [Resume↓] [toggle]
+ Grant Zou · a(i) product designer       [read as: recruiter · collaborator · client]
 
 ┌─── SIDEBAR (fixed/scrolls) ──┬─── MAIN (scrolls) ────────┐
 │ Bio text                      │ About blurb               │
@@ -104,7 +104,7 @@ Wraps any inline text with:
 
 ### Sticky Header
 - Scrolled state: triggered at `scrollY > 50`
-- Left: name + "ai product designer" badge
+- Left: name + "a product designer". The "i" of "ai" is always there but invisible at the top of the page; it fades in as the page scrolls and is fully visible by the projects (BPM), where the AI work is. The line never changes width for it (`revealAi` in `src/App.jsx`, `.header-i` in `src/App.css`)
 - Right: AI toggle (will become Perspectives segmented control)
 
 ---
@@ -142,6 +142,8 @@ Wraps any inline text with:
 | Hover (pointer devices) | Cards lift 2–3px; a link's arrow leans 4px toward where it goes | 0.2–0.4s |
 | Chat sheet | Slides up; on touch, follows the finger when dragged by its header, and closes if pulled 120px or flicked | 0.5s |
 | A source link in the chat | The page changes at once behind the sheet; the sheet sliding away reveals it | 0.5s |
+| Docked chat (homepage, window at least 1281px wide and 640px tall) | The ask bar sits under the bio card. Clicking it grows it upward into a chat card, and the bio card rises by the same distance, so the two stay one column. Closing reverses it. In a window too short for both, the bio fades out while the chat is open | 0.4s |
+| "a" → "ai" in the header | Only the opacity of the "i", tied to how far the page has scrolled | follows the scroll |
 | Lens switch (read as …) | Copy crossfades; tags type in | 0.3s |
 | Footer line | Types once when scrolled into view | — |
 

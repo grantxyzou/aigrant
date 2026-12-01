@@ -345,11 +345,32 @@ export default function App(){
   }
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
+    // The header reads "a product designer" at the top of the page. The "i"
+    // of "ai" fades in with the scroll and is fully there by the projects
+    // (BPM), where the AI work is. Its space is always reserved, so the line
+    // never changes width; only the letter's opacity moves.
+    const revealAi = () => {
+      const letter = document.querySelector('.header-i')
+      if (!letter) return
+      const projectsSection = document.querySelector('.projects-section')
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      const atProjects = projectsSection
+        ? projectsSection.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.55
+        : maxScroll
+      const end = Math.max(1, Math.min(atProjects, maxScroll))
+      const progress = Math.min(1, Math.max(0, window.scrollY / end))
+      // Eased in, so the top of the page stays a plain "a" for a while.
+      letter.style.opacity = Math.pow(progress, 1.5).toFixed(3)
     }
 
-    window.addEventListener('scroll', handleScroll)
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50)
+      revealAi()
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', revealAi)
+    revealAi()
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -374,6 +395,7 @@ export default function App(){
 
     return () => {
       window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', revealAi)
       observer.disconnect()
       clearTimeout(fallbackTimer)
     }
@@ -459,7 +481,7 @@ export default function App(){
                 <span className="header-name">Grant Zou</span>
               </div>
               <div className="header-title">
-                <div className="header-ai">ai</div>
+                <div className="header-ai">a<span className="header-i">i</span></div>
                 <div className="header-designer">product designer</div>
               </div>
             </div>
@@ -660,8 +682,9 @@ export default function App(){
         </div>
       </div>
 
-      {/* Ask — always available, seeded per active role */}
-      <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
+      {/* Ask — always available, seeded per active role. On the homepage it
+          docks under the bio card on wide screens (see ChatInterface). */}
+      <ChatInterface key="ask" docked role={perspective} onNavigate={navigate} />
     </>
   )
 }
