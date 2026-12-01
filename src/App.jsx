@@ -428,8 +428,8 @@ export default function App(){
           }}
           contactHref={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`About ${caseStudies[caseSlug].navLabel || caseStudies[caseSlug].title}`)}`}
         />
-        {/* The same Ask bar as the homepage. The shared key keeps one chat
-            (and its conversation) alive as the reader moves between pages. */}
+        {/* The same chat as the homepage. The shared key keeps one chat (and
+            its conversation) alive as the reader moves between pages. */}
         <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
       </>
     )
@@ -675,9 +675,9 @@ export default function App(){
         </div>
       </div>
 
-      {/* Ask — always available, seeded per active role. On the homepage it
-          docks under the bio card on wide screens (see ChatInterface). */}
-      <ChatInterface key="ask" docked role={perspective} onNavigate={navigate} />
+      {/* Ask — always available, seeded per active role. It docks under the
+          bio card whenever the bio is on the side (see ChatInterface). */}
+      <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
     </>
   )
 }

@@ -3,15 +3,19 @@ import { API_URL, CONTACT_EMAIL } from './config'
 import perspectives from './perspectives.json'
 import { caseStudies } from './caseStudies'
 
-// Wide enough for the left column to hold a chat card, and tall enough for it
-// to open under the header. Must match the "Docked chat" block in App.css.
-const DOCK_QUERY = '(min-width: 1281px) and (min-height: 640px)'
+// The widths where the page has a left column (the bio card sits on the side,
+// not on top). Must match the "Docked chat" block in App.css and the block at
+// the end of CaseStudy.css.
+const DOCK_QUERY = '(min-width: 769px)'
 
 // Two presentations of one chat:
-//  - docked (the homepage on a wide screen): a bar under the bio card in the
-//    left column; clicking it grows it into a chat card that pushes the bio up.
-//  - sheet (everywhere else): a bar along the bottom and a sheet that slides up.
-export default function ChatInterface({ role = null, onNavigate, docked = false } = {}) {
+//  - docked (any page, whenever there is a left column): a bar at the bottom
+//    of that column, under the bio card on the homepage; clicking it grows it
+//    into a chat card that pushes the bio up. It stays open while pages change
+//    beside it.
+//  - sheet (the phone layout, where the bio card is on top): a bar along the
+//    bottom, centred, and a sheet that slides up.
+export default function ChatInterface({ role = null, onNavigate } = {}) {
   const [messages, setMessages] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -25,7 +29,9 @@ export default function ChatInterface({ role = null, onNavigate, docked = false 
   const dragJustEnded = useRef(false)
   const cardInputRef = useRef(null)
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(DOCK_QUERY).matches)
-  const isDocked = docked && wide
+  const isDocked = wide
+  // Read on every render: the card re-measures when the page changes (below).
+  const path = typeof window !== 'undefined' ? window.location.pathname : ''
 
   useEffect(() => {
     const mq = window.matchMedia?.(DOCK_QUERY)
@@ -35,8 +41,8 @@ export default function ChatInterface({ role = null, onNavigate, docked = false 
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Leaving docked mode with the card open (a page change, or the window got
-  // narrow) must not turn it into a sheet over the new page: close it.
+  // Leaving docked mode with the card open (the window got narrow) must not
+  // turn it into a sheet over the page: close it.
   const wasDocked = useRef(isDocked)
   useEffect(() => {
     if (wasDocked.current && !isDocked) setIsOverlayOpen(false)
@@ -45,26 +51,27 @@ export default function ChatInterface({ role = null, onNavigate, docked = false 
 
   // Docked and open: tell the page how tall the card is, so the bio card above
   // it moves up by exactly that much (see "Docked chat" in App.css). If the
-  // window is too short for both, the bio steps aside ("solo").
+  // window is too short for both, the bio steps aside ("solo"). A page with
+  // no bio card (a case study) gives the chat the whole column.
   useEffect(() => {
     const root = document.documentElement
     if (!(isDocked && isOverlayOpen)) {
       delete root.dataset.ask
       return
     }
-    const TOP = 150, BOTTOM = 24, GAP = 12, MAX = 560, MIN = 260
+    const TOP = 150, SOLO_TOP = 96, BOTTOM = 24, GAP = 12, MAX = 560, MIN = 260, FLOOR = 200
     const measure = () => {
-      const bioHeight = document.querySelector('.sidebar-card')?.offsetHeight || 0
-      const room = window.innerHeight - TOP - BOTTOM - GAP - bioHeight
-      const solo = room < MIN
-      const height = Math.min(MAX, solo ? window.innerHeight - TOP - BOTTOM : room)
+      const bio = document.querySelector('.sidebar-card')
+      const room = window.innerHeight - TOP - BOTTOM - (bio ? GAP + bio.offsetHeight : 0)
+      const solo = !!bio && room < MIN
+      const height = Math.max(FLOOR, Math.min(MAX, solo ? window.innerHeight - SOLO_TOP - BOTTOM : room))
       root.style.setProperty('--ask-h', `${Math.round(height)}px`)
       root.dataset.ask = solo ? 'solo' : 'open'
     }
     measure()
     window.addEventListener('resize', measure)
     return () => { window.removeEventListener('resize', measure); delete root.dataset.ask }
-  }, [isDocked, isOverlayOpen])
+  }, [isDocked, isOverlayOpen, path])
 
   // Escape closes the chat, in either presentation.
   useEffect(() => {
@@ -214,13 +221,12 @@ export default function ChatInterface({ role = null, onNavigate, docked = false 
     setIsOverlayOpen(true)
   }
 
-  // A citation opens the section it names. The page changes at once behind the
-  // sheet (instant: no page animation), and the sheet sliding away reveals it.
+  // A link in the chat opens a page. Docked, the card covers nothing: it stays
+  // open and the page changes beside it, animated as usual. As a sheet it
+  // covers the page, so the page changes at once behind it (instant) and the
+  // sheet sliding away reveals it.
   const openSource = (href) => {
-    closeOverlay()
-    // The sheet covers the page and reveals the new one as it slides away, so
-    // the page changes at once. The docked card covers nothing: the page
-    // animates as usual.
+    if (!isDocked) closeOverlay()
     onNavigate?.(href, { instant: !isDocked })
   }
 
@@ -365,7 +371,7 @@ export default function ChatInterface({ role = null, onNavigate, docked = false 
   return (
     <>
       {/* Fixed Bottom Input Bar */}
-      <div className={`chat-input-bar${docked ? ' ask-docked' : ''} ${isOverlayOpen ? 'hidden' : ''}`} onClickCapture={isDocked ? (e) => { e.stopPropagation(); openDockedCard() } : undefined}>
+      <div className={`chat-input-bar ask-docked ${isOverlayOpen ? 'hidden' : ''}`} onClickCapture={isDocked ? (e) => { e.stopPropagation(); openDockedCard() } : undefined}>
         <div className={`chat-input-wrapper ${showPrompts ? 'prompts-open' : ''}`}>
           {/* Prompts popup */}
           {showPrompts && (
@@ -429,7 +435,7 @@ export default function ChatInterface({ role = null, onNavigate, docked = false 
       </div>
 
       {/* Chat Overlay */}
-      <div ref={sheetRef} className={`chat-overlay${docked ? ' ask-docked' : ''} ${isOverlayOpen ? 'open' : ''}`} aria-hidden={!isOverlayOpen}>
+      <div ref={sheetRef} className={`chat-overlay ask-docked ${isOverlayOpen ? 'open' : ''}`} aria-hidden={!isOverlayOpen}>
         <div className="chat-overlay-bg-glow" />
 
         <div
@@ -536,7 +542,7 @@ export default function ChatInterface({ role = null, onNavigate, docked = false 
                 <button
                   key={cs.slug}
                   className="chat-forward-link"
-                  onClick={() => { closeOverlay(); onNavigate?.(`/work/${cs.slug}`, { instant: !isDocked }) }}
+                  onClick={() => openSource(`/work/${cs.slug}`)}
                 >{cs.navLabel} →</button>
               ))}
               <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label} →</a>

@@ -2483,12 +2483,12 @@ html[data-nav="forward"]::view-transition-new(root) { animation-name: page-in-fo
 html[data-nav="back"]::view-transition-old(root) { animation-name: page-out-back; animation-duration: 0.22s; }
 html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back; animation-duration: 0.5s; }
 
-/* The Ask bar belongs to the window, not to a page: it stays put while the
-   page changes beneath it. */
+/* The chat belongs to the window, not to a page: the bar, and the open card
+   beside the page, stay put while the page changes. */
 .chat-input-bar { view-transition-name: ask-bar; }
-/* Where the bar sits differs between pages on a wide screen (docked on the
-   homepage, along the bottom elsewhere): it travels there with the page. */
-::view-transition-group(ask-bar) { animation-duration: var(--dur); animation-timing-function: var(--ease-spring); }
+.chat-overlay { view-transition-name: ask-card; }
+::view-transition-group(ask-bar),
+::view-transition-group(ask-card) { animation-duration: var(--dur); animation-timing-function: var(--ease-spring); }
 
 /* Arrival: the first page a visitor lands on settles in once, top to bottom,
    60ms apart. Moving between pages afterwards uses the page transition. */
@@ -2622,17 +2622,34 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 .chat-empty-prompt { white-space: normal; }
 
-/* Docked chat — the homepage on a wide screen.
-   The bar sits under the bio card in the left column. Clicking it grows it
-   into a chat card of height --ask-h (set by ChatInterface, which knows the
-   window and the bio card), and the bio card moves up by the same amount, so
-   the two read as one column. The query must match DOCK_QUERY there. */
-@media (min-width: 1281px) and (min-height: 640px) {
+/* Docked chat — every page, at the widths where there is a left column (the
+   bio card is on the side, not on top). Narrower than this, the phone layout,
+   the chat is the centred bar along the bottom and a sheet.
+   The bar sits at the bottom of the left column, under the bio card on the
+   homepage. Clicking it grows it into a chat card of height --ask-h (set by
+   ChatInterface, which knows the window and the bio card), and the bio card
+   moves up by the same amount, so the two read as one column. The query must
+   match DOCK_QUERY there. */
+@media (min-width: 769px) {
   :root {
-    --ask-left: max(var(--page-padding), calc((100vw - 1212px) / 2));
-    --ask-width: 358px; /* the bio card's width */
+    /* The left column: 280px wide up to 1280px, 368px beyond (see .sidebar),
+       less its 10px of right padding. */
+    --ask-left: var(--page-padding);
+    --ask-width: 270px;
     --ask-bar-h: 64px;
     --ask-bottom: 24px;
+    /* Where the homepage's text starts (.main-container's margin plus
+       .content's padding), for pages that have no bio card but keep the
+       column for the chat. */
+    --ask-column: calc(var(--page-padding) + 300px + var(--content-padding));
+  }
+
+  @media (min-width: 1281px) {
+    :root {
+      --ask-left: max(var(--page-padding), calc((100vw - 1212px) / 2));
+      --ask-width: 358px;
+      --ask-column: calc(max(0px, (100vw - 1212px) / 2) + var(--page-padding) + 388px + var(--content-padding));
+    }
   }
 
   /* The bar: a pill the width of the column, no full-width fade behind it. */
@@ -2705,6 +2722,21 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
   /* No bar along the bottom here, so the page needs less room at its end. */
   .responsive-container { padding-bottom: 96px; }
+
+  /* The narrower left column (up to 1280px): the placeholder has to fit on
+     one line in the bar and in the card's text box. */
+  @media (max-width: 1280px) {
+    .chat-input-bar.ask-docked .prompts-toggle-button { display: none; }
+    .chat-input-bar.ask-docked .chat-input-container { padding-left: 18px; gap: 8px; }
+    .chat-input-bar.ask-docked textarea,
+    .chat-overlay.ask-docked .chat-overlay-input textarea { font-size: 14px; }
+    .chat-overlay.ask-docked .chat-overlay-input textarea { padding: 11px 12px; }
+  }
+
+  /* Pages without a bio card keep the left column for the chat: their text
+     starts where the homepage's text does. (Case studies do the same at the
+     end of CaseStudy.css.) */
+  .notfound { margin: 0 0 0 var(--ask-column); padding-left: 0; }
 }
 
 /* GitHub activity — the contribution calendar, drawn natively.

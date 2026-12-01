@@ -156,7 +156,8 @@ Wraps any inline text with:
 | Hover (pointer devices) | Cards lift 2–3px; a link's arrow leans 4px toward where it goes | 0.2–0.4s |
 | Chat sheet | Slides up; on touch, follows the finger when dragged by its header, and closes if pulled 120px or flicked | 0.5s |
 | A source link in the chat | The page changes at once behind the sheet; the sheet sliding away reveals it | 0.5s |
-| Docked chat (homepage, window at least 1281px wide and 640px tall) | The ask bar sits under the bio card. Clicking it grows it upward into a chat card, and the bio card rises by the same distance, so the two stay one column. Closing reverses it. In a window too short for both, the bio fades out while the chat is open | 0.4s |
+| Docked chat (every page, wherever the bio card is on the side: 769px and wider) | The ask bar sits at the bottom of the left column, under the bio card on the homepage. Clicking it grows it upward into a chat card, and the bio card rises by the same distance, so the two stay one column. Closing reverses it. In a window too short for both, the bio fades out while the chat is open. The card stays open while pages change beside it. Case studies keep the left column for it: their text starts where the homepage's does | 0.4s |
+| Chat on the phone layout (768px and narrower, bio card on top) | A centred bar along the bottom and the sheet below | — |
 | "a" → "ai" in the header | Only opacity: a plain "a" fades out as a semibold "ai" fades in over it, tied to how far the page has scrolled | follows the scroll |
 | Lens switch (read as …) | Copy crossfades; tags type in | 0.3s |
 | Footer line | Types once when scrolled into view | — |
