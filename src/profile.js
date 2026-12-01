@@ -25,7 +25,6 @@ export const experience = [
     company: 'Microsoft · Azure',
     period: '2022 – Present',
     description: 'Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share.',
-    tags: ['Copilot / AI', 'Agentic Design', 'Enterprise UX'],
     viewWork: '/work/azure-storage-mover-s3',
     requestDetails: 'Copilot for Azure'
   },
@@ -34,7 +33,6 @@ export const experience = [
     company: 'Jungle Scout',
     period: '2020 – 2022',
     description: "Led Advertising Analytics from 6 interviews and a 216-person survey to a shipped feature, the product's first new one since 2021.",
-    tags: ['User Research', 'Data Visualization', 'Analytics UX'],
     viewWork: '/work/advertising-analytics'
   },
   {
@@ -42,7 +40,6 @@ export const experience = [
     company: 'Visier',
     period: '2018 – 2019',
     description: 'People analytics: chart controls that kept large data sets honest, and a mobile-first careers site.',
-    tags: ['Data Viz', 'Information Architecture', 'B2B SaaS'],
     viewWork: null
   },
 ]

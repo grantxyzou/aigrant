@@ -418,22 +418,6 @@ body {
   to   { opacity: 1; }
 }
 
-/* Tags fade out during transition */
-.tags-exiting {
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-/* Tag two-step: fade in pill, then text types */
-.tag-fade-in {
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.tag-fade-in.tag-visible {
-  opacity: 1;
-}
-
 /* Sidebar - Fixed at bottom-left */
 .sidebar {
   position: fixed;
@@ -625,11 +609,59 @@ a.dotted-link {
   border-top: none;
 }
 
+/* Work experience is a list to scan, not to read: one tight row per job,
+   the dates in a column on the left, a hairline between rows. */
 .experience-section {
   border-top: 1px #3B3B3C solid;
-  gap: 37px;
+  gap: 14px;
   padding-top: 20px;
 }
+
+.experience-section .experience-list { gap: 0; }
+
+.experience-item.experience-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: baseline;
+  padding: 18px 0;
+}
+
+.experience-row + .experience-row { border-top: 1px #3B3B3C solid; }
+
+.experience-row .experience-content { gap: 0; }
+
+.experience-row .experience-period {
+  color: rgba(255, 255, 255, 0.5);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.experience-row .experience-company {
+  color: white;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.experience-row .experience-description {
+  margin-top: 4px;
+  font-size: 15.5px;
+  line-height: 23px;
+}
+
+/* A job's links share one line. */
+.experience-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin-top: 8px;
+}
+
+.experience-links .experience-view-work { margin-top: 0; }
 
 /* "AI fun times" (the projects section) — same section treatment as work experience. Everything
    inside reuses the .experience-* classes, so no further styling is needed. */
@@ -719,26 +751,6 @@ a.dotted-link {
   display: flex;
 }
 
-.experience-header {
-  width: 100%;
-  color: #ABABAB;
-  font-size: 16px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 400;
-  line-height: 22.40px;
-}
-
-.experience-header .experience-company {
-  color: white;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.experience-header .experience-period {
-  color: #888;
-  font-size: 14px;
-}
-
 .experience-role {
   width: 100%;
   color: white;
@@ -759,59 +771,6 @@ a.dotted-link {
   line-height: 24px;
   margin-top: 12px;
   white-space: pre-line;
-}
-
-.experience-bullets {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.experience-bullet {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 15px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 400;
-  line-height: 22px;
-}
-
-.experience-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
-}
-
-.experience-tag {
-  color: #c9a84c;
-  font-size: 12px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-weight: 400;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: rgba(201, 168, 76, 0.16); /* yellow elevation, no stroke */
-  letter-spacing: 0.01em;
-  text-align: center;
-  position: relative;
-  display: inline-block;
-  white-space: nowrap;
-}
-
-/* Ghost text locks the pill to full width; typer overlays it */
-.tag-sizer {
-  color: transparent;
-  display: block;
-}
-
-.tag-typer {
-  position: absolute;
-  left: 8px;
-  top: 3px;
-  right: 8px;
-  overflow: hidden;
-  white-space: nowrap;
 }
 
 .experience-view-work {
@@ -1354,6 +1313,15 @@ a.dotted-link {
     flex-direction: column;
     align-items: flex-start;
   }
+
+  /* The date column would squeeze the text: dates sit above the company. */
+  .experience-item.experience-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    padding: 14px 0;
+  }
+
+  .experience-row .experience-period { line-height: 20px; }
   
   .experience-content {
     min-width: auto;
@@ -1363,10 +1331,6 @@ a.dotted-link {
   .experience-role {
     font-size: 17px;
     line-height: 1.3;
-  }
-
-  .experience-header .experience-company {
-    font-size: 17px;
   }
 
   .experience-period,

@@ -1,13 +1,14 @@
 import './App.css'
 import { useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
-import { FaInstagram, FaGithub, FaLinkedinIn } from 'react-icons/fa'
+import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt } from 'react-icons/fa'
 import perspectives from './perspectives.json'
 import ChatInterface from './ChatInterface'
 import { CONTACT_EMAIL } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
 import GitHubActivity from './GitHubActivity'
+import Resume from './Resume'
 import { caseStudies } from './caseStudies'
 import { projects } from './projects'
 import { intro, bio, experience } from './profile'
@@ -78,6 +79,7 @@ const PerspectiveToggle = ({ perspective, setPerspective, className = '' }) => (
 const matchRoute = (pathname) => {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/' || path === '/index.html') return { kind: 'home' }
+  if (path === '/resume') return { kind: 'resume' }
   const [, section, slug, ...rest] = path.split('/')
   if (!rest.length && caseStudies[slug]) {
     if (section === 'work') return { kind: 'case', slug }
@@ -109,7 +111,7 @@ const saveScrollMemory = (memory) => {
   try { sessionStorage.setItem('scroll-memory', JSON.stringify(memory)) } catch { /* private mode */ }
 }
 
-const SocialLinks = () => (
+const SocialLinks = ({ onNavigate }) => (
   <>
     <div className="social-link">
       <FaInstagram className="social-icon-svg" />
@@ -123,80 +125,12 @@ const SocialLinks = () => (
       <FaGithub className="social-icon-svg" />
       <a href="https://github.com/grantxyzou" target="_blank" rel="noopener noreferrer" className="social-text">github.com/grantxyzou</a>
     </div>
+    <div className="social-link">
+      <FaRegFileAlt className="social-icon-svg" />
+      <a href="/resume" className="social-text" onClick={(e) => { e.preventDefault(); onNavigate('/resume') }}>Resume</a>
+    </div>
   </>
 )
-
-// `instant` shows the tag whole: on first load (the page arrives as one calm
-// movement, not nine tags typing) and for visitors who asked for less motion.
-function TypewriterTag({ text, delay = 0, className, instant = false }) {
-  const [displayed, setDisplayed] = useState(instant ? text : '')
-  const [visible, setVisible] = useState(instant)
-
-  useEffect(() => {
-    if (instant) { setDisplayed(text); setVisible(true); return }
-    setDisplayed('')
-    setVisible(false)
-
-    let typeInterval = null
-    // Step 1: fade in the tag pill
-    const fadeTimer = setTimeout(() => setVisible(true), delay)
-    // Step 2: start typing after the fade-in settles (~180ms)
-    const typeTimer = setTimeout(() => {
-      let i = 0
-      typeInterval = setInterval(() => {
-        i++
-        setDisplayed(text.slice(0, i))
-        if (i >= text.length) clearInterval(typeInterval)
-      }, 48)
-    }, delay + 200)
-
-    return () => {
-      clearTimeout(fadeTimer)
-      clearTimeout(typeTimer)
-      if (typeInterval) clearInterval(typeInterval)
-    }
-  }, [text, delay, instant])
-
-  return (
-    <span className={`${className} tag-fade-in${visible ? ' tag-visible' : ''}`}>
-      <span className="tag-sizer" aria-hidden="true">{text}</span>
-      <span className="tag-typer">{displayed}</span>
-    </span>
-  )
-}
-
-function PerspectiveTags({ tags, perspective }) {
-  const [shownTags, setShownTags] = useState(tags)
-  const [isExiting, setIsExiting] = useState(false)
-  const [renderKey, setRenderKey] = useState(0)
-  const firstRender = useRef(true)
-
-  // Tags type themselves in when the lens changes, never on first load.
-  useEffect(() => {
-    if (firstRender.current) { firstRender.current = false; return }
-    setIsExiting(true)
-    const t = setTimeout(() => {
-      setShownTags(tags)
-      setIsExiting(false)
-      setRenderKey(k => k + 1)
-    }, 240)
-    return () => clearTimeout(t)
-  }, [perspective])
-
-  return (
-    <div className={`experience-tags${isExiting ? ' tags-exiting' : ''}`}>
-      {!isExiting && shownTags.map((tag, k) => (
-        <TypewriterTag
-          key={`${renderKey}-${k}`}
-          text={tag}
-          delay={k * 120}
-          className="experience-tag"
-          instant={renderKey === 0 || prefersReducedMotion()}
-        />
-      ))}
-    </div>
-  )
-}
 
 export default function App(){
   const [typewriterText, setTypewriterText] = useState('')
@@ -292,6 +226,7 @@ export default function App(){
     const cs = route.slug && caseStudies[route.slug]
     document.title = route.kind === 'case' ? `${cs.navLabel || cs.title} · Grant Zou`
       : route.kind === 'story' ? `${cs.navLabel || cs.title}, a story · Grant Zou`
+      : route.kind === 'resume' ? 'Resume · Grant Zou'
       : route.kind === 'notfound' ? 'Page not found · Grant Zou'
       : SITE_TITLE
     // A missing page should not be indexed as if it were the homepage.
@@ -435,6 +370,16 @@ export default function App(){
     )
   }
 
+  if (route.kind === 'resume') {
+    return (
+      <>
+        <div className="bg-aurora mood-dawn" aria-hidden="true" />
+        <Resume onNavigate={navigate} arriving={arriving} />
+        <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
+      </>
+    )
+  }
+
   if (route.kind === 'notfound') {
     return (
       <>
@@ -502,7 +447,7 @@ export default function App(){
               {bio.before}<TooltipLink href={BPM_CASE} tooltip="BPM case study" linkClass="dotted-link-court" onClick={(e) => { e.preventDefault(); navigate(BPM_CASE) }}>{bio.link}</TooltipLink>{bio.after}
             </div>
           </div>
-          <SocialLinks />
+          <SocialLinks onNavigate={navigate} />
           </div>
         </div>
 
@@ -529,15 +474,11 @@ export default function App(){
               <div className="section-title rise" style={{ '--i': 2 }}>Work experience</div>
               <div className="experience-list">
                 {experience.map((exp, i) => (
-                  <div key={i} className={`experience-item rise ${i > 0 ? 'experience-border' : ''}`} style={{ '--i': 3 + i }}>
+                  <div key={i} className="experience-item experience-row rise" style={{ '--i': 3 + i }}>
+                    {/* When, on the left: a column of dates the eye runs down. */}
+                    <div className="experience-period">{exp.period}</div>
                     <div className="experience-content">
-                      <div className="experience-header">
-                        <span className="experience-company">{exp.company}</span>
-                        <span className="experience-period"> ({exp.period})</span>
-                      </div>
-                      {exp.role && (
-                        <div className="experience-role">{exp.role}</div>
-                      )}
+                      <div className="experience-company">{exp.company}</div>
                       {(() => {
                         const roleBlurb = perspective ? perspectives[perspective]?.workBlurb?.[exp.company] : null
                         const shownDescription = roleBlurb || exp.description
@@ -548,47 +489,30 @@ export default function App(){
                           >{shownDescription}</div>
                         )
                       })()}
-                      {exp.bullets && (
-                        <div className="experience-bullets">
-                          {exp.bullets.map((bullet, j) => (
-                            <div key={j} className="experience-bullet">→ {bullet}</div>
-                          ))}
+                      {(exp.viewWork || exp.requestDetails) && (
+                        <div className="experience-links">
+                          {exp.viewWork && (() => {
+                            const cs = caseStudies[exp.viewWork.replace('/work/', '').replace(/\/$/, '')]
+                            return (
+                              <a
+                                href={exp.viewWork}
+                                className={`experience-view-work accent-${cs?.accent || 'gold'}`}
+                                onClick={(e) => { e.preventDefault(); navigate(exp.viewWork) }}
+                              >
+                                {cs?.navLabel || cs?.title || 'Case study'}{' '}
+                                <span className="ew-read">({readMinutes(cs)} min read)</span>
+                              </a>
+                            )
+                          })()}
+                          {exp.requestDetails && (
+                            <a
+                              className="experience-view-work"
+                              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Request: ${exp.requestDetails} details`)}`}
+                            >
+                              {exp.requestDetails}: details on request <span className="ew-read" aria-hidden="true">→</span>
+                            </a>
+                          )}
                         </div>
-                      )}
-                      {exp.location && (
-                        <div className="experience-location">{exp.location}</div>
-                      )}
-                      {(() => {
-                        const activeTags = perspective
-                          ? perspectives[perspective].workTags[exp.company]
-                          : exp.tags
-                        return activeTags && (
-                          <PerspectiveTags
-                            tags={activeTags}
-                            perspective={perspective}
-                          />
-                        )
-                      })()}
-                      {exp.viewWork && (() => {
-                        const cs = caseStudies[exp.viewWork.replace('/work/', '').replace(/\/$/, '')]
-                        return (
-                          <a
-                            href={exp.viewWork}
-                            className={`experience-view-work accent-${cs?.accent || 'gold'}`}
-                            onClick={(e) => { e.preventDefault(); navigate(exp.viewWork) }}
-                          >
-                            {cs?.navLabel || cs?.title || 'Case study'}{' '}
-                            <span className="ew-read">({readMinutes(cs)} min read)</span>
-                          </a>
-                        )
-                      })()}
-                      {exp.requestDetails && (
-                        <a
-                          className="experience-view-work"
-                          href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Request: ${exp.requestDetails} details`)}`}
-                        >
-                          {exp.requestDetails}: details on request <span className="ew-read" aria-hidden="true">→</span>
-                        </a>
                       )}
                     </div>
                   </div>
@@ -620,11 +544,6 @@ export default function App(){
                           ))}
                         </a>
                       )}
-                      <div className="experience-tags">
-                        {p.tags.map((tag, k) => (
-                          <span key={k} className="experience-tag">{tag}</span>
-                        ))}
-                      </div>
                       {p.url && (
                         <a
                           href={p.url}

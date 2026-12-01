@@ -6,11 +6,11 @@ export default {
   },
   "work-azure": {
     "label": "Work experience · Microsoft Azure",
-    "text": "Microsoft · Azure, 2022 – Present: Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share. Skills shown: Copilot / AI, Agentic Design, Enterprise UX. More details on Copilot for Azure are available from Grant on request."
+    "text": "Microsoft · Azure, 2022 – Present: Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share. More details on Copilot for Azure are available from Grant on request."
   },
   "work-history": {
     "label": "Work experience · Jungle Scout and Visier",
-    "text": "Jungle Scout, 2020 – 2022: Led Advertising Analytics from 6 interviews and a 216-person survey to a shipped feature, the product's first new one since 2021. Skills shown: User Research, Data Visualization, Analytics UX.\n\nVisier, 2018 – 2019: People analytics: chart controls that kept large data sets honest, and a mobile-first careers site. Skills shown: Data Viz, Information Architecture, B2B SaaS."
+    "text": "Jungle Scout, 2020 – 2022: Led Advertising Analytics from 6 interviews and a 216-person survey to a shipped feature, the product's first new one since 2021.\n\nVisier, 2018 – 2019: People analytics: chart controls that kept large data sets honest, and a mobile-first careers site."
   },
   "storage-mover": {
     "label": "Storage Mover · The problem",

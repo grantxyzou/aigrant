@@ -51,7 +51,6 @@ add(bio.source, `Homepage bio: ${bio.before}${bio.link}${bio.after}`)
 for (const e of experience) {
   add(e.source, [
     `${e.company}, ${e.period}: ${e.description}`,
-    `Skills shown: ${e.tags.join(', ')}.`,
     e.requestDetails ? `More details on ${e.requestDetails} are available from Grant on request.` : null,
   ].filter(Boolean).join(' '))
 }

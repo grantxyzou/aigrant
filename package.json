@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "dev:all": "npx vercel dev",
-    "build": "node scripts/export-knowledge.mjs && node scripts/check-sources.mjs && vite build",
+    "build": "node scripts/export-knowledge.mjs && node scripts/check-sources.mjs && node scripts/check-resume-pdf.mjs && vite build",
+    "resume:pdf": "node scripts/make-resume-pdf.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "eval:chat": "node scripts/eval-chat.mjs"

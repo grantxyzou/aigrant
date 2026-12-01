@@ -14,7 +14,7 @@ Reference for colors, typography, components, and interaction patterns.
 | Muted text | `rgba(255,255,255,0.55–0.80)` | Secondary labels, metadata |
 | Accent orange | `#e8724a` | Interactive elements, CTAs |
 | Accent blue | `#5b8fff` | Links (replaced by mustard for tags) |
-| Mustard yellow | `#c9a84c` | Skill tags (border + text + bg wash) |
+| Mustard yellow | `#c9a84c` | Links, the contact buttons, the active lens |
 | Court green | `#52a850` | Badminton dotted underline |
 | Divider | `#3B3B3C` | Hairline rules between sections. Never an outline around a container (see Surfaces) |
 | Overlay bg | `rgba(255,255,255,0.07–0.08)` | Glass/frost surfaces |
@@ -86,13 +86,6 @@ Description text
 → View work               ← renders only when viewWork URL is set
 ```
 
-### Skill Tag `.experience-tag`
-- Color: `#c9a84c`
-- No outline
-- Background: `rgba(201, 168, 76, 0.16)`
-- Font: IBM Plex Mono 12px
-- Padding: `3px 8px` · Radius: `4px`
-
 ### Tooltip Link `.tooltip-link-wrapper`
 Wraps any inline text with:
 - Dotted underline: `2px` thick, `5px` offset, `rgba(255,255,255,0.45)`
@@ -159,12 +152,20 @@ Wraps any inline text with:
 | Docked chat (every page, wherever the bio card is on the side: 769px and wider) | The ask bar sits at the bottom of the left column, under the bio card on the homepage. Clicking it grows it upward into a chat card, and the bio card rises by the same distance, so the two stay one column. Closing reverses it. In a window too short for both, the bio fades out while the chat is open. The card stays open while pages change beside it. Case studies keep the left column for it: their text starts where the homepage's does | 0.4s |
 | Chat on the phone layout (768px and narrower, bio card on top) | A centred bar along the bottom and the sheet below | — |
 | "a" → "ai" in the header | Only opacity: a plain "a" fades out as a semibold "ai" fades in over it, tied to how far the page has scrolled | follows the scroll |
-| Lens switch (read as …) | Copy crossfades; tags type in | 0.3s |
+| Lens switch (read as …) | Copy crossfades | 0.3s |
 | Footer line | Types once when scrolled into view | — |
 
 Page changes use the browser's View Transitions API (`showPage` in `src/App.jsx`); a browser without it changes the page with no animation.
 
 **Reduced motion.** When the device asks for less motion, nothing loops or travels: page changes become a 0.15s fade, the arrival and typing are skipped, and the background glow holds still. The rule is the last block in `src/App.css`, so it wins.
+
+---
+
+## Work experience and the resume
+
+**Work experience is a list to scan.** One tight row per job: the dates in a mono column on the left (128px), then the company, one line of what was done, and the job's links on a single line. A hairline separates rows; on a phone the dates sit above the company. There are no skill tags (Grant, 2026-12-01: "Take out those tags. Useless."), on the homepage's jobs or its projects.
+
+**The resume** (`/resume`, `src/Resume.jsx`, content in `src/resume.js`) uses the same row shape. Every line restates a published page or a confirmed fact, so it adds no new claims. "Download PDF" serves `public/Grant-Zou-Resume.pdf`, a light one-page Letter file made from the page's own print styles by `npm run resume:pdf`. `npm run build` fails if the resume changed and the PDF was not remade.
 
 ---
 
