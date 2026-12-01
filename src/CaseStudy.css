@@ -13,7 +13,7 @@
   --gz-border: #3B3B3C;
   --gz-mustard: #c9a84c;
   --az-brand-hi: #4f9bea;
-  --cs-card: #1a1a1a;
+  --cs-card: var(--surface); /* tokens: :root in App.css */
   --cs-accent: var(--gz-mustard); /* default: personal gold */
 
   position: relative;
@@ -62,14 +62,14 @@
   gap: 6px;
   padding: 22px 24px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.045);
-  box-shadow: var(--elev-card); /* tokens: :root in App.css */
+  background: var(--surface);
+  box-shadow: var(--elev-card);
   text-decoration: none;
 }
 
 @media (hover: hover) {
   .cs-next:hover {
-    background: rgba(255, 255, 255, 0.075);
+    background: var(--surface-hover);
     transform: translateY(-2px);
   }
 }
@@ -355,8 +355,8 @@
   margin: 32px 0 0;
   padding: 16px 20px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.045);
-  box-shadow: var(--elev-card); /* tokens: :root in App.css */
+  background: var(--surface);
+  box-shadow: var(--elev-card);
 }
 .cs-live-label {
   display: flex;
