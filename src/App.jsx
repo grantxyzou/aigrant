@@ -8,6 +8,7 @@ import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
 import { caseStudies } from './caseStudies'
 import { projects } from './projects'
+import { intro, bio, experience } from './profile'
 
 // The bio's badminton link opens the BPM case study, the same page the BPM
 // project card links to. The app itself is invite-only, so a visitor who
@@ -32,32 +33,6 @@ const readMinutes = (cs) => {
   return Math.max(1, Math.round(words / 200))
 }
 
-// One line each: the 30-second rule (a recruiter skims the first line of every
-// entry). Deeper detail lives in the case studies, or on request.
-const experience = [
-  {
-    company: 'Microsoft · Azure',
-    period: '2022 – Present',
-    description: 'Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share.',
-    tags: ['Copilot / AI', 'Agentic Design', 'Enterprise UX'],
-    viewWork: '/work/azure-storage-mover-s3',
-    requestDetails: 'Copilot for Azure'
-  },
-  {
-    company: 'Jungle Scout',
-    period: '2020 – 2022',
-    description: "Led Advertising Analytics from 6 interviews and a 216-person survey to a shipped feature, the product's first new one since 2021.",
-    tags: ['User Research', 'Data Visualization', 'Analytics UX'],
-    viewWork: '/work/advertising-analytics'
-  },
-  {
-    company: 'Visier',
-    period: '2018 – 2019',
-    description: 'People analytics: chart controls that kept large data sets honest, and a mobile-first careers site.',
-    tags: ['Data Viz', 'Information Architecture', 'B2B SaaS'],
-    viewWork: null
-  },
-]
 
 const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) => (
   <span className="tooltip-link-wrapper">
@@ -340,7 +315,7 @@ export default function App(){
         <div className="sidebar">
           <div className="sidebar-bio">
             <div className="bio-text">
-              Grant remixes music, experiments with new technologies, and keeps rhythm in life through <TooltipLink href={BPM_CASE} tooltip="BPM case study" linkClass="dotted-link-court" onClick={(e) => { e.preventDefault(); navigate(BPM_CASE) }}>badminton</TooltipLink> and running. He sees design as storytelling: blending experience and connection, whether in beats, interfaces, or shared moments.
+              {bio.before}<TooltipLink href={BPM_CASE} tooltip="BPM case study" linkClass="dotted-link-court" onClick={(e) => { e.preventDefault(); navigate(BPM_CASE) }}>{bio.link}</TooltipLink>{bio.after}
             </div>
           </div>
           <SocialLinks />
@@ -358,7 +333,7 @@ export default function App(){
                 >
                   {perspective
                     ? perspectives[perspective].intro
-                    : 'Product designer at Microsoft Azure. I design AI and complex systems that tell the truth about their state, and I own BPM, a product built end to end with AI agents.'
+                    : intro.text
                   }
                 </div>
               </div>

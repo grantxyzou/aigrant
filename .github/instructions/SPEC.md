@@ -266,7 +266,7 @@ Current SPA renders blank HTML to crawlers. `grantzou.com` is not indexed. For a
 - [x] **Fix ChatInterface fallback message** — updated to match `ask.js` tone
 - [ ] **Wire Resume link** — currently a disabled placeholder with no href
 - [ ] Fill `content/faq.json` and `content/testimonials.json` (format provided — waiting on content)
-- [ ] Clean up `content/training/README.md` — remove dead Azure AI Search reference
+- [x] ~~Clean up `content/training/README.md`~~ — `content/` deleted (December 2026); the chat now learns from the published pages
 
 ### ✍️ Content — Priority #2
 - [ ] Write at least 1 Azure case study at `/work/azure-*`

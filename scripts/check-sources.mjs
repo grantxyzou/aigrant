@@ -1,13 +1,12 @@
 // Fails the build when the Ask chat could cite a link that goes nowhere:
-// every href in api/sources.js must name a real case study and a real section
+// every href in api/_lib/sources.js must name a real case study and a real section
 // id on it (src/caseStudies.js), or a homepage anchor listed below. It also
-// checks that the canned fallback answers cite only known sources.
-import { createRequire } from 'node:module'
+// checks that the canned fallback answers and the few-shot examples cite only
+// known sources.
 import { readFileSync } from 'node:fs'
 import { caseStudies } from '../src/caseStudies.js'
 
-const require = createRequire(import.meta.url)
-const { SOURCES } = require('../api/sources.js')
+import { SOURCES } from '../api/_lib/sources.js'
 const HOME_ANCHORS = ['work'] // ids rendered by src/App.jsx
 
 const problems = []
@@ -25,9 +24,9 @@ for (const [id, { href }] of Object.entries(SOURCES)) {
   if (anchor && !cs.sections.some((b) => b.id === anchor)) problems.push(`${id}: ${slug} has no section #${anchor}`)
 }
 
-const ask = readFileSync(new URL('../api/src/functions/ask.js', import.meta.url), 'utf8')
-const training = readFileSync(new URL('../api/training.js', import.meta.url), 'utf8')
-for (const [file, text] of [['ask.js', ask], ['training.js', training]]) {
+const ask = readFileSync(new URL('../api/ask.js', import.meta.url), 'utf8')
+const examples = readFileSync(new URL('../api/_lib/examples.js', import.meta.url), 'utf8')
+for (const [file, text] of [['ask.js', ask], ['examples.js', examples]]) {
   for (const [, inner] of text.matchAll(/\[\[([a-z-]+(?:\s*,\s*[a-z-]+)*)\]\]/g)) {
     for (const id of inner.split(',').map((x) => x.trim())) {
       if (!/^id\d?$/.test(id) && !SOURCES[id]) problems.push(`${file}: cites unknown source [[${id}]]`)

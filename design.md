@@ -186,14 +186,15 @@ Requires: React Router (or Next.js pages in future migration)
 
 | File | What it owns |
 |---|---|
-| `src/App.jsx` | Layout, experience data, nav, TooltipLink, SocialLinks |
+| `src/App.jsx` | Layout, nav, TooltipLink, SocialLinks |
+| `src/profile.js` | Homepage intro, bio and work history (also the chat's knowledge) |
 | `src/App.css` | All visual styles — tokens, layout, components, animations |
 | `src/ChatInterface.jsx` | Chat overlay, message formatting, API calls |
 | `src/config.js` | API URL (dev vs prod switch) |
-| `api/src/functions/ask.js` | API handler, system prompt, few-shot injection, rate limiter |
-| `api/training.js` | Personality + few-shot examples (source of truth for AI voice) |
-| `content/profile.json` | Grant's bio/experience (reference — not deployed) |
-| `content/training/` | Rich training JSON (reference — not deployed) |
+| `api/ask.js` | The chat endpoint: system prompt, few-shot injection, Claude call, fallbacks |
+| `api/_lib/` | Shared API code: Claude client, rate limiter, citation sources |
+| `api/_lib/examples.js` | Few-shot examples (the chat's voice and answer shape) |
+| `api/_lib/facts.json` | Confirmed facts no page shows; everything else the chat knows is built from the pages |
 | `.github/instructions/SPEC.md` | Full redesign specification + launch checklist |
 | `design.md` | This file — design system reference |
 | `README.md` | Project setup, stack, cloud services |
