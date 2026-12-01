@@ -1,5 +1,6 @@
 import './App.css'
 import { useState, useEffect, useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { FaInstagram, FaGithub, FaLinkedinIn } from 'react-icons/fa'
 import perspectives from './perspectives.json'
 import ChatInterface from './ChatInterface'
@@ -102,6 +103,21 @@ const CASE_ORDER = [
 
 const SITE_TITLE = 'Grant Zou · Product designer'
 
+// Visitors who ask their device for less motion get text at once, not typed.
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+const pathKey = (pathname) => pathname.replace(/\/+$/, '') || '/'
+
+// Where the reader was on each page, so Back returns them to the same spot.
+// Kept for the tab's lifetime, so a reload lands where they were too.
+const loadScrollMemory = () => {
+  try { return JSON.parse(sessionStorage.getItem('scroll-memory') || '{}') } catch { return {} }
+}
+const saveScrollMemory = (memory) => {
+  try { sessionStorage.setItem('scroll-memory', JSON.stringify(memory)) } catch { /* private mode */ }
+}
+
 const SocialLinks = () => (
   <>
     <div className="social-link">
@@ -119,11 +135,14 @@ const SocialLinks = () => (
   </>
 )
 
-function TypewriterTag({ text, delay = 0, className }) {
-  const [displayed, setDisplayed] = useState('')
-  const [visible, setVisible] = useState(false)
+// `instant` shows the tag whole: on first load (the page arrives as one calm
+// movement, not nine tags typing) and for visitors who asked for less motion.
+function TypewriterTag({ text, delay = 0, className, instant = false }) {
+  const [displayed, setDisplayed] = useState(instant ? text : '')
+  const [visible, setVisible] = useState(instant)
 
   useEffect(() => {
+    if (instant) { setDisplayed(text); setVisible(true); return }
     setDisplayed('')
     setVisible(false)
 
@@ -145,7 +164,7 @@ function TypewriterTag({ text, delay = 0, className }) {
       clearTimeout(typeTimer)
       if (typeInterval) clearInterval(typeInterval)
     }
-  }, [text, delay])
+  }, [text, delay, instant])
 
   return (
     <span className={`${className} tag-fade-in${visible ? ' tag-visible' : ''}`}>
@@ -159,8 +178,11 @@ function PerspectiveTags({ tags, perspective }) {
   const [shownTags, setShownTags] = useState(tags)
   const [isExiting, setIsExiting] = useState(false)
   const [renderKey, setRenderKey] = useState(0)
+  const firstRender = useRef(true)
 
+  // Tags type themselves in when the lens changes, never on first load.
   useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return }
     setIsExiting(true)
     const t = setTimeout(() => {
       setShownTags(tags)
@@ -178,6 +200,7 @@ function PerspectiveTags({ tags, perspective }) {
           text={tag}
           delay={k * 120}
           className="experience-tag"
+          instant={renderKey === 0 || prefersReducedMotion()}
         />
       ))}
     </div>
@@ -198,22 +221,76 @@ export default function App(){
 
   // Lightweight path-based routing for /work/<slug> case studies (no router dep).
   const [path, setPath] = useState(window.location.pathname)
-  useEffect(() => {
-    const onPop = () => setPath(window.location.pathname)
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
-  // `to` may carry a #section (a chat citation does). The path drives routing;
-  // the hash is scrolled to once the page for that path has rendered.
-  const navigate = (to) => {
-    window.history.pushState(null, '', to)
-    const url = new URL(to, window.location.origin)
-    setPath(url.pathname)
-    const hash = url.hash.slice(1)
-    setTimeout(() => {
+  // True until the reader first moves between pages: only the first page they
+  // land on plays the arrival animation.
+  const [arriving, setArriving] = useState(true)
+  const pathRef = useRef(pathKey(window.location.pathname))
+  const scrollMemory = useRef(null)
+  if (scrollMemory.current === null) scrollMemory.current = loadScrollMemory()
+
+  const rememberScroll = () => {
+    scrollMemory.current[pathRef.current] = window.scrollY
+    saveScrollMemory(scrollMemory.current)
+  }
+
+  // Swap the page. The browser's View Transitions API animates between the old
+  // and new page (see "Page transitions" in App.css); where it is missing, the
+  // page simply changes. `direction` picks which way the motion reads:
+  // "forward" goes deeper, "back" returns, and returns to where you were.
+  const showPage = (pathname, { direction, hash = '', instant = false }) => {
+    const key = pathKey(pathname)
+    const apply = () => {
+      flushSync(() => { setPath(pathname); setArriving(false) })
+      pathRef.current = key
       const target = hash && document.getElementById(hash)
-      if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' })
-    }, 60)
+      if (target) target.scrollIntoView({ block: 'start' })
+      else window.scrollTo(0, direction === 'back' ? (scrollMemory.current[key] || 0) : 0)
+    }
+    if (instant || !document.startViewTransition) { apply(); return }
+    const root = document.documentElement
+    root.dataset.nav = direction
+    document.startViewTransition(apply).finished.finally(() => { delete root.dataset.nav })
+  }
+
+  useEffect(() => {
+    // We restore scroll ourselves, after the page has changed (the browser
+    // would do it before, against the old page).
+    window.history.scrollRestoration = 'manual'
+    const navType = performance.getEntriesByType?.('navigation')[0]?.type
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' })
+    else if (navType === 'reload' || navType === 'back_forward') window.scrollTo(0, scrollMemory.current[pathRef.current] || 0)
+
+    const onPop = () => {
+      rememberScroll()
+      showPage(window.location.pathname, { direction: 'back', hash: window.location.hash.slice(1) })
+    }
+    window.addEventListener('popstate', onPop)
+    window.addEventListener('pagehide', rememberScroll)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      window.removeEventListener('pagehide', rememberScroll)
+    }
+  }, [])
+
+  // `to` may carry a #section (a chat citation does). `instant` skips the page
+  // animation: the chat passes it, because its sheet is already sliding away
+  // and reveals the new page by itself.
+  const navigate = (to, { instant = false } = {}) => {
+    const url = new URL(to, window.location.origin)
+    const hash = url.hash.slice(1)
+    if (pathKey(url.pathname) === pathRef.current) {
+      // Same page: just travel to the section.
+      window.history.pushState(null, '', to)
+      const target = hash && document.getElementById(hash)
+      if (target) target.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+      return
+    }
+    rememberScroll()
+    window.history.pushState(null, '', to)
+    // Going home from a deeper page reads as going back.
+    const direction = pathKey(url.pathname) === '/' ? 'back' : 'forward'
+    showPage(url.pathname, { direction, hash, instant })
   }
 
   const fullText = "A portfolio of design process, research, and complex systems work."
@@ -250,6 +327,7 @@ export default function App(){
     if (hasAnimated) return
 
     setHasAnimated(true)
+    if (prefersReducedMotion()) { setTypewriterText(fullText); return }
     setIsTyping(true)
     let index = 0
     setTypewriterText('')
@@ -324,6 +402,8 @@ export default function App(){
         <div className={`bg-aurora mood-${caseStudies[caseSlug].mood || 'dawn'}`} aria-hidden="true" />
         <CaseStudy
           data={caseStudies[caseSlug]}
+          arriving={arriving}
+          manageScroll={false}
           onBack={() => navigate('/')}
           onNavigate={navigate}
           next={nextCs && {
@@ -390,14 +470,14 @@ export default function App(){
       </header>
 
       {/* Scrollable Content */}
-      <div className="responsive-container">
+      <div className={`responsive-container${arriving ? ' arrive' : ''}`}>
 
         {/* Phones: the reading-lens switch sits here, under the header */}
         <PerspectiveToggle perspective={perspective} setPerspective={setPerspective} className="perspectives-row-mobile" />
 
         {/* Sidebar */}
         <div className="sidebar">
-          <div className="sidebar-bio">
+          <div className="sidebar-bio rise" style={{ '--i': 1 }}>
             <div className="bio-text">
               {bio.before}<TooltipLink href={BPM_CASE} tooltip="BPM case study" linkClass="dotted-link-court" onClick={(e) => { e.preventDefault(); navigate(BPM_CASE) }}>{bio.link}</TooltipLink>{bio.after}
             </div>
@@ -410,7 +490,7 @@ export default function App(){
         <div className="main-container">
           <div className="content">
             {/* About Section */}
-            <div className="section about-section">
+            <div className="section about-section rise" style={{ '--i': 0 }}>
               <div className="section-content">
                 <div
                   key={perspective}
@@ -426,10 +506,10 @@ export default function App(){
 
             {/* Experience Section */}
             <div className="section experience-section" id="work">
-              <div className="section-title">Work experience</div>
+              <div className="section-title rise" style={{ '--i': 2 }}>Work experience</div>
               <div className="experience-list">
                 {experience.map((exp, i) => (
-                  <div key={i} className={`experience-item ${i > 0 ? 'experience-border' : ''}`}>
+                  <div key={i} className={`experience-item rise ${i > 0 ? 'experience-border' : ''}`} style={{ '--i': 3 + i }}>
                     <div className="experience-content">
                       <div className="experience-header">
                         <span className="experience-company">{exp.company}</span>
@@ -499,7 +579,7 @@ export default function App(){
             {/* Selected projects — SPEC §02 places this between work experience
                 and the perspectives output. Built from the .experience-* class
                 vocabulary so it inherits the existing responsive behaviour. */}
-            <div className="section projects-section">
+            <div className="section projects-section rise" style={{ '--i': 3 + experience.length }}>
               <div className="section-title">Selected projects</div>
               <div className="experience-list">
                 {projects.map((p, i) => (

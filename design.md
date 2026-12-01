@@ -119,23 +119,35 @@ Wraps any inline text with:
 | Tooltip links | Dotted underline + frost glass tooltip | ✅ Live |
 | Tag rendering | Mustard pills from `exp.tags[]` array | ✅ Live |
 | View work link | Renders from `exp.viewWork` URL | ✅ Wired (no URLs yet) |
-| Perspectives toggle | 3-way segmented control | ⬜ Not built |
+| Perspectives toggle | 3-way “read as” switch | ✅ Live |
 | Work entry hover | Subtle left border accent | ⬜ Not built |
-| Page entrance stagger | name → title → bio → work | ⬜ Not built |
-| `→ View work` hover | Arrow translates +3px | ⬜ Not built |
+| Page entrance stagger | intro → bio → work entries, 60ms apart | ✅ Live |
+| Link arrow hover | Arrow leans 4px toward where it goes | ✅ Live |
 
 ---
 
-## Animations
+## Motion
 
-| Name | Property | Duration | Easing |
-|---|---|---|---|
-| Tooltip appear | opacity + translateY(4px→0) | 180ms | ease |
-| Tooltip dotted underline | text-decoration-color | 150ms | ease |
-| AI toggle slide | translateX | — | ease |
-| Background parallax | transform | continuous | — |
-| Perspectives crossfade (planned) | opacity + translateY(4px) | 150ms | ease |
-| Perspectives toggle selection (planned) | background + color | 200ms | ease |
+**The rule:** something moves only to show where it came from or where it went. Nothing loops for decoration except the slow background glow.
+
+**One feel.** Everything uses `--ease-spring` (`cubic-bezier(0.32, 0.72, 0, 1)`: quick start, soft landing, the curve of an iOS sheet) and one of three durations: `--dur-fast` 0.2s (press, hover), `--dur` 0.4s (things that travel a little), `--dur-slow` 0.6s (arrival). The tokens are in `:root` in `src/App.css`; the rules are under "Motion" at the end of that file.
+
+| Moment | What moves | Timing |
+|---|---|---|
+| Arrival (first page only) | Intro, bio, then each entry rise 14px and fade in | 0.6s each, 60ms apart |
+| Into a case study | Old page steps back (scale 0.985) and fades; new page rises 18px into place | 0.22s out, 0.5s in |
+| Back | The reverse, and the page returns to where the reader was | 0.22s out, 0.5s in |
+| Ask bar during a page change | Nothing: it belongs to the window | — |
+| Press | Buttons and cards give (scale 0.97) and settle back | 0.2s |
+| Hover (pointer devices) | Cards lift 2–3px; a link's arrow leans 4px toward where it goes | 0.2–0.4s |
+| Chat sheet | Slides up; on touch, follows the finger when dragged by its header, and closes if pulled 120px or flicked | 0.5s |
+| A source link in the chat | The page changes at once behind the sheet; the sheet sliding away reveals it | 0.5s |
+| Lens switch (read as …) | Copy crossfades; tags type in | 0.3s |
+| Footer line | Types once when scrolled into view | — |
+
+Page changes use the browser's View Transitions API (`showPage` in `src/App.jsx`); a browser without it changes the page with no animation.
+
+**Reduced motion.** When the device asks for less motion, nothing loops or travels: page changes become a 0.15s fade, the arrival and typing are skipped, and the background glow holds still. The rule is the last block in `src/App.css`, so it wins.
 
 ---
 

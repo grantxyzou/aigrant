@@ -12,6 +12,9 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
   const promptsRef = useRef(null)
+  const sheetRef = useRef(null)
+  const drag = useRef(null)
+  const dragJustEnded = useRef(false)
 
   const defaultPrompts = [
     "What does Grant do at Microsoft?",
@@ -134,10 +137,50 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
     setIsOverlayOpen(true)
   }
 
-  // A citation opens the section it names, after the overlay gets out of the way.
+  // A citation opens the section it names. The page changes at once behind the
+  // sheet (instant: no page animation), and the sheet sliding away reveals it.
   const openSource = (href) => {
     closeOverlay()
-    onNavigate?.(href)
+    onNavigate?.(href, { instant: true })
+  }
+
+  // Drag the sheet down by its header to dismiss it, like a native sheet: it
+  // follows the finger, and on release either closes (pulled far or flicked)
+  // or settles back. Touch and pen only; a mouse has the buttons.
+  const onSheetPointerDown = (e) => {
+    if (e.pointerType === 'mouse') return
+    drag.current = { startY: e.clientY, startT: performance.now(), dy: 0, moved: false, id: e.pointerId }
+  }
+  const onSheetPointerMove = (e) => {
+    const d = drag.current
+    if (!d || e.pointerId !== d.id) return
+    const dy = Math.max(0, e.clientY - d.startY)
+    if (!d.moved && dy < 8) return
+    if (!d.moved) {
+      d.moved = true
+      // Keep following the finger if it leaves the header.
+      try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* pointer already gone */ }
+    }
+    d.dy = dy
+    const sheet = sheetRef.current
+    sheet.style.transition = 'none'
+    sheet.style.transform = `translateY(${dy}px)`
+  }
+  const onSheetPointerEnd = () => {
+    const d = drag.current
+    drag.current = null
+    if (!d?.moved) return
+    const sheet = sheetRef.current
+    const velocity = d.dy / Math.max(1, performance.now() - d.startT) // px per ms
+    sheet.style.transition = ''
+    sheet.style.transform = ''
+    // A drag that started on a header button must not also press it.
+    dragJustEnded.current = true
+    setTimeout(() => { dragJustEnded.current = false }, 0)
+    if (d.dy > 120 || velocity > 0.6) closeOverlay()
+  }
+  const swallowClickAfterDrag = (e) => {
+    if (dragJustEnded.current) { e.stopPropagation(); e.preventDefault() }
   }
 
   // "Go deeper": an answer that cites a case study can become a story about
@@ -295,19 +338,28 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
 
         {/* Expand button - shows when there are messages and overlay is closed */}
         {messages.length > 0 && (
-          <button className="expand-chat-button" onClick={openOverlay} aria-label="Expand chat">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <button className="expand-chat-button" onClick={openOverlay} aria-label="Back to your conversation">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="18 15 12 9 6 15"></polyline>
             </svg>
+            <span className="expand-chat-label" aria-hidden="true">Back to your conversation</span>
           </button>
         )}
       </div>
 
       {/* Chat Overlay */}
-      <div className={`chat-overlay ${isOverlayOpen ? 'open' : ''}`}>
+      <div ref={sheetRef} className={`chat-overlay ${isOverlayOpen ? 'open' : ''}`}>
         <div className="chat-overlay-bg-glow" />
 
-        <div className="chat-overlay-header">
+        <div
+          className="chat-overlay-header"
+          onPointerDown={onSheetPointerDown}
+          onPointerMove={onSheetPointerMove}
+          onPointerUp={onSheetPointerEnd}
+          onPointerCancel={onSheetPointerEnd}
+          onClickCapture={swallowClickAfterDrag}
+        >
+          <span className="chat-grabber" aria-hidden="true" />
           <button className="close-button" onClick={closeOverlay} aria-label="Minimize chat">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="6 9 12 15 18 9"></polyline>
@@ -391,7 +443,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
                 <button
                   key={cs.slug}
                   className="chat-forward-link"
-                  onClick={() => { closeOverlay(); onNavigate?.(`/work/${cs.slug}`) }}
+                  onClick={() => { closeOverlay(); onNavigate?.(`/work/${cs.slug}`, { instant: true }) }}
                 >{cs.navLabel} →</button>
               ))}
               <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label} →</a>
