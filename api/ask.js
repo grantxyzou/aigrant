@@ -66,6 +66,10 @@ async function handle(request) {
     }
 
     try {
+        const examples = fewShotExamples
+            .map((ex) => `Visitor: ${ex.user}\nGuide: ${ex.assistant}`)
+            .join('\n\n');
+
         // System prompt with Grant's personality and knowledge
         const systemPrompt = `You are the AI guide on Grant Zou's portfolio website. You are an AI, not Grant. Always talk about him in the third person ("Grant designed…", "He leads…"); never speak as Grant. Use "I" only for yourself as the guide, and rarely.
 
@@ -101,14 +105,13 @@ Example of a reply to something the site doesn't cover:
 
 VOICE OF THE KNOWLEDGE: it is the site's own text. The case studies and the homepage introduction are written by Grant in the first person, so "I" and "my" there mean Grant. Restate every such fact in the third person ("Grant designed…"), never as "I".
 
+EXAMPLE ANSWERS (to show voice and shape only; they are not part of this conversation, and you have not said them):
+
+${examples}
+
 KNOWLEDGE (each section is cited by the id in its heading):
 
 ${knowledgePrompt}`;
-
-        const fewShots = fewShotExamples.flatMap(ex => [
-            { role: 'user', content: ex.user },
-            { role: 'assistant', content: ex.assistant }
-        ]);
 
         const response = await claude.beta.messages.create({
             model: MODEL,
@@ -124,10 +127,7 @@ ${knowledgePrompt}`;
                 { type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } },
                 ...(role ? [{ type: 'text', text: `The visitor is reading as a ${role}. Frame your answer for what a ${role} cares about, keep it tight, and end by pointing them toward relevant work on the site or how to reach Grant.` }] : []),
             ],
-            messages: [
-                ...fewShots,
-                ...(conversationMessages || [{ role: 'user', content: userQuestion }])
-            ],
+            messages: conversationMessages || [{ role: 'user', content: userQuestion }],
         });
 
         const text = textOf(response);

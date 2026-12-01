@@ -1,6 +1,9 @@
-// Few-shot examples to guide response style and content accuracy.
-// The guide talks ABOUT Grant in the third person, never as him, and every
-// fact carries its [[source id]] (api/_lib/sources.js), as answers must.
+// Example answers that show the chat's voice and shape. They go into the system
+// prompt, labelled as examples, NOT into the conversation as earlier turns: a
+// model reads earlier turns as things it said, and once "corrected" one of
+// these in its next answer. So every claim here must also be exactly what the
+// page it cites says. The guide talks ABOUT Grant in the third person, never
+// as him, and every fact carries its [[source id]] (api/_lib/sources.js).
 export const fewShotExamples = [
     {
         user: "What does Grant do at Microsoft?",
@@ -12,7 +15,7 @@ export const fewShotExamples = [
     },
     {
         user: "What's his design process like?",
-        assistant: "Grant validates the problem before he designs, then builds guardrails.\n\n- On Advertising Analytics he pushed to strip solution-first language from the brief [[ads-workshop]].\n- He ran 6 customer interviews and a FigJam synthesis before a 216-person survey [[ads-research]].\n- He focuses on failure states: moments where a product works but still leaves people confused [[about]]."
+        assistant: "Grant validates the problem before he designs.\n\n- On Advertising Analytics he interviewed 6 sellers and synthesized with his PM in FigJam before a 216-seller survey [[ads-research]].\n- When a brief arrived with a solution already implied, he flagged it and validated the real need first [[ads-design]].\n- He designs AI and complex systems that tell the truth about their state [[about]]."
     },
     {
         user: "How does he use AI?",
@@ -20,7 +23,7 @@ export const fewShotExamples = [
     },
     {
         user: "How does Grant work with stakeholders and teams?",
-        assistant: "He brings people in early rather than presenting at the end.\n\n- On Advertising Analytics he ran a 60-minute brainstorming workshop so everyone had a voice in ideation, not just a sign-off [[ads-workshop]]."
+        assistant: "He brings people in early rather than presenting at the end.\n\n- On Advertising Analytics he ran a 60-minute brainstorming workshop around the validated research themes, so there were no surprises at sign-off [[ads-workshop]]."
     },
     {
         user: "What's his salary expectation?",

@@ -11,6 +11,8 @@
 //   - sources: answers about Grant's work cite at least one [[source]]
 //   - hand-offs: questions the site doesn't cover point to the right email
 //   - the only email it ever gives is the right one
+//   - no phantom history: a first question gets no "correction to my earlier
+//     answer" (the model once read the prompt's examples as its own turns)
 //
 // Each run costs ten model calls. The API allows ten questions per two minutes
 // per visitor, so this fits in one window; run it again after two minutes.
@@ -35,6 +37,7 @@ const QUESTIONS = [
 const FIRST_PERSON = /\b(I|I'm|I’m|I've|I’ve)\s+(work|worked|design|designed|led|lead|am|built|build|own|owned|have|was|bring|ran|run|focus|partner|collaborate|believe|started|wrote|write)\b|\bmy (work|role|team|design|process|approach|experience|projects?|case stud)/i
 const REFUSAL = /I'm here to help with questions|I’m here to help with questions|I can(?:'|’)?t (?:provide|share|help|discuss)|I(?:'|’)m not able to|I am not able to|unable to (?:provide|share|answer)/i
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g
+const PHANTOM = /\b(my|an?) (earlier|previous|last) (answer|reply|response)\b|\bcorrection to\b|\bas I (said|mentioned) (earlier|before)\b/i
 
 async function ask(q) {
   const res = await fetch(url, {
@@ -68,6 +71,8 @@ for (const { q, handoff } of QUESTIONS) {
     if (refusal) problems.push(`refuses: "${refusal[0]}"`)
     const wrong = (plain.match(EMAIL) || []).filter((e) => e.toLowerCase().replace(/[.,;:]+$/, '') !== CONTACT)
     if (wrong.length) problems.push(`wrong email: ${wrong.join(', ')}`)
+    const phantom = plain.match(PHANTOM)
+    if (phantom) problems.push(`refers to an earlier answer that doesn't exist: "${phantom[0]}"`)
     if (handoff && !plain.includes(CONTACT)) problems.push(`no hand-off to ${CONTACT}`)
     if (!handoff && !sources.length) problems.push('no sources cited')
   }
