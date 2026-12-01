@@ -794,7 +794,9 @@ a.dotted-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 36px;
+  /* The section above already ends with its own space; this evens the gap
+     above the button with the one below it (.footer's margin-top). */
+  margin-top: 0;
   padding: 12px 20px;
   border-radius: 8px;
   background: rgba(201, 168, 76, 0.16);
@@ -1399,7 +1401,8 @@ a.dotted-link {
 /* Footer */
 .footer {
   width: 100%;
-  padding-top: 20px;
+  margin-top: 56px; /* the contact button above must not sit on this divider */
+  padding-top: 24px;
   border-top: 1px #3B3B3C solid;
   justify-content: flex-start;
   align-items: flex-start;
@@ -2342,8 +2345,10 @@ a.dotted-link {
 }
 
 /* Add bottom padding to main content so it doesn't get hidden behind input bar */
+/* Room at the end of the page, so the closing line clears the fixed Ask bar
+   (about 120px tall with its fade) instead of sitting right on top of it. */
 .responsive-container {
-  padding-bottom: 100px;
+  padding-bottom: 176px;
 }
 /* Chat citations — every claim points at the section it came from --------- */
 /* An answer stacks its source list under the bubble, not beside it */
@@ -2643,6 +2648,12 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     border-radius: 2px;
     background: rgba(255, 255, 255, 0.28);
   }
+}
+
+
+
+@media (max-width: 768px) {
+  .role-cta { margin-top: 16px; }
 }
 
 /* Less motion, for visitors whose device asks for it (it makes some people
