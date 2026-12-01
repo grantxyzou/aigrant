@@ -66,6 +66,14 @@ html, body {
   --dur-fast: 0.2s;
   --dur: 0.4s;
   --dur-slow: 0.6s;
+
+  /* Surfaces. No container on this site has an outline: a card is a lighter
+     fill than the page, and a shadow lifts it. Two heights: a card that sits
+     in the page, and one that floats over it (bio, chat, tooltip). */
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-hover: rgba(255, 255, 255, 0.075);
+  --elev-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.28);
+  --elev-float: 0 2px 8px rgba(0, 0, 0, 0.25), 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
 /* Base styles */
@@ -277,20 +285,32 @@ body {
 }
 
 .header-ai {
+  /* One slot, two layers: a plain "a" and a semibold "ai" on top of each
+     other. The slot is as wide as the wider one, so "a product designer" and
+     "ai product designer" are the same width. App.jsx sets --ai (0 to 1)
+     from how far the page has scrolled toward the projects. */
+  display: inline-grid;
+  justify-items: start;
   color: #ABABAB;
   font-size: 24px;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 400;
   line-height: 31.20px;
-  word-wrap: break-word;
   transition: font-size 0.3s ease, line-height 0.3s ease;
 }
 
-/* The "i" of "ai": always takes its space, so "a product designer" and
-   "ai product designer" are the same width. App.jsx sets its opacity from
-   how far the page has scrolled toward the projects. */
-.header-i {
-  opacity: 0;
+.header-a,
+.header-ai-full {
+  grid-area: 1 / 1;
+}
+
+.header-a {
+  font-weight: 400;
+  opacity: calc(1 - var(--ai, 0));
+}
+
+.header-ai-full {
+  font-weight: 600;
+  opacity: var(--ai, 0);
 }
 
 .header-designer {
@@ -315,8 +335,7 @@ body {
   display: flex;
   align-items: center;
   gap: 2px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
   border-radius: 20px;
   padding: 3px;
 }
@@ -355,9 +374,8 @@ body {
 }
 
 .perspectives-option.active {
-  background: rgba(201, 168, 76, 0.12);
+  background: rgba(201, 168, 76, 0.16);
   color: #c9a84c;
-  border: 1px solid rgba(201, 168, 76, 0.25);
 }
 
 /* Crossfade on perspective-driven content */
@@ -486,8 +504,7 @@ a.dotted-link {
   background: rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   border-radius: 8px;
   font-size: 12px;
   font-family: 'IBM Plex Mono', monospace;
@@ -837,8 +854,8 @@ a.dotted-link {
   gap: 8px;
 }
 .chat-forward-link {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid #3B3B3C;
+  background: rgba(255, 255, 255, 0.07);
+  border: none;
   border-radius: 6px;
   padding: 6px 12px;
   color: rgba(255, 255, 255, 0.8);
@@ -848,10 +865,9 @@ a.dotted-link {
   text-decoration: none;
   transition: background 0.15s ease;
 }
-.chat-forward-link:hover { background: rgba(255, 255, 255, 0.08); }
+.chat-forward-link:hover { background: rgba(255, 255, 255, 0.11); }
 .chat-forward-cta {
   background: rgba(201, 168, 76, 0.16);
-  border-color: rgba(201, 168, 76, 0.3);
   color: #c9a84c;
 }
 .chat-forward-cta:hover { background: rgba(201, 168, 76, 0.24); }
@@ -907,27 +923,26 @@ a.dotted-link {
 .story-rail-prompts { display: flex; flex-direction: column; gap: 8px; }
 .story-rail-chip {
   text-align: left;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid #3B3B3C;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
   border-radius: 8px;
   padding: 10px 12px;
   color: rgba(255, 255, 255, 0.82);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 13px;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease;
 }
 .story-rail-chip:hover:not(:disabled) {
-  background: rgba(201, 168, 76, 0.12);
-  border-color: rgba(201, 168, 76, 0.3);
+  background: rgba(201, 168, 76, 0.14);
 }
 .story-rail-chip:disabled { opacity: 0.5; cursor: default; }
 .story-rail-input { display: flex; gap: 8px; margin-top: auto; }
 .story-rail-input input {
   flex: 1;
   min-width: 0;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid #3B3B3C;
+  background: rgba(255, 255, 255, 0.07);
+  border: none;
   border-radius: 8px;
   padding: 10px 12px;
   color: #e8e4dc;
@@ -1039,17 +1054,17 @@ a.dotted-link {
 /* "Go deeper" under a chat answer that cites a case study */
 .message-story { margin-top: 4px; }
 .message-story-link {
-  border: 1px solid rgba(201, 168, 76, 0.3);
+  border: none;
   border-radius: 6px;
   padding: 4px 10px;
-  background: rgba(201, 168, 76, 0.1);
+  background: rgba(201, 168, 76, 0.14);
   color: #c9a84c;
   font: inherit;
   font-size: 13px;
   text-align: left;
   cursor: pointer;
 }
-.message-story-link:hover { background: rgba(201, 168, 76, 0.18); }
+.message-story-link:hover { background: rgba(201, 168, 76, 0.22); }
 .message-story-link:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
 
 @media (max-width: 860px) {
@@ -1576,8 +1591,8 @@ a.dotted-link {
     min-height: 40px;
     padding: 0 14px 0 8px;
     border-radius: 999px;
-    border: 1px solid #3B3B3C;
-    background: rgba(30, 29, 29, 0.95);
+    background: rgba(44, 43, 43, 0.96);
+    box-shadow: var(--elev-card);
     color: #e8e4dc;
     font-family: 'IBM Plex Sans', sans-serif;
     font-size: 13px;
@@ -1604,6 +1619,7 @@ a.dotted-link {
   background: rgba(59, 59, 60, 0.3);
   border-radius: 24px;
   padding: 12px 12px 12px 20px;
+  box-shadow: var(--elev-float);
   transition: box-shadow 0.2s ease;
   position: relative;
   z-index: 1;
@@ -1620,86 +1636,50 @@ a.dotted-link {
   }
 }
 
-/* Shimmer border effect */
+/* A soft glow behind the bar: it comes up once to point at the chat, then
+   goes. No ring around the bar; the fill and its shadow lift it. */
 .chat-input-container::before {
   content: '';
   position: absolute;
-  top: -1px;
-  left: -1px;
-  right: -1px;
-  bottom: -1px;
-  border-radius: 25px;
-  background: linear-gradient(
-    90deg,
-    #3B3B3C 0%,
-    #657E95 25%,
-    #8FA2B0 50%,
-    #BEB293 75%,
-    #3B3B3C 100%
-  );
-  background-size: 300% 100%;
-  /* Glows in once to point at the chat, then rests. */
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 30px rgba(143, 162, 176, 0.5), 0 0 60px rgba(190, 178, 147, 0.3);
   animation: inputGlowEntrance 1.5s ease-in-out 0.3s forwards;
   z-index: -1;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
 @keyframes inputGlowEntrance {
-  0% {
-    opacity: 0;
-    box-shadow: none;
-  }
-  40% {
-    opacity: 1;
-    box-shadow: 0 0 30px rgba(143, 162, 176, 0.6), 0 0 60px rgba(190, 178, 147, 0.4);
-  }
-  70% {
-    opacity: 1;
-    box-shadow: 0 0 25px rgba(143, 162, 176, 0.5), 0 0 50px rgba(190, 178, 147, 0.3);
-  }
-  100% {
-    opacity: 0.6;
-    box-shadow: none;
-  }
+  0% { opacity: 0; }
+  40% { opacity: 1; }
+  70% { opacity: 0.8; }
+  100% { opacity: 0; }
 }
 
-/* Inner background to cover the gradient except the border */
+/* The bar's fill. */
 .chat-input-container::after {
   content: '';
   position: absolute;
-  top: 1px;
-  left: 1px;
-  right: 1px;
-  bottom: 1px;
-  border-radius: 23px;
-  background: rgba(30, 29, 29, 0.95);
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(38, 37, 37, 0.96);
   z-index: -1;
+  transition: background 0.2s ease;
 }
 
-.chat-input-container:focus-within::before {
-  opacity: 1;
-  animation: none;
-  background: #657E95;
+/* In use: the fill brightens and a soft glow spreads; no ring. */
+.chat-input-container:focus-within::after {
+  background: rgba(46, 45, 45, 0.98);
 }
 
 .chat-input-container:focus-within {
-  box-shadow: 0 0 0 2px rgba(101, 126, 149, 0.2);
+  box-shadow: var(--elev-float), 0 0 24px rgba(143, 162, 176, 0.18);
 }
 
 /* When prompts popup is open - flatten top corners to connect */
 .chat-input-container.prompts-open {
   border-radius: 0 0 24px 24px;
-}
-
-.chat-input-container.prompts-open::before {
-  border-radius: 0 0 25px 25px;
-  top: 0;
-}
-
-.chat-input-container.prompts-open::after {
-  border-radius: 0 0 23px 23px;
-  top: 0;
 }
 
 .chat-input-container textarea {
@@ -1773,7 +1753,8 @@ a.dotted-link {
 
 /* Prompts Popup */
 .prompts-popup {
-  background: rgba(30, 29, 29, 0.98);
+  background: rgba(38, 37, 37, 0.98);
+  box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.35);
   border-radius: 24px 24px 0 0;
   padding: 12px 8px 8px;
   display: flex;
@@ -1784,39 +1765,6 @@ a.dotted-link {
   position: relative;
 }
 
-/* Shimmer border for popup */
-.prompts-popup::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  right: -1px;
-  bottom: 0;
-  border-radius: 25px 25px 0 0;
-  background: linear-gradient(
-    90deg,
-    #3B3B3C 0%,
-    #657E95 25%,
-    #8FA2B0 50%,
-    #BEB293 75%,
-    #3B3B3C 100%
-  );
-  background-size: 300% 100%;
-  z-index: -1;
-  opacity: 0.6;
-}
-
-.prompts-popup::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  left: 1px;
-  right: 1px;
-  bottom: 0;
-  border-radius: 23px 23px 0 0;
-  background: rgba(30, 29, 29, 0.98);
-  z-index: -1;
-}
 
 @keyframes promptsSlideUp {
   from {
@@ -1974,8 +1922,7 @@ a.dotted-link {
   transform: translateY(0);
   box-shadow: 
     0 -10px 60px rgba(0, 0, 0, 0.5),
-    0 -5px 30px rgba(143, 162, 176, 0.1),
-    inset 0 1px 0 rgba(143, 162, 176, 0.1);
+    0 -5px 30px rgba(143, 162, 176, 0.1);
 }
 
 .chat-overlay-header {
@@ -1985,7 +1932,7 @@ a.dotted-link {
   justify-content: space-between;
   padding: 16px 40px;
   touch-action: none; /* the header is the sheet's drag handle */
-  border-bottom: 1px solid #3B3B3C;
+  background: rgba(255, 255, 255, 0.03); /* a band, not a rule, sets it off */
   flex-shrink: 0;
   width: 100%;
   box-sizing: border-box;
@@ -2139,8 +2086,7 @@ a.dotted-link {
   color: white;
   border-bottom-right-radius: 6px;
   box-shadow: 
-    0 2px 10px rgba(101, 126, 149, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    0 2px 10px rgba(101, 126, 149, 0.15);
 }
 
 .chat-overlay-messages .message.assistant .message-content {
@@ -2151,37 +2097,8 @@ a.dotted-link {
   );
   color: #E2E1F0;
   border-bottom-left-radius: 6px;
-  box-shadow: 
-    0 2px 10px rgba(27, 50, 77, 0.2),
-    inset 0 1px 0 rgba(143, 162, 176, 0.08);
+  box-shadow: 0 2px 10px rgba(27, 50, 77, 0.2);
   position: relative;
-}
-
-/* Subtle glow effect on assistant messages */
-.chat-overlay-messages .message.assistant .message-content::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    rgba(143, 162, 176, 0.2) 0%,
-    transparent 50%,
-    rgba(190, 178, 147, 0.1) 100%
-  );
-  -webkit-mask: 
-    linear-gradient(#fff 0 0) content-box, 
-    linear-gradient(#fff 0 0);
-  mask: 
-    linear-gradient(#fff 0 0) content-box, 
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
 }
 
 /* Typing Indicator */
@@ -2220,7 +2137,6 @@ a.dotted-link {
 /* Input inside Overlay */
 .chat-overlay-input {
   padding: 16px calc((100% - 700px) / 2 + 20px) 24px;
-  border-top: 1px solid #3B3B3C;
   display: flex;
   gap: 12px;
   align-items: flex-end;
@@ -2238,8 +2154,8 @@ a.dotted-link {
 
 .chat-overlay-input textarea {
   flex: 1;
-  background: rgba(27, 50, 77, 0.2);
-  border: 1px solid rgba(101, 126, 149, 0.3);
+  background: rgba(101, 126, 149, 0.16);
+  border: none;
   border-radius: 20px;
   padding: 12px 18px;
   color: white;
@@ -2252,15 +2168,14 @@ a.dotted-link {
   /* Named properties, not "all": the docked card shows itself with
      visibility, and "all" made this box inherit that a beat late, so it
      could not take the cursor when the card opened. */
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* In use: a brighter fill and a soft glow, no ring. */
 .chat-overlay-input textarea:focus {
   outline: none;
-  border-color: rgba(143, 162, 176, 0.5);
-  box-shadow: 
-    0 0 0 2px rgba(143, 162, 176, 0.1),
-    0 0 20px rgba(143, 162, 176, 0.1);
+  background: rgba(101, 126, 149, 0.24);
+  box-shadow: 0 0 20px rgba(143, 162, 176, 0.14);
 }
 
 .chat-overlay-input textarea::placeholder {
@@ -2273,7 +2188,7 @@ a.dotted-link {
     rgba(101, 126, 149, 0.3) 0%,
     rgba(143, 162, 176, 0.2) 100%
   );
-  border: 1px solid rgba(143, 162, 176, 0.3);
+  border: none;
   border-radius: 50%;
   width: 44px;
   height: 44px;
@@ -2292,7 +2207,6 @@ a.dotted-link {
     rgba(143, 162, 176, 0.4) 0%,
     rgba(190, 178, 147, 0.3) 100%
   );
-  border-color: rgba(143, 162, 176, 0.5);
   box-shadow: 0 0 20px rgba(143, 162, 176, 0.3);
   transform: scale(1.05);
 }
@@ -2461,8 +2375,6 @@ a.dotted-link {
   object-fit: cover;
   object-position: top;
   border-radius: 12px 12px 0 0;
-  border: 1px solid #3B3B3C;
-  border-bottom: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
   transition: transform var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
@@ -2676,14 +2588,10 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   width: 100%;
   padding: 22px 24px 12px;
   border-radius: 18px;
-  background: rgba(24, 23, 23, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(40, 39, 39, 0.6);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.45),
-    0 2px 8px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  box-shadow: var(--elev-float);
 }
 
 .sidebar-card .sidebar-bio { padding: 0 0 10px; }
@@ -2693,7 +2601,6 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 @media (max-width: 768px) {
   .sidebar-card {
     padding: 0;
-    border: none;
     border-radius: 0;
     background: none;
     -webkit-backdrop-filter: none;
@@ -2758,8 +2665,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     width: var(--ask-width);
     height: var(--ask-bar-h);
     border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    background: rgba(20, 19, 19, 0.92);
+    background: rgba(34, 33, 33, 0.94);
     transform: none;
     opacity: 0;
     visibility: hidden;
@@ -2776,7 +2682,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     visibility: visible;
     pointer-events: auto;
     transform: none;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    box-shadow: var(--elev-float);
     transition: height var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
   }
 
@@ -2809,8 +2715,8 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 }
 
 /* GitHub activity — the contribution calendar, drawn natively.
-   Colours are the "Void" theme Grant picked (black card, #111 empty days,
-   #333 border) with GitHub's own dark-mode greens for the four levels. */
+   A raised card like the others (a lighter fill and a shadow, no outline),
+   with GitHub's own dark-mode greens for the four levels. */
 .activity-section {
   border-top: 1px #3B3B3C solid;
   gap: 24px;
@@ -2823,8 +2729,11 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   width: 100%;
   margin: 0;
   padding: 16px;
-  background: #000;
-  border: 1px solid #333;
+  /* Solid, not the translucent --surface: the weekday labels are pinned over
+     the scrolling year on phones and need this exact colour behind them. */
+  --gh-bg: #1c1b1b;
+  background: var(--gh-bg);
+  box-shadow: var(--elev-card);
   border-radius: 12px;
   color: #fff;
   font-family: 'IBM Plex Sans', sans-serif;
@@ -2886,7 +2795,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   line-height: var(--gh-cell);
   position: sticky; /* stays put while the year scrolls under it */
   left: 0;
-  background: #000;
+  background: var(--gh-bg);
   z-index: 1;
   padding-right: 4px;
 }
@@ -2921,7 +2830,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   width: var(--gh-cell);
   height: var(--gh-cell);
   border-radius: 2px;
-  background: #111;
+  background: rgba(255, 255, 255, 0.07);
 }
 .gh-none { background: transparent; }
 .gh-l1 { background: #0e4429; }

@@ -345,13 +345,14 @@ export default function App(){
   }
 
   useEffect(() => {
-    // The header reads "a product designer" at the top of the page. The "i"
-    // of "ai" fades in with the scroll and is fully there by the projects
-    // (BPM), where the AI work is. Its space is always reserved, so the line
-    // never changes width; only the letter's opacity moves.
+    // The header reads "a product designer" at the top of the page. A
+    // semibold "ai" fades in over the plain "a" with the scroll and is fully
+    // there by the projects (BPM), where the AI work is. The slot is always
+    // the width of the semibold "ai", so the line never changes width; only
+    // opacity moves (--ai, read by .header-a and .header-ai-full).
     const revealAi = () => {
-      const letter = document.querySelector('.header-i')
-      if (!letter) return
+      const slot = document.querySelector('.header-ai')
+      if (!slot) return
       const projectsSection = document.querySelector('.projects-section')
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight
       const atProjects = projectsSection
@@ -360,7 +361,7 @@ export default function App(){
       const end = Math.max(1, Math.min(atProjects, maxScroll))
       const progress = Math.min(1, Math.max(0, window.scrollY / end))
       // Eased in, so the top of the page stays a plain "a" for a while.
-      letter.style.opacity = Math.pow(progress, 1.5).toFixed(3)
+      slot.style.setProperty('--ai', Math.pow(progress, 1.5).toFixed(3))
     }
 
     const handleScroll = () => {
@@ -481,7 +482,10 @@ export default function App(){
                 <span className="header-name">Grant Zou</span>
               </div>
               <div className="header-title">
-                <div className="header-ai">a<span className="header-i">i</span></div>
+                <div className="header-ai">
+                  <span className="header-a" aria-hidden="true">a</span>
+                  <span className="header-ai-full">ai</span>
+                </div>
                 <div className="header-designer">product designer</div>
               </div>
             </div>
