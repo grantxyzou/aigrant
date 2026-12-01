@@ -2656,6 +2656,161 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   .role-cta { margin-top: 16px; }
 }
 
+/* GitHub activity — the contribution calendar, drawn natively.
+   Colours are the "Void" theme Grant picked (black card, #111 empty days,
+   #333 border) with GitHub's own dark-mode greens for the four levels. */
+.activity-section {
+  border-top: 1px #3B3B3C solid;
+  gap: 24px;
+  padding-top: 20px;
+}
+
+.gh-card {
+  --gh-gap: 2px;
+  container-type: inline-size; /* the year sizes itself to the card (below) */
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  background: #000;
+  border: 1px solid #333;
+  border-radius: 12px;
+  color: #fff;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.gh-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.gh-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.gh-profile:hover { opacity: 0.75; }
+
+.gh-total { color: rgba(255, 255, 255, 0.7); }
+
+/* Wider than a phone: the card scrolls sideways, starting at this week. */
+.gh-scroll {
+  /* width 0 + min-width 100%: fill the card, but never ask the page for the
+     year's full width (on a phone that stretched the whole column to 748px). */
+  width: 0;
+  min-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* A day's size: the 53 weeks share the card's width (less the weekday
+     labels), between 8px and 13px. Narrower than that, the year scrolls. */
+  --gh-cell: clamp(8px, calc((100cqw - 38px - 52 * var(--gh-gap)) / 53), 13px);
+}
+.gh-scroll::-webkit-scrollbar { display: none; }
+
+.gh-graph {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  margin-left: auto; /* a short year sits to the right, under "More" */
+}
+
+.gh-weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, var(--gh-cell));
+  gap: var(--gh-gap);
+  padding-top: 18px; /* the month labels' row */
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+  line-height: var(--gh-cell);
+  position: sticky; /* stays put while the year scrolls under it */
+  left: 0;
+  background: #000;
+  z-index: 1;
+  padding-right: 4px;
+}
+.gh-weekdays span:nth-child(1) { grid-row: 2; }
+.gh-weekdays span:nth-child(2) { grid-row: 4; }
+.gh-weekdays span:nth-child(3) { grid-row: 6; }
+
+.gh-weeks { display: flex; gap: var(--gh-gap); }
+
+.gh-week {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(7, var(--gh-cell));
+  gap: var(--gh-gap);
+  padding-top: 18px;
+}
+
+.gh-month {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.gh-foot { --gh-cell: 10px; }
+
+.gh-cell {
+  display: block;
+  width: var(--gh-cell);
+  height: var(--gh-cell);
+  border-radius: 2px;
+  background: #111;
+}
+.gh-none { background: transparent; }
+.gh-l1 { background: #0e4429; }
+.gh-l2 { background: #006d32; }
+.gh-l3 { background: #26a641; }
+.gh-l4 { background: #39d353; }
+
+/* The year fills in left to right when the data lands. */
+@keyframes gh-in { from { opacity: 0; transform: scale(0.6); } }
+.gh-ready .gh-week .gh-cell {
+  animation: gh-in var(--dur) var(--ease-spring) both;
+  animation-delay: calc(var(--w) * 8ms);
+}
+
+.gh-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gh-gap);
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+}
+.gh-foot span:first-child { margin-right: 4px; }
+.gh-foot span:last-child { margin-left: 4px; }
+
+.activity-note {
+  margin: 0;
+  max-width: 620px;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .activity-section { gap: 16px; }
+  .gh-card { padding: 14px; }
+  .gh-scroll { --gh-cell: 10px; }
+}
+
 /* Less motion, for visitors whose device asks for it (it makes some people
    dizzy or sick). Nothing loops, nothing travels: pages and states change
    with a short fade. This block comes last so it wins. */

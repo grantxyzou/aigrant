@@ -7,6 +7,7 @@ import ChatInterface from './ChatInterface'
 import { CONTACT_EMAIL } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
+import GitHubActivity from './GitHubActivity'
 import { caseStudies } from './caseStudies'
 import { projects } from './projects'
 import { intro, bio, experience } from './profile'
@@ -629,6 +630,9 @@ export default function App(){
                 ))}
               </div>
             </div>
+
+            {/* A year of shipping, from the public GitHub profile */}
+            <GitHubActivity style={{ '--i': 4 + experience.length }} />
 
             {/* The forward nudge: always there, worded for the active lens */}
             <a
