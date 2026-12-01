@@ -478,13 +478,17 @@ export default function App(){
 
         {/* Sidebar */}
         <div className="sidebar">
-          <div className="sidebar-bio rise" style={{ '--i': 1 }}>
+          {/* The bio and links float as one glass card over the page (wide
+              screens; on a phone they sit in the flow, with no card). */}
+          <div className="sidebar-card rise" style={{ '--i': 1 }}>
+          <div className="sidebar-bio">
             <div className="bio-text">
               {bio.before}<TooltipLink href={BPM_CASE} tooltip="BPM case study" linkClass="dotted-link-court" onClick={(e) => { e.preventDefault(); navigate(BPM_CASE) }}>{bio.link}</TooltipLink>{bio.after}
             </div>
           </div>
           <SocialLinks />
           <SocialRowMobile />
+          </div>
         </div>
 
         {/* Main Content */}

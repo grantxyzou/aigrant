@@ -2656,6 +2656,39 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   .role-cta { margin-top: 16px; }
 }
 
+/* The sidebar as a floating glass card: the bio and links lifted off the page,
+   in the same frosted material as the tooltip and the Ask bar. */
+.sidebar-card {
+  width: 100%;
+  padding: 22px 24px 12px;
+  border-radius: 18px;
+  background: rgba(24, 23, 23, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.sidebar-card .sidebar-bio { padding: 0 0 10px; }
+.sidebar-card .social-link { padding: 10px 0; }
+
+/* Phones: the bio is part of the page's flow, so no card. */
+@media (max-width: 768px) {
+  .sidebar-card {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .sidebar-card .sidebar-bio { padding: 0 0 16px; }
+}
+
 /* GitHub activity — the contribution calendar, drawn natively.
    Colours are the "Void" theme Grant picked (black card, #111 empty days,
    #333 border) with GitHub's own dark-mode greens for the four levels. */
