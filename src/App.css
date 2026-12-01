@@ -1249,6 +1249,12 @@ a.dotted-link {
     padding: 4px 6px;
   }
 
+  /* The narrowest phones: the three words need every pixel of the row. */
+  @media (max-width: 360px) {
+    .perspectives-row-mobile .perspectives-label { padding: 0 2px 0 6px; }
+    .perspectives-row-mobile .perspectives-option { font-size: 11px; letter-spacing: 0; padding: 4px 2px; }
+  }
+
   .header-title { white-space: nowrap; }
 
   /* Scrolled: name and title share one line, so the bar stays slim. */
@@ -1286,11 +1292,6 @@ a.dotted-link {
     border-top: none;
     gap: 0;
     order: 0;
-  }
-
-  /* Hide social links inside sidebar on mobile — they appear in footer instead */
-  .sidebar .social-link {
-    display: none;
   }
 
   .sidebar .sidebar-bio {
@@ -1478,32 +1479,6 @@ a.dotted-link {
   font-weight: 400;
   line-height: 22.40px;
   word-wrap: break-word;
-}
-
-/* Social links as one labelled row under the bio. Phones only: wide screens
-   show the full list in the sidebar. Declared before the phone rules below
-   would be overridden by them, so the phone rule lives in the same block. */
-.social-row-mobile { display: none; }
-
-@media (max-width: 768px) {
-  .social-row-mobile {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 20px;
-    margin: 0 0 8px;
-  }
-
-  .social-row-mobile a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px; /* a comfortable tap */
-    color: #E2E1F0;
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    text-decoration: none;
-  }
 }
 
 /* Typewriter Effect */
@@ -2545,8 +2520,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 .chat-forward-link,
 .prompt-chip,
 .notfound-links a,
-.experience-view-work,
-.social-row-mobile a {
+.experience-view-work {
   transition:
     transform var(--dur-fast) var(--ease-spring),
     background-color var(--dur-fast) ease,
@@ -2564,8 +2538,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 .prompt-chip:active { transform: scale(0.97); }
 
 .notfound-links a:active,
-.experience-view-work:active,
-.social-row-mobile a:active { opacity: 0.6; }
+.experience-view-work:active { opacity: 0.6; }
 
 @media (hover: hover) {
   .role-cta:hover { transform: translateY(-1px); }
@@ -2623,17 +2596,11 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 .sidebar-card .sidebar-bio { padding: 0 0 10px; }
 .sidebar-card .social-link { padding: 10px 0; }
 
-/* Phones: the bio is part of the page's flow, so no card. */
+/* Phones: the same card, in the page's flow under the header. */
 @media (max-width: 768px) {
-  .sidebar-card {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-  .sidebar-card .sidebar-bio { padding: 0 0 16px; }
+  .sidebar { padding-bottom: 24px; }
+  .sidebar-card { padding: 20px 20px 8px; }
+  .sidebar-card .social-link { min-height: 44px; } /* a comfortable tap */
 }
 
 /* The chat's empty state: the questions people usually start with. */

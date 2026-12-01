@@ -55,16 +55,6 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
   </span>
 )
 
-// Phones: the same three links as the sidebar list, as one labelled row under
-// the bio. LinkedIn first: it is the one a hiring manager looks for.
-const SocialRowMobile = () => (
-  <div className="social-row-mobile">
-    <a href="https://www.linkedin.com/in/grantxyzou" target="_blank" rel="noopener noreferrer"><FaLinkedinIn aria-hidden="true" /> LinkedIn</a>
-    <a href="https://github.com/grantxyzou" target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" /> GitHub</a>
-    <a href="https://instagram.com/granitez" target="_blank" rel="noopener noreferrer"><FaInstagram aria-hidden="true" /> Instagram</a>
-  </div>
-)
-
 // The reading-lens switch. Rendered twice: in the header on wide screens, and
 // as its own row under the header on phones, where the header has no room.
 const PerspectiveToggle = ({ perspective, setPerspective, className = '' }) => (
@@ -504,8 +494,8 @@ export default function App(){
 
         {/* Sidebar */}
         <div className="sidebar">
-          {/* The bio and links float as one glass card over the page (wide
-              screens; on a phone they sit in the flow, with no card). */}
+          {/* The bio and links are one glass card: floating over the page on
+              wide screens, the first thing in the page's flow on a phone. */}
           <div className="sidebar-card rise" style={{ '--i': 1 }}>
           <div className="sidebar-bio">
             <div className="bio-text">
@@ -513,7 +503,6 @@ export default function App(){
             </div>
           </div>
           <SocialLinks />
-          <SocialRowMobile />
           </div>
         </div>
 

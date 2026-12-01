@@ -44,7 +44,7 @@ Line heights: `1.4` (display) · `1.5` (body) · `22–24px` (experience text)
 | Height | Used by | Fill | Shadow |
 |---|---|---|---|
 | In the page | Case-study callout, live numbers, next-case-study card, GitHub graph, screenshots | `--surface` (`--surface-hover` on hover) | `--elev-card` |
-| Floating | Bio card, ask bar, chat card and sheet, tooltip | its own darker glass | `--elev-float` |
+| Floating | Bio card (the same card on a phone, where it sits in the page's flow under the header), ask bar, chat card and sheet, tooltip | its own darker glass | `--elev-float` |
 
 The tokens are in `:root` in `src/App.css`. The lines that remain are not containers: the hairline rules between sections, and the gold bar beside a case study's summary. An input in use gets a brighter fill and a soft glow, not a ring; keyboard focus outlines (`:focus-visible`) stay, because they are how someone without a mouse sees where they are.
 
