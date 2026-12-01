@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt } from 'react-icons/fa'
 import perspectives from './perspectives.json'
 import ChatInterface from './ChatInterface'
-import { PERSPECTIVES_URL } from './config'
+import { CONTACT_EMAIL } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
 import { caseStudies } from './caseStudies'
@@ -32,26 +32,29 @@ const readMinutes = (cs) => {
   return Math.max(1, Math.round(words / 200))
 }
 
+// One line each: the 30-second rule (a recruiter skims the first line of every
+// entry). Deeper detail lives in the case studies, or on request.
 const experience = [
   {
     company: 'Microsoft · Azure',
     period: '2022 – Present',
-    description: 'Designing across cost management, cloud infrastructure, and Copilot experiences. I began in Cost Management, focused on transparency and predictability, then moved into Azure Core to work closer to foundational infrastructure and agent-assisted workflows. Across both, the work centers on helping customers navigate complex systems where mistakes are costly and often discovered too late. My AI work spans Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system these experiences share.',
-    tags: ['Azure Portal', 'Copilot / AI', 'Cloud Infrastructure', 'Enterprise UX', 'Agentic Design'],
-    viewWork: '/work/azure-storage-mover-s3'
+    description: 'Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share.',
+    tags: ['Copilot / AI', 'Agentic Design', 'Enterprise UX'],
+    viewWork: '/work/azure-storage-mover-s3',
+    requestDetails: 'Copilot for Azure'
   },
   {
     company: 'Jungle Scout',
     period: '2020 – 2022',
-    description: 'Designed analytics and data visualization for e-commerce sellers, translating dense operational data into actionable insights that supported real business decisions under uncertainty.',
-    tags: ['Analytics UX', 'Data Visualization', 'User Research', 'E-commerce', 'B2C SaaS'],
+    description: "Led Advertising Analytics from 6 interviews and a 216-person survey to a shipped feature, the product's first new one since 2021.",
+    tags: ['User Research', 'Data Visualization', 'Analytics UX'],
     viewWork: '/work/advertising-analytics'
   },
   {
     company: 'Visier',
     period: '2018 – 2019',
-    description: 'Worked on people analytics, contributing to experiences where data intersected with organizational dynamics, hiring, and performance narratives.\n\nEarly in my career, I made mistakes, learned quickly, and built resilience. Visier allowed me to develop both the judgment and relationships that continue to shape how I design today.',
-    tags: ['People Analytics', 'Data Viz', 'Information Architecture', 'B2B SaaS', 'HR Tech'],
+    description: 'People analytics: chart controls that kept large data sets honest, and a mobile-first careers site.',
+    tags: ['Data Viz', 'Information Architecture', 'B2B SaaS'],
     viewWork: null
   },
 ]
@@ -180,8 +183,6 @@ export default function App(){
     return ['recruiter', 'collaborator', 'client'].includes(as) ? as : null
   })
   const footerRef = useRef(null)
-  const perspectiveCache = useRef({})
-  const [perspectiveCopy, setPerspectiveCopy] = useState({})
 
   // Lightweight path-based routing for /work/<slug> case studies (no router dep).
   const [path, setPath] = useState(window.location.pathname)
@@ -215,21 +216,6 @@ export default function App(){
       url.searchParams.delete('as')
     }
     window.history.replaceState(null, '', perspective ? url : url.pathname)
-  }, [perspective])
-
-  // Fetch AI-polished hero copy for the active role (recruiter/collaborator/client)
-  useEffect(() => {
-    if (!perspective) return
-    if (perspectiveCache.current[perspective]) return
-    fetch(`${PERSPECTIVES_URL}?as=${perspective}`)
-      .then(r => r.json())
-      .then(data => {
-        if (data.success && data.copy) {
-          perspectiveCache.current[perspective] = data.copy
-          setPerspectiveCopy(prev => ({ ...prev, [perspective]: data.copy }))
-        }
-      })
-      .catch(() => {})
   }, [perspective])
 
   const startTypewriter = () => {
@@ -371,8 +357,8 @@ export default function App(){
                   className={`about-text${perspective ? ' perspective-fade' : ''}`}
                 >
                   {perspective
-                    ? (perspectiveCopy[perspective] || perspectives[perspective].intro)
-                    : 'I design systems that tell the truth about their state: cloud migrations at Microsoft Azure that never call an unverified job done, and BPM, a badminton app I designed, own end to end and built with AI agents.'
+                    ? perspectives[perspective].intro
+                    : 'Product designer at Microsoft Azure. I design AI and complex systems that tell the truth about their state, and I own BPM, a product built end to end with AI agents.'
                   }
                 </div>
               </div>
@@ -436,6 +422,14 @@ export default function App(){
                           </a>
                         )
                       })()}
+                      {exp.requestDetails && (
+                        <a
+                          className="experience-view-work"
+                          href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Request: ${exp.requestDetails} details`)}`}
+                        >
+                          {exp.requestDetails}: details on request <span className="ew-read" aria-hidden="true">→</span>
+                        </a>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -484,16 +478,14 @@ export default function App(){
               </div>
             </div>
 
-            {/* Role CTA — a forward nudge toward contact when a lens is active */}
-            {perspective && perspectives[perspective]?.cta && (
-              <a
-                key={perspective}
-                className="role-cta perspective-fade"
-                href={perspectives[perspective].cta.href}
-              >
-                {perspectives[perspective].cta.label} <span aria-hidden="true">→</span>
-              </a>
-            )}
+            {/* The forward nudge: always there, worded for the active lens */}
+            <a
+              key={perspective || 'default'}
+              className={`role-cta${perspective ? ' perspective-fade' : ''}`}
+              href={perspective ? perspectives[perspective].cta.href : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('From your portfolio')}`}
+            >
+              {perspective ? perspectives[perspective].cta.label : 'More details on request'} <span aria-hidden="true">→</span>
+            </a>
 
             {/* Ask — always available, seeded per active role */}
             <ChatInterface role={perspective} onNavigate={navigate} />

@@ -1,20 +1,32 @@
 {
   "recruiter": {
     "label": "Recruiter",
-    "intro": "6+ years designing complex products at Microsoft Azure, Jungle Scout, and Visier, now focused on Copilot and agentic experiences in the Azure portal. Outside work I own BPM end to end, a badminton club app I designed and built with AI agents, from strategy to store build.",
+    "intro": "Product designer at Microsoft Azure, designing Copilot for Azure experiences. Before that, Jungle Scout and Visier; outside work, BPM, a product I own end to end.",
     "workBlurb": {
-      "Microsoft · Azure": "Product designer on Azure's cloud infrastructure, designing Copilot for Azure experiences: an AI skill for cost management, an agent that guides data migration, and the design system they share. Led the design of the Storage Mover S3 redesign — one readiness model so users stop abandoning setup at hidden prerequisites, plus validation that never overstates what was actually checked.",
-      "Jungle Scout": "Owned Advertising Analytics end-to-end — the first net-new feature for the consumer product since 2021. Drove it from 6 discovery interviews and a 216-participant study to a shipped 3-tab analytics experience (Q1 2022).",
-      "Visier": "Early-career foundation in enterprise people-analytics UX. Designed chart controls (Top-N, 'Others' handling) that kept high-cardinality data honest, and led a mobile-first careers-site redesign."
+      "Microsoft · Azure": "Copilot for Azure: a cost-management skill, a data-migration agent and their shared design system. Public case study: the Storage Mover S3 redesign.",
+      "Jungle Scout": "Owned Advertising Analytics end to end: 6 interviews and a 216-person survey to a shipped feature, the first new one since 2021.",
+      "Visier": "People analytics: Top-N and 'Others' chart controls that kept large data sets honest, and a mobile-first careers site."
     },
     "workTags": {
-      "Microsoft · Azure": ["Agentic Design", "Copilot / AI", "Enterprise UX", "Systems Thinking", "0→1 Products"],
-      "Jungle Scout": ["Analytics UX", "Data Visualization", "User Research", "B2C SaaS"],
-      "Visier": ["People Analytics", "Information Architecture", "B2B SaaS", "HR Tech"]
+      "Microsoft · Azure": [
+        "Copilot / AI",
+        "Agentic Design",
+        "Enterprise UX"
+      ],
+      "Jungle Scout": [
+        "User Research",
+        "Analytics UX",
+        "B2C SaaS"
+      ],
+      "Visier": [
+        "People Analytics",
+        "Data Viz",
+        "B2B SaaS"
+      ]
     },
     "cta": {
-      "label": "See how I'd fit your team — get in touch",
-      "href": "mailto:grant.zou@outlook.com?subject=Role%20opportunity"
+      "label": "See how I'd fit your team: get in touch",
+      "href": "mailto:grantxyzou@gmail.com?subject=Role%20opportunity"
     },
     "askSeeds": [
       "What's his biggest measurable impact?",
@@ -26,20 +38,32 @@
   },
   "collaborator": {
     "label": "Collaborator",
-    "intro": "I'm deep in AI-native design — Copilot work on Azure by day, and BPM, an app I build by directing AI coding agents, the rest of the time. I validate the real problem before designing, and keep stakeholders in the room the whole way.",
+    "intro": "I design AI experiences: Copilot for Azure at work, and BPM, an app I build by directing AI coding agents. Always up for cross-disciplinary work.",
     "workBlurb": {
-      "Microsoft · Azure": "I work close to the metal on Azure infrastructure — mapping the hidden decisions users make, prototyping Copilot-style guidance, and partnering tightly with PM and engineering. On Storage Mover I built one readiness model across every entry point instead of bolting S3 on as a special case.",
-      "Jungle Scout": "On Advertising Analytics I ran the whole process: 6 interviews, a FigJam synthesis with my PM, and a 60-minute stakeholder workshop to align cross-functionally. I pushed to strip solution-first language from the brief so we validated the problem first.",
-      "Visier": "My early-career craft foundation — fast iteration, close collaboration, and making system constraints visible so users get guided toward valid configurations instead of blocked by them."
+      "Microsoft · Azure": "Copilot-style guidance and agentic flows for Azure, partnering closely with PM and engineering. One readiness model on Storage Mover instead of a bolted-on special case.",
+      "Jungle Scout": "Ran the whole process: 6 interviews, a FigJam synthesis with my PM, and a 60-minute stakeholder workshop.",
+      "Visier": "Early craft foundation: fast iteration, and making system constraints visible instead of blocking people."
     },
     "workTags": {
-      "Microsoft · Azure": ["Agentic Interfaces", "AI Tooling", "Design Systems", "Research Ops", "Prototyping"],
-      "Jungle Scout": ["Data Storytelling", "Cross-functional", "Iterative Design", "Growth"],
-      "Visier": ["Complex Data UX", "Stakeholder Alignment", "Enterprise UX"]
+      "Microsoft · Azure": [
+        "Agentic Interfaces",
+        "AI Tooling",
+        "Prototyping"
+      ],
+      "Jungle Scout": [
+        "Cross-functional",
+        "Research",
+        "Iterative Design"
+      ],
+      "Visier": [
+        "Complex Data UX",
+        "Enterprise UX",
+        "Stakeholder Alignment"
+      ]
     },
     "cta": {
       "label": "Let's build something together",
-      "href": "mailto:grant.zou@outlook.com?subject=Let's%20collaborate"
+      "href": "mailto:grantxyzou@gmail.com?subject=Let's%20collaborate"
     },
     "askSeeds": [
       "How does he run user research?",
@@ -51,20 +75,32 @@
   },
   "client": {
     "label": "Client",
-    "intro": "I design complex systems that explain themselves — so your users finish what they start instead of failing silently. I focus on the moments where a product technically works but still lets people down: setup, validation, and trust.",
+    "intro": "I design complex systems that explain themselves, so your users finish what they start instead of failing silently.",
     "workBlurb": {
-      "Microsoft · Azure": "I design enterprise migration and setup experiences that surface prerequisites early and stay honest about what's actually been verified — so 'the job ran' never gets mistaken for 'the data is safe.' The Storage Mover S3 redesign shows how that plays out in a real product.",
-      "Jungle Scout": "I turn dense, intimidating data into decisions people can act on. For Amazon sellers, I shaped raw advertising metrics into a clear 3-tab analytics experience that answered the business questions they actually had.",
-      "Visier": "I make complex, high-stakes data legible for non-analysts — designing controls and views that keep the numbers trustworthy and the next action obvious."
+      "Microsoft · Azure": "Setup and migration experiences that surface prerequisites early and never let \"the job ran\" read as \"the data is safe\".",
+      "Jungle Scout": "Turned dense advertising data into a clear three-tab analytics view that answered sellers' real questions.",
+      "Visier": "Made high-stakes people data legible for non-analysts, with the next action obvious."
     },
     "workTags": {
-      "Microsoft · Azure": ["Migration UX", "Setup & Onboarding", "Trust & Validation", "Enterprise"],
-      "Jungle Scout": ["Analytics Dashboards", "Data Clarity", "Actionable Insight"],
-      "Visier": ["Data Legibility", "Decision Support", "Enterprise UX"]
+      "Microsoft · Azure": [
+        "Migration UX",
+        "Trust & Validation",
+        "Enterprise"
+      ],
+      "Jungle Scout": [
+        "Analytics Dashboards",
+        "Data Clarity",
+        "Actionable Insight"
+      ],
+      "Visier": [
+        "Data Legibility",
+        "Decision Support",
+        "Enterprise UX"
+      ]
     },
     "cta": {
       "label": "Start a project",
-      "href": "mailto:grant.zou@outlook.com?subject=Project%20inquiry"
+      "href": "mailto:grantxyzou@gmail.com?subject=Project%20inquiry"
     },
     "askSeeds": [
       "How do you keep migrations from silently failing?",
