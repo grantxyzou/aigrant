@@ -8,6 +8,7 @@
 //   url         live URL, or null to render the entry without an outbound link
 //   linkLabel   text for the outbound link
 //   caseStudy   slug from caseStudies.js, or null when the project stands alone
+//   shots       optional screenshots shown on the card (they link to the case study)
 
 export const projects = [
   {
@@ -20,6 +21,11 @@ export const projects = [
     url: null,
     linkLabel: null,
     caseStudy: 'bpm',
+    shots: [
+      { src: '/work/bpm/home-signup.webp', alt: 'BPM Home: this week’s session, spots left and a Sign up button' },
+      { src: '/work/bpm/roster-waitlist.webp', alt: 'BPM roster of twelve players with a waitlist below' },
+      { src: '/work/bpm/stats-play.webp', alt: 'BPM Stats: a player’s level, logged games and partners' },
+    ],
   },
 ]
 
