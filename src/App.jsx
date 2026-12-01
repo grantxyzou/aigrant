@@ -1,6 +1,7 @@
 import './App.css'
 import { useState, useEffect, useRef } from 'react'
 import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt } from 'react-icons/fa'
+import { Analytics } from '@vercel/analytics/react'
 import perspectives from './perspectives.json'
 import ChatInterface from './ChatInterface'
 import { CONTACT_EMAIL } from './config'
@@ -478,6 +479,7 @@ export default function App(){
           </div>
         </div>
       </div>
+      <Analytics />
     </>
   )
 }
