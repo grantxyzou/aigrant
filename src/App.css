@@ -58,6 +58,14 @@ html, body {
   --page-padding: clamp(16px, 4vw, 88px);
   --content-padding: clamp(12px, 2vw, 20px);
   --content-max-width: 1440px;
+
+  /* Motion. One curve for everything that moves (quick start, soft landing:
+     the curve of an iOS sheet), and three durations. See "Motion" at the end
+     of this file for how they are used. */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 0.2s;
+  --dur: 0.4s;
+  --dur-slow: 0.6s;
 }
 
 /* Base styles */
@@ -158,59 +166,7 @@ body {
   50%      { transform: translateX(-57%) scaleY(1);    opacity: 0.5; }
 }
 
-@keyframes breathe {
-  0%, 100% { 
-    transform: scale(1);
-    opacity: 0.8;
-    box-shadow: 0 0 0 0 rgba(217, 217, 217, 0.4);
-  }
-  50% { 
-    transform: scale(1.2);
-    opacity: 1;
-    box-shadow: 0 0 0 8px rgba(217, 217, 217, 0);
-  }
-}
-
 /* Animations and Effects */
-@keyframes flicker {
-  0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% { opacity: 1; }
-  20%, 21.999%, 63%, 63.999%, 65%, 69.999% { opacity: 0.72; }
-}
-
-@keyframes flicker-subtle {
-  0%, 92%, 94%, 96%, 98%, 100% { opacity: 1; }
-  93%, 95%, 97%, 99% { opacity: 0.3; }
-}
-
-@keyframes flicker-random {
-  0%, 85%, 87%, 89%, 91%, 93%, 95%, 97%, 100% { opacity: 1; }
-  86%, 88%, 90%, 92%, 94%, 96%, 98% { opacity: 0.4; }
-}
-
-@keyframes cursor-flicker {
-  0%, 80%, 82%, 84%, 86%, 88%, 90%, 92%, 100% { opacity: 1; }
-  81%, 83%, 85%, 87%, 89%, 91%, 93% { opacity: 0.2; }
-}
-
-/* Test animation - more obvious flicker for debugging */
-@keyframes flicker-test {
-  0%, 50%, 100% { opacity: 1; }
-  25%, 75% { opacity: 0.1; }
-}
-
-/* Electrical short circuit flicker - random timing, infrequent */
-@keyframes electrical-flicker {
-  0%, 89.9%, 92%, 94.5%, 96%, 97.5%, 100% { opacity: 1; }
-  90%, 90.2%, 90.4% { opacity: 0.2; }
-  91%, 91.1% { opacity: 0.6; }
-  91.2%, 91.4% { opacity: 0.1; }
-  93%, 93.1%, 93.3% { opacity: 0.3; }
-  94.8%, 94.9% { opacity: 0.4; }
-  95%, 95.2% { opacity: 0.8; }
-  95.5%, 95.7% { opacity: 0.1; }
-  97.8%, 97.9% { opacity: 0.5; }
-}
-
 /* Responsive Container */
 .responsive-container {
   position: relative;
@@ -678,10 +634,6 @@ a.dotted-link {
   51%, 100% { opacity: 0; }
 }
 
-.flicker-text {
-  animation: flicker-random 6s infinite;
-  color: rgba(255, 255, 255, 0.85);
-}
 
 .experience-list {
   width: 100%;
@@ -1517,11 +1469,11 @@ a.dotted-link {
 }
 
 .cursor.blinking {
-  animation: blink 1s infinite, cursor-flicker 5s infinite;
+  animation: blink 1s infinite;
 }
 
 .cursor.steady {
-  animation: steady-blink 1.5s infinite, cursor-flicker 7s infinite;
+  animation: steady-blink 1.5s infinite;
 }
 
 @keyframes blink {
@@ -1601,10 +1553,31 @@ a.dotted-link {
   color: white;
 }
 
+/* The label shows on phones only (below), where the button is a pill. */
+.expand-chat-label { display: none; }
+
+/* Phones: the bar fills the width, so the button used to sit underneath the
+   input and could not be tapped. It is now a labelled pill above the bar:
+   where the conversation went when the sheet was dismissed. */
 @media (max-width: 740px) {
   .expand-chat-button {
-    left: 20px;
+    left: 16px;
+    bottom: 80px;
+    gap: 4px;
+    min-height: 40px;
+    padding: 0 14px 0 8px;
+    border-radius: 999px;
+    border: 1px solid #3B3B3C;
+    background: rgba(30, 29, 29, 0.95);
+    color: #e8e4dc;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    animation: rise-in var(--dur) var(--ease-spring) both;
   }
+
+  .expand-chat-button svg { width: 18px; height: 18px; }
+  .expand-chat-label { display: inline; }
 }
 
 /* Wrapper for input + prompts popup */
@@ -1656,9 +1629,8 @@ a.dotted-link {
     #3B3B3C 100%
   );
   background-size: 300% 100%;
-  animation: 
-    inputGlowEntrance 1.5s ease-in-out 0.3s forwards,
-    shimmerBorder 4s ease-in-out 1.8s infinite;
+  /* Glows in once to point at the chat, then rests. */
+  animation: inputGlowEntrance 1.5s ease-in-out 0.3s forwards;
   z-index: -1;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -1694,18 +1666,6 @@ a.dotted-link {
   border-radius: 23px;
   background: rgba(30, 29, 29, 0.95);
   z-index: -1;
-}
-
-@keyframes shimmerBorder {
-  0% {
-    background-position: 100% 50%;
-  }
-  50% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 100% 50%;
-  }
 }
 
 .chat-input-container:focus-within::before {
@@ -1833,7 +1793,6 @@ a.dotted-link {
     #3B3B3C 100%
   );
   background-size: 300% 100%;
-  animation: shimmerBorder 4s ease-in-out infinite;
   z-index: -1;
   opacity: 0.6;
 }
@@ -1905,7 +1864,8 @@ a.dotted-link {
   display: flex;
   flex-direction: column;
   transform: translateY(100%);
-  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 0.5s var(--ease-spring);
+  touch-action: pan-y;
   overflow: hidden;
 }
 
@@ -1952,7 +1912,6 @@ a.dotted-link {
   );
   filter: blur(60px);
   pointer-events: none;
-  animation: ambientPulse 10s ease-in-out infinite;
   z-index: -1;
   opacity: 0;
   transition: opacity 1s ease 0.3s;
@@ -1986,7 +1945,6 @@ a.dotted-link {
     rgba(27, 50, 77, 0.25) 0%,
     transparent 50%
   );
-  animation: bgGlowDrift1 15s ease-in-out infinite;
 }
 
 .chat-overlay-bg-glow::after {
@@ -2001,49 +1959,6 @@ a.dotted-link {
     rgba(143, 162, 176, 0.15) 0%,
     transparent 45%
   );
-  animation: bgGlowDrift2 18s ease-in-out infinite;
-}
-
-@keyframes bgGlowDrift1 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.6;
-  }
-  50% {
-    transform: translate(30px, -20px) scale(1.05);
-    opacity: 0.8;
-  }
-}
-
-@keyframes bgGlowDrift2 {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.5;
-  }
-  50% {
-    transform: translate(-25px, 15px) scale(1.08);
-    opacity: 0.7;
-  }
-}
-
-@keyframes glowBorderFlow {
-  0%, 100% {
-    background-position: 0% 0;
-  }
-  50% {
-    background-position: 100% 0;
-  }
-}
-
-@keyframes ambientPulse {
-  0%, 100% {
-    opacity: 0.5;
-    transform: translateX(-50%) scale(1);
-  }
-  50% {
-    opacity: 0.7;
-    transform: translateX(-50%) scale(1.05);
-  }
 }
 
 .chat-overlay.open {
@@ -2055,10 +1970,12 @@ a.dotted-link {
 }
 
 .chat-overlay-header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 16px 40px;
+  touch-action: none; /* the header is the sheet's drag handle */
   border-bottom: 1px solid #3B3B3C;
   flex-shrink: 0;
   width: 100%;
@@ -2093,7 +2010,6 @@ a.dotted-link {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: titleShimmer 16s ease-in-out infinite;
   line-height: 1.2;
 }
 
@@ -2103,15 +2019,6 @@ a.dotted-link {
   font-family: 'IBM Plex Sans', sans-serif;
   font-weight: 400;
   line-height: 1;
-}
-
-@keyframes titleShimmer {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
 }
 
 .chat-overlay-header .close-button,
@@ -2544,7 +2451,7 @@ a.dotted-link {
   border-bottom: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+  transition: transform var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
   opacity: 0.92;
 }
 
@@ -2625,3 +2532,138 @@ a.dotted-link {
 }
 
 .notfound-links a:hover { opacity: 0.75; }
+
+
+/* ==========================================================================
+   Motion
+   The rule: something moves only to show where it came from or where it went.
+   Everything uses --ease-spring, so the site moves like one object.
+   ========================================================================== */
+
+/* Page transitions (View Transitions API; browsers without it just swap).
+   Forward (into a case study): the old page steps back and fades, the new one
+   rises into place. Back: the reverse, and you return to where you were. */
+@keyframes page-out-forward { to { opacity: 0; transform: scale(0.985); } }
+@keyframes page-in-forward { from { opacity: 0; transform: translateY(18px); } }
+@keyframes page-out-back { to { opacity: 0; transform: translateY(18px); } }
+@keyframes page-in-back { from { opacity: 0; transform: scale(0.985); } }
+
+::view-transition-old(root),
+::view-transition-new(root) { animation-timing-function: var(--ease-spring); animation-fill-mode: both; }
+
+html[data-nav="forward"]::view-transition-old(root) { animation-name: page-out-forward; animation-duration: 0.22s; }
+html[data-nav="forward"]::view-transition-new(root) { animation-name: page-in-forward; animation-duration: 0.5s; }
+html[data-nav="back"]::view-transition-old(root) { animation-name: page-out-back; animation-duration: 0.22s; }
+html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back; animation-duration: 0.5s; }
+
+/* The Ask bar belongs to the window, not to a page: it stays put while the
+   page changes beneath it. */
+.chat-input-bar { view-transition-name: ask-bar; }
+::view-transition-group(ask-bar) { animation-duration: 0s; }
+
+/* Arrival: the first page a visitor lands on settles in once, top to bottom,
+   60ms apart. Moving between pages afterwards uses the page transition. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+.arrive .rise,
+.cs-arrive .cs-back,
+.cs-arrive .cs-hero,
+.cs-arrive .cs-body-blocks {
+  animation: rise-in var(--dur-slow) var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 60ms);
+}
+
+.cs-arrive .cs-hero { --i: 1; }
+.cs-arrive .cs-body-blocks { --i: 3; }
+
+/* Press and hover. Anything you can press gives a little under the finger and
+   settles back; cards lift a little under the pointer. */
+.role-cta,
+.cs-contact,
+.cs-next,
+.project-shots,
+.perspectives-option,
+.chat-forward-link,
+.prompt-chip,
+.notfound-links a,
+.experience-view-work,
+.social-row-mobile a {
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+
+.role-cta:active,
+.cs-contact:active,
+.cs-next:active,
+.project-shots:active,
+.perspectives-option:active,
+.chat-forward-link:active,
+.prompt-chip:active { transform: scale(0.97); }
+
+.notfound-links a:active,
+.experience-view-work:active,
+.social-row-mobile a:active { opacity: 0.6; }
+
+@media (hover: hover) {
+  .role-cta:hover { transform: translateY(-1px); }
+  /* The arrow on a link leans toward where it goes. */
+  .experience-view-work .ew-read[aria-hidden="true"],
+  .role-cta span[aria-hidden="true"],
+  .cs-contact span[aria-hidden="true"],
+  .cs-next-title span[aria-hidden="true"],
+  .notfound-links a span[aria-hidden="true"] {
+    display: inline-block;
+    transition: transform var(--dur) var(--ease-spring);
+  }
+  .experience-view-work:hover .ew-read[aria-hidden="true"],
+  .role-cta:hover span[aria-hidden="true"],
+  .cs-contact:hover span[aria-hidden="true"],
+  .cs-next:hover .cs-next-title span[aria-hidden="true"],
+  .notfound-links a:hover span[aria-hidden="true"] { transform: translateX(4px); }
+}
+
+/* The chat sheet's grab handle, on touch screens: it can be dragged down. */
+.chat-grabber { display: none; }
+
+@media (pointer: coarse) {
+  .chat-grabber {
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+}
+
+/* Less motion, for visitors whose device asks for it (it makes some people
+   dizzy or sick). Nothing loops, nothing travels: pages and states change
+   with a short fade. This block comes last so it wins. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .cursor { animation: none !important; }
+
+  html[data-nav]::view-transition-old(root) { animation: reduced-fade-out 0.15s ease both; }
+  html[data-nav]::view-transition-new(root) { animation: reduced-fade-in 0.15s ease both; }
+}
+
+@keyframes reduced-fade-out { to { opacity: 0; } }
+@keyframes reduced-fade-in { from { opacity: 0; } }

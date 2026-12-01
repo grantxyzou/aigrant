@@ -116,15 +116,18 @@ function Section({ block, onCite }) {
   )
 }
 
-export default function CaseStudy({ data, onBack, onCite, onNavigate, next, contactHref }) {
+export default function CaseStudy({ data, onBack, onCite, onNavigate, next, contactHref, arriving = false, manageScroll = true }) {
   // Restore scroll to top when a case study opens.
   // Open at the top, or at the section a link named (/work/<slug>#<id>):
   // the Ask chat's citations point at sections.
+  // The site's router does this itself (manageScroll={false}), so it can put
+  // the reader back where they were; the story view still relies on it.
   useEffect(() => {
+    if (!manageScroll) return
     const target = window.location.hash && document.getElementById(window.location.hash.slice(1))
     if (target) target.scrollIntoView({ block: 'start' })
     else window.scrollTo(0, 0)
-  }, [data?.slug])
+  }, [data?.slug, manageScroll])
 
   if (!data) return null
 
@@ -133,7 +136,7 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, next, cont
   }
 
   return (
-    <div className={`cs-page cs-accent-${data.accent || 'gold'}`}>
+    <div className={`cs-page cs-accent-${data.accent || 'gold'}${arriving ? ' cs-arrive' : ''}`}>
       <div className="cs-container">
         <a href="/" className="cs-back" onClick={handleBack}>← Back</a>
 
