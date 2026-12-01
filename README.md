@@ -65,7 +65,7 @@ npm run eval:chat     # Ten recruiter questions against the live chat
 ```
 aigrant/
 ├── src/                          # React frontend
-│   ├── App.jsx                   # Main component — layout, nav
+│   ├── App.jsx                   # Main component — routes (home, case study, story, not found), layout, page titles
 │   ├── profile.js                # Homepage intro, bio and work history (the page AND the chat read it)
 │   ├── caseStudies.js            # The case studies (the pages AND the chat read them)
 │   ├── App.css                   # All styles (CSS vars + Tailwind)
@@ -89,9 +89,11 @@ aigrant/
 ├── scripts/
 │   ├── export-knowledge.mjs      # Build step 1: pages + facts.json → api/_lib/*.generated.js
 │   ├── check-sources.mjs         # Build step 2: every citation points at a real section
-│   └── eval-chat.mjs             # npm run eval:chat — 10 recruiter questions against a live chat
+│   ├── eval-chat.mjs             # npm run eval:chat — 10 recruiter questions against a live chat
+│   └── og-card.html              # The link-preview card. Open at 1200×630 and screenshot → public/og.jpg
 │
 ├── vercel.json                   # Redirects (/bpm → /work/bpm), SPA routing, security headers
+├── index.html                    # Page title, description and the link-preview (Open Graph) tags
 ├── design.md                     # Design system reference
 └── vite.config.js
 ```

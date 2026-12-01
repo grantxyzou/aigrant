@@ -20,6 +20,7 @@
   z-index: 1;
   min-height: 100vh;
   padding: clamp(16px, 4vw, 88px);
+  padding-bottom: 150px; /* room for the fixed Ask bar */
   display: flex;
   justify-content: center;
 }
@@ -47,6 +48,91 @@
 }
 .cs-back:hover { color: var(--gz-ink); }
 .cs-back-bottom { margin-top: 64px; }
+
+/* The end of a case study: what to read next, how to reach Grant, and home. */
+.cs-end {
+  margin-top: 72px;
+  padding-top: 28px;
+  border-top: 1px solid var(--gz-border);
+}
+
+.cs-next {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--gz-border);
+  text-decoration: none;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .cs-next:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(201, 168, 76, 0.45);
+    transform: translateY(-2px);
+  }
+}
+
+.cs-next-label,
+.cs-next-read {
+  color: var(--gz-ink-subtle);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.cs-next-label { text-transform: uppercase; letter-spacing: 0.08em; }
+
+.cs-next-title {
+  color: var(--gz-ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: clamp(20px, 2.4vw, 24px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cs-next-sub {
+  color: rgba(255, 255, 255, 0.7);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.cs-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  margin-top: 24px;
+}
+
+.cs-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: rgba(201, 168, 76, 0.16);
+  color: var(--cs-accent);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.cs-contact:hover { background: rgba(201, 168, 76, 0.24); }
+
+.cs-end-actions .cs-back,
+.cs-container > .cs-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 
 /* Hero -------------------------------------------------------------------- */
 .cs-hero { margin-top: 40px; }

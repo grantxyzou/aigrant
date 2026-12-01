@@ -116,7 +116,7 @@ function Section({ block, onCite }) {
   )
 }
 
-export default function CaseStudy({ data, onBack, onCite }) {
+export default function CaseStudy({ data, onBack, onCite, onNavigate, next, contactHref }) {
   // Restore scroll to top when a case study opens.
   // Open at the top, or at the section a link named (/work/<slug>#<id>):
   // the Ask chat's citations point at sections.
@@ -165,7 +165,26 @@ export default function CaseStudy({ data, onBack, onCite }) {
           {data.sections.map((block, i) => <Section key={i} block={block} onCite={onCite} />)}
         </div>
 
-        <a href="/" className="cs-back cs-back-bottom" onClick={handleBack}>← Back to portfolio</a>
+        {/* The way onward: the next case study, a way to reach Grant, and home.
+            A case study used to end on "Back" alone. */}
+        <footer className="cs-end">
+          {next && (
+            <a
+              href={next.href}
+              className="cs-next"
+              onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate(next.href) } }}
+            >
+              <span className="cs-next-label">Next case study</span>
+              <span className="cs-next-title">{next.title} <span aria-hidden="true">→</span></span>
+              {next.subtitle && <span className="cs-next-sub">{next.subtitle}</span>}
+              <span className="cs-next-read">{next.minutes} min read</span>
+            </a>
+          )}
+          <div className="cs-end-actions">
+            {contactHref && <a href={contactHref} className="cs-contact">Get in touch <span aria-hidden="true">→</span></a>}
+            <a href="/" className="cs-back" onClick={handleBack}>← Back to portfolio</a>
+          </div>
+        </footer>
       </div>
     </div>
   )

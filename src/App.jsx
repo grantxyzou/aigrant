@@ -1,6 +1,6 @@
 import './App.css'
 import { useState, useEffect, useRef } from 'react'
-import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt } from 'react-icons/fa'
+import { FaInstagram, FaGithub, FaLinkedinIn } from 'react-icons/fa'
 import perspectives from './perspectives.json'
 import ChatInterface from './ChatInterface'
 import { CONTACT_EMAIL } from './config'
@@ -53,13 +53,54 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
   </span>
 )
 
-const SocialIcons = () => (
-  <div className="social-icons-row">
-    <a href="https://instagram.com/granitez" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><FaInstagram /></a>
-    <a href="https://www.linkedin.com/in/grantxyzou" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedinIn /></a>
-    <a href="https://github.com/grantxyzou" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub /></a>
+// Phones: the same three links as the sidebar list, as one labelled row under
+// the bio. LinkedIn first: it is the one a hiring manager looks for.
+const SocialRowMobile = () => (
+  <div className="social-row-mobile">
+    <a href="https://www.linkedin.com/in/grantxyzou" target="_blank" rel="noopener noreferrer"><FaLinkedinIn aria-hidden="true" /> LinkedIn</a>
+    <a href="https://github.com/grantxyzou" target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" /> GitHub</a>
+    <a href="https://instagram.com/granitez" target="_blank" rel="noopener noreferrer"><FaInstagram aria-hidden="true" /> Instagram</a>
   </div>
 )
+
+// The reading-lens switch. Rendered twice: in the header on wide screens, and
+// as its own row under the header on phones, where the header has no room.
+const PerspectiveToggle = ({ perspective, setPerspective, className = '' }) => (
+  <div className={`perspectives-toggle ${className}`} role="group" aria-label="Read this page as">
+    <span className="perspectives-label" aria-hidden="true">read as</span>
+    {['recruiter', 'collaborator', 'client'].map(p => (
+      <button
+        key={p}
+        className={`perspectives-option${perspective === p ? ' active' : ''}`}
+        onClick={() => setPerspective(prev => prev === p ? null : p)}
+        aria-pressed={perspective === p}
+      >
+        {p}
+      </button>
+    ))}
+  </div>
+)
+
+// Which page a path is. Anything unknown is "notfound", so a mistyped address
+// says so instead of silently showing the homepage.
+const matchRoute = (pathname) => {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/' || path === '/index.html') return { kind: 'home' }
+  const [, section, slug, ...rest] = path.split('/')
+  if (!rest.length && caseStudies[slug]) {
+    if (section === 'work') return { kind: 'case', slug }
+    if (section === 'story') return { kind: 'story', slug }
+  }
+  return { kind: 'notfound' }
+}
+
+// Case studies in the order the homepage lists them; "next" walks this list.
+const CASE_ORDER = [
+  ...experience.map((e) => e.viewWork?.replace('/work/', '')),
+  ...projects.map((p) => p.caseStudy),
+].filter((slug) => slug && caseStudies[slug])
+
+const SITE_TITLE = 'Grant Zou · Product designer'
 
 const SocialLinks = () => (
   <>
@@ -74,10 +115,6 @@ const SocialLinks = () => (
     <div className="social-link">
       <FaGithub className="social-icon-svg" />
       <a href="https://github.com/grantxyzou" target="_blank" rel="noopener noreferrer" className="social-text">github.com/grantxyzou</a>
-    </div>
-    <div className="social-link social-link-last social-link-disabled">
-      <FaRegFileAlt className="social-icon-svg" />
-      <span className="social-text">Resume</span>
     </div>
   </>
 )
@@ -181,6 +218,22 @@ export default function App(){
 
   const fullText = "A portfolio of design process, research, and complex systems work."
 
+  // Each page names itself in the browser tab, history and bookmarks.
+  const route = matchRoute(path)
+  useEffect(() => {
+    const cs = route.slug && caseStudies[route.slug]
+    document.title = route.kind === 'case' ? `${cs.navLabel || cs.title} · Grant Zou`
+      : route.kind === 'story' ? `${cs.navLabel || cs.title}, a story · Grant Zou`
+      : route.kind === 'notfound' ? 'Page not found · Grant Zou'
+      : SITE_TITLE
+    // A missing page should not be indexed as if it were the homepage.
+    let robots = document.querySelector('meta[name="robots"]')
+    if (route.kind === 'notfound') {
+      if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.appendChild(robots) }
+      robots.content = 'noindex'
+    } else if (robots) robots.remove()
+  }, [route.kind, route.slug])
+
 
   // Sync URL param with perspective
   useEffect(() => {
@@ -248,8 +301,8 @@ export default function App(){
   }, [])
 
   // Story canvas route — AI composes a live, grounded deep-dive in a split view.
-  const storySlug = path.startsWith('/story/') ? path.replace('/story/', '').replace(/\/$/, '') : null
-  if (storySlug && caseStudies[storySlug]) {
+  const storySlug = route.kind === 'story' ? route.slug : null
+  if (storySlug) {
     const q = new URLSearchParams(window.location.search).get('q')
     return (
       <StoryCanvas
@@ -262,12 +315,51 @@ export default function App(){
   }
 
   // Case study route — render the case study instead of the home layout.
-  const caseSlug = path.startsWith('/work/') ? path.replace('/work/', '').replace(/\/$/, '') : null
-  if (caseSlug && caseStudies[caseSlug]) {
+  const caseSlug = route.kind === 'case' ? route.slug : null
+  if (caseSlug) {
+    const nextSlug = CASE_ORDER[(CASE_ORDER.indexOf(caseSlug) + 1) % CASE_ORDER.length]
+    const nextCs = nextSlug !== caseSlug ? caseStudies[nextSlug] : null
     return (
       <>
         <div className={`bg-aurora mood-${caseStudies[caseSlug].mood || 'dawn'}`} aria-hidden="true" />
-        <CaseStudy data={caseStudies[caseSlug]} onBack={() => navigate('/')} />
+        <CaseStudy
+          data={caseStudies[caseSlug]}
+          onBack={() => navigate('/')}
+          onNavigate={navigate}
+          next={nextCs && {
+            href: `/work/${nextSlug}`,
+            title: nextCs.navLabel || nextCs.title,
+            subtitle: nextCs.subtitle,
+            minutes: readMinutes(nextCs),
+          }}
+          contactHref={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`About ${caseStudies[caseSlug].navLabel || caseStudies[caseSlug].title}`)}`}
+        />
+        {/* The same Ask bar as the homepage. The shared key keeps one chat
+            (and its conversation) alive as the reader moves between pages. */}
+        <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
+      </>
+    )
+  }
+
+  if (route.kind === 'notfound') {
+    return (
+      <>
+        <div className="bg-aurora mood-dawn" aria-hidden="true" />
+        <div className="notfound">
+          <p className="notfound-code">404</p>
+          <h1 className="notfound-title">This page doesn’t exist.</h1>
+          <p className="notfound-body">The address may be mistyped, or the page may have moved. Here is what is here:</p>
+          <nav className="notfound-links" aria-label="Pages on this site">
+            <a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Home <span aria-hidden="true">→</span></a>
+            {CASE_ORDER.map((slug) => (
+              <a key={slug} href={`/work/${slug}`} onClick={(e) => { e.preventDefault(); navigate(`/work/${slug}`) }}>
+                {caseStudies[slug].navLabel || caseStudies[slug].title} <span aria-hidden="true">→</span>
+              </a>
+            ))}
+            <a href={`mailto:${CONTACT_EMAIL}`}>Email Grant <span aria-hidden="true">→</span></a>
+          </nav>
+        </div>
+        <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
       </>
     )
   }
@@ -291,18 +383,7 @@ export default function App(){
               </div>
             </div>
             <div className="header-right">
-              <div className="perspectives-toggle" role="group" aria-label="Reading perspective">
-                {['recruiter', 'collaborator', 'client'].map(p => (
-                  <button
-                    key={p}
-                    className={`perspectives-option${perspective === p ? ' active' : ''}`}
-                    onClick={() => setPerspective(prev => prev === p ? null : p)}
-                    aria-pressed={perspective === p}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
+              <PerspectiveToggle perspective={perspective} setPerspective={setPerspective} className="perspectives-in-header" />
             </div>
           </div>
         </div>
@@ -310,6 +391,9 @@ export default function App(){
 
       {/* Scrollable Content */}
       <div className="responsive-container">
+
+        {/* Phones: the reading-lens switch sits here, under the header */}
+        <PerspectiveToggle perspective={perspective} setPerspective={setPerspective} className="perspectives-row-mobile" />
 
         {/* Sidebar */}
         <div className="sidebar">
@@ -319,6 +403,7 @@ export default function App(){
             </div>
           </div>
           <SocialLinks />
+          <SocialRowMobile />
         </div>
 
         {/* Main Content */}
@@ -422,6 +507,18 @@ export default function App(){
                     <div className="experience-content">
                       <div className="experience-role">{p.name}</div>
                       <div className="experience-description">{p.description}</div>
+                      {p.shots && p.caseStudy && (
+                        <a
+                          href={`/work/${p.caseStudy}`}
+                          className="project-shots"
+                          aria-label={`${p.name} screens. Open the case study`}
+                          onClick={(e) => { e.preventDefault(); navigate(`/work/${p.caseStudy}`) }}
+                        >
+                          {p.shots.map((shot) => (
+                            <img key={shot.src} src={shot.src} alt={shot.alt} className="project-shot" loading="lazy" width="585" height="1266" />
+                          ))}
+                        </a>
+                      )}
                       <div className="experience-tags">
                         {p.tags.map((tag, k) => (
                           <span key={k} className="experience-tag">{tag}</span>
@@ -462,9 +559,6 @@ export default function App(){
               {perspective ? perspectives[perspective].cta.label : 'More details on request'} <span aria-hidden="true">→</span>
             </a>
 
-            {/* Ask — always available, seeded per active role */}
-            <ChatInterface role={perspective} onNavigate={navigate} />
-
             {/* Footer */}
             <div className="footer" ref={footerRef}>
               <div className="footer-content">
@@ -472,12 +566,14 @@ export default function App(){
                   {typewriterText || fullText}
                   {typewriterText && <span className={`cursor ${isTyping ? 'blinking' : 'steady'}`}>|</span>}
                 </div>
-                <SocialIcons />
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Ask — always available, seeded per active role */}
+      <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
     </>
   )
 }
