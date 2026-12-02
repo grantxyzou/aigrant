@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt } from 'react-icons/fa'
 import ChatInterface from './ChatInterface'
-import { CONTACT_EMAIL } from './config'
+import { CONTACT_EMAIL, CONTACT_HREF } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
 import GitHubActivity from './GitHubActivity'
@@ -378,7 +378,7 @@ export default function App(){
             subtitle: nextCs.subtitle,
             minutes: readMinutes(nextCs),
           }}
-          contactHref={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`About ${caseStudies[caseSlug].navLabel || caseStudies[caseSlug].title}`)}`}
+          contactHref={CONTACT_HREF}
         />
         {/* The same chat as the homepage. The shared key keeps one chat (and
             its conversation) alive as the reader moves between pages. */}
@@ -413,7 +413,7 @@ export default function App(){
                 {caseStudies[slug].navLabel || caseStudies[slug].title} <span aria-hidden="true">→</span>
               </a>
             ))}
-            <a href={`mailto:${CONTACT_EMAIL}`}>Email Grant <span aria-hidden="true">→</span></a>
+            <a href={CONTACT_HREF}>Email Grant <span aria-hidden="true">→</span></a>
           </nav>
         </div>
         <ChatInterface key="ask" onNavigate={navigate} />
