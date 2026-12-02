@@ -49,6 +49,14 @@ export default function ChatInterface({ onNavigate } = {}) {
     wasDocked.current = isDocked
   }, [isDocked])
 
+  // Open in any form: the page lights up "Ask AI" in the top-right switch.
+  useEffect(() => {
+    const root = document.documentElement
+    if (isOverlayOpen) root.dataset.chat = 'open'
+    else delete root.dataset.chat
+    return () => { delete root.dataset.chat }
+  }, [isOverlayOpen])
+
   // Docked and open: tell the page how tall the card is, so the bio card above
   // it moves up by exactly that much (see "Docked chat" in App.css). If the
   // window is too short for both, the bio steps aside ("solo"). A page with

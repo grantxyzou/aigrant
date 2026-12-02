@@ -17,10 +17,11 @@
   font-family: 'IBM Plex Sans', sans-serif;
 }
 
-/* Phones: room at the top for the pinned Grant · Ask AI · Resume switch,
-   so it never sits on the Back and Download PDF row. */
-@media screen and (max-width: 768px) {
-  .resume-page { padding-top: 68px; }
+/* Room at the top for the pinned Grant · Ask AI · Resume switch (App.css),
+   so it never sits on the Back and Download PDF row: the switch's top plus
+   its height and a gap. */
+@media screen {
+  .resume-page { padding-top: calc(clamp(16px, 3vw, 40px) + 56px); }
 }
 
 .resume {

@@ -190,7 +190,7 @@ The projects section (it was "AI fun times"): each project is one line in Grant'
 
 ## Ways in
 
-**Grant · Ask AI · Resume**, top right on every page (Grant, 2026-12-02: "Grant, Ask AI, Resume", "keep this persistent"). On Home it sits in the sticky header, beside the name on phones too; on case studies and the resume it is pinned top right in the bio card's glass, so it stays while you scroll. Grant opens Home (lit on Home and the write-ups); Ask AI opens the chat on its starter questions; Resume opens `/resume` (lit there). It replaced the "read as recruiter · collaborator · client" lenses, which swapped in AI-written wording; those, their `?as=` links and `src/perspectives.json` are gone. The AI-written story pages keep their own layout.
+**Grant · Ask AI · Resume**, pinned top right in the same spot on every page (Grant, 2026-12-02: "Grant, Ask AI, Resume", "keep this persistent", "should not move in position"): level with the top of the name on Home, in the bio card's glass, and it never moves as you scroll or change pages. The page's own item is lit (Grant on Home and the write-ups, Resume on `/resume`); Ask AI opens the chat and lights up beside it while the chat is open (`html[data-chat]`, set by the chat). The resume leaves room at its top so the switch never sits on Back and Download PDF, and print leaves the switch out of the PDF. It replaced the "read as recruiter · collaborator · client" lenses; those, their `?as=` links and `src/perspectives.json` are gone. The AI-written story pages keep their own layout.
 
 ---
 
