@@ -163,13 +163,17 @@ Page changes use the browser's View Transitions API (`showPage` in `src/App.jsx`
 
 ## Voice
 
-The homepage speaks as Grant, in the first person: the intro, the bio card, each job's line, the project line and the contact button. The copy came from his `/voice` skill and he approved it (2026-12-02: "voice is good"): plain, low-ego, each line leading with what he did, and the principle said his way ("never imply more certainty than they have"). The chat is the exception: it is an AI guide and always speaks about Grant in the third person.
+The homepage speaks as Grant, in the first person: the intro, the bio card, each job's lines and the project lines. Since 2026-12-02 the words are Grant's own, written on the canvas ("Home · editable design") and proofread there, then carried to the site as written. The intro leads with Azure ("Complex systems need clear state"); the bio is three short paragraphs. The chat is the exception: it is an AI guide and always speaks about Grant in the third person.
 
 ---
 
 ## The bio card's links
 
-Each link is an icon and a plain name (GitHub, LinkedIn, Resume, Instagram), with no handles or addresses (Grant, 2026-12-02: "only show the social icons and strings"). The handle shows on hover, and the icon and name together are the link. They sit two by two in columns that line up, because four don't fit on one line in the side column or on a 360px phone.
+Under "How to reach me", one link per row, each an icon and the handle (Instagram granitez, LinkedIn grantxyzou, Resume, GitHub grantxyzou), in that order, from Grant's canvas (2026-12-02). GitHub comes last because its year of contributions sits right under it, small, filling the card's width (it was a section of its own in the main column). On a desktop window shorter than 820px the four links sit two by two so the card fits under the header, and on any window the card never climbs over the name: it scrolls inside itself instead.
+
+## Play + experiment
+
+The projects section (it was "AI fun times"): each project is one line in Grant's words, then the link to its write-up with its read time, then what it looks like. BPM shows three screens; the LLM vault shows its flower, a motion teaser (`src/VaultFlower.jsx`): still on desktop until pointed at, growing note by note as it scrolls into view on a phone, still with reduced motion. Its write-up is "Coming soon", shown unlinked. The page has no contact button at the end any more; a "read as" lens still ends with its own.
 
 ---
 

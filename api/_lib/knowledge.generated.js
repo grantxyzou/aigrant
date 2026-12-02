@@ -2,15 +2,15 @@
 export default {
   "about": {
     "label": "About Grant",
-    "text": "Homepage introduction (written by Grant, first person): I’m a product designer at Microsoft Azure. I design AI and complex systems so they never imply more certainty than they have. Outside work I own BPM, a badminton club app that AI agents build from my plans.\n\nHomepage bio (written by Grant, first person): I remix music, try new technology early, and keep my rhythm through badminton and running. To me design is storytelling: it should connect people, whether that’s in a beat, an interface or a shared moment."
+    "text": "Homepage introduction (written by Grant, first person): I work on cloud infrastructure experiences for Microsoft Azure. Complex systems need clear state. I learn how they work first, then build the bridge between what the system knows and what makes sense to people.\n\nHomepage bio (written by Grant, first person): Hey, thanks for stopping by.\n\nI recently started to dive deep into interesting concepts. From playing badminton to the physics of stringing rackets. Listening to music to mixing two tracks in a coherent rhythm.\n\nTo me knowledge is exciting and design has taught me everything I need to be curious, recognizing patterns, and authentic. Created this space to share my learning."
   },
   "work-azure": {
     "label": "Work experience · Microsoft Azure",
-    "text": "Microsoft · Azure, 2022 – Present (written by Grant, first person): Storage Mover: I own the end-to-end migration flows, GA since Oct 2026.\nAzure Files: I designed the file share as its own top-level resource.\nCost Management: I led design, including the first Copilot cost skill. More details on Copilot for Azure are available from Grant on request."
+    "text": "Microsoft · Azure, 2022 – Present (written by Grant, first person): Microsoft · Azure Storage:\nStorage Mover: I own the end-to-end migration flows, GA since Oct 2026.\nAzure Files: I designed the file share as its own top-level resource.\nMicrosoft · Cost Management:\nCost Management: I led design, including the first Copilot cost skill. More details on Copilot for Azure are available from Grant on request."
   },
   "work-history": {
     "label": "Work experience · Jungle Scout and Visier",
-    "text": "Jungle Scout, 2020 – 2022 (written by Grant, first person): I took Advertising Analytics from 6 customer interviews and a 216-person survey to a shipped feature. It was the product’s first new feature since 2021.\n\nVisier, 2018 – 2019 (written by Grant, first person): People analytics. I designed chart controls that kept large data sets honest, and a mobile-first careers site."
+    "text": "Jungle Scout, 2020 – 2022 (written by Grant, first person): Led design on both enterprise and consumer products. On Advertising Analytics I took an idea from 6 customer interviews and a 216-person survey to a shipped feature.\n\nVisier, 2018 – 2019 (written by Grant, first person): Learning! I designed data visualizations and controls: some kept large data sets honest, others kept small ones private.\nGuided by my mentor, I proposed a refresh of the careers site. It shipped in 2019, mobile-first."
   },
   "storage-mover": {
     "label": "Azure Storage Mover · The outcome",

@@ -487,6 +487,9 @@ body {
   word-wrap: break-word;
 }
 
+.bio-text p { margin: 0; }
+.bio-text p + p { margin-top: 1em; }
+
 /* Tooltip link — dotted underline + liquid glass frost tooltip */
 .tooltip-link-wrapper {
   position: relative;
@@ -550,19 +553,27 @@ a.dotted-link {
   transform: translateX(-50%) translateY(0);
 }
 
-.social-row {
-  /* Four don't fit on one line in the side column (nor on a 360px phone),
-     so two by two everywhere, in columns that line up. */
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: 2px 28px;
+/* "How to reach me": one link per row, icon and handle, then the GitHub
+   year right under the GitHub link. */
+.social-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.social-title {
+  margin: 0 0 2px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .social-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 36px;
+  gap: 8px;
+  min-height: 34px;
   color: #E2E1F0;
   font-size: 13px;
   font-weight: 500;
@@ -660,6 +671,10 @@ a.dotted-link {
 /* A line of a job's description. The product's name is the link to its
    write-up, so the sentence is the thing you click. */
 .exp-line { display: block; }
+
+/* Microsoft has three groups in its one row (Azure Storage, Cost Management,
+   Copilot for Azure), each with its own heading. */
+.exp-group + .exp-group { margin-top: 18px; }
 
 .exp-link {
   color: #c9a84c;
@@ -2406,6 +2421,41 @@ a.dotted-link {
 .message-ask-grant:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
 
 
+/* "Play + experiment": each project is a line in Grant's words, then the
+   link to its write-up, then what it looks like. */
+.projects-section { gap: 0; }
+.project { width: 100%; padding-top: 24px; }
+.project + .project { margin-top: 56px; border-top: 1px solid #3B3B3C; }
+.project-line {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+.project .experience-view-work { display: block; margin-top: 16px; }
+.project-soon { cursor: default; }
+.project-soon:hover { opacity: 1; }
+.project .project-shots { margin-top: 24px; }
+
+/* The vault's flower in a raised card, centred. */
+.vault-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 642px;
+  margin-top: 24px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: var(--elev-card);
+}
+.vault-flower {
+  max-width: 420px;
+  margin: 0 auto;
+  aspect-ratio: 400 / 430; /* holds the place while the drawing loads */
+}
+.vault-flower svg { display: block; width: 100%; height: auto; }
+
 /* Project screenshots on a homepage card — a strip that links to the case
    study. Each shot shows its top half and fades out, so the strip reads as a
    glimpse, not a gallery. */
@@ -2645,7 +2695,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   box-shadow: var(--elev-float);
 }
 
-.sidebar-card .sidebar-bio { padding: 0 0 10px; }
+.sidebar-card .sidebar-bio { padding: 0 0 14px; }
 
 /* Phones: the same card, in the page's flow under the header. */
 @media (max-width: 768px) {
@@ -2777,6 +2827,15 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
   /* The bio card leaves room for the bar, and moves up with the card. */
   .sidebar { padding-bottom: calc(var(--ask-bottom) + var(--ask-bar-h) + 12px); }
+  /* The bio card never climbs over the name at the top: on a short window it
+     keeps to the room under the header and scrolls inside itself. */
+  .sidebar-card {
+    max-height: calc(100vh - 116px - var(--ask-bottom) - var(--ask-bar-h) - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .sidebar-card::-webkit-scrollbar { display: none; }
   .sidebar-card {
     transition: transform var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
   }
@@ -2803,122 +2862,46 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   .notfound { margin: 0 0 0 var(--ask-column); padding-left: 0; }
 }
 
-/* GitHub activity — the contribution calendar, drawn natively.
-   A raised card like the others (a lighter fill and a shadow, no outline),
+/* GitHub activity: the contribution calendar, drawn natively and small, in
+   the bio card under the GitHub link. The 53 weeks share the card's width,
    with GitHub's own dark-mode greens for the four levels. */
-.activity-section {
-  border-top: 1px #3B3B3C solid;
-  gap: 24px;
-  padding-top: 20px;
-}
-
-.gh-card {
-  --gh-gap: 2px;
-  container-type: inline-size; /* the year sizes itself to the card (below) */
+.gh-mini {
+  --gh-gap: 1px;
+  container-type: inline-size;
   width: 100%;
-  margin: 0;
-  padding: 16px;
-  /* Solid, not the translucent --surface: the weekday labels are pinned over
-     the scrolling year on phones and need this exact colour behind them. */
-  --gh-bg: #171616;
-  background: var(--gh-bg);
-  box-shadow: var(--elev-card);
-  border-radius: 12px;
-  color: #fff;
-  font-family: 'IBM Plex Sans', sans-serif;
+  margin: 2px 0 8px;
 }
 
-.gh-head {
+.gh-mini .gh-weeks {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
-  margin-bottom: 14px;
-  font-size: 14px;
-}
-
-.gh-profile {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-  transition: opacity var(--dur-fast) ease;
-}
-
-.gh-profile:hover { opacity: 0.75; }
-
-.gh-total { color: rgba(255, 255, 255, 0.7); }
-
-/* Wider than a phone: the card scrolls sideways, starting at this week. */
-.gh-scroll {
-  /* width 0 + min-width 100%: fill the card, but never ask the page for the
-     year's full width (on a phone that stretched the whole column to 748px). */
-  width: 0;
-  min-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-  /* A day's size: the 53 weeks share the card's width (less the weekday
-     labels), between 8px and 13px. Narrower than that, the year scrolls. */
-  --gh-cell: clamp(8px, calc((100cqw - 38px - 52 * var(--gh-gap)) / 53), 13px);
-}
-.gh-scroll::-webkit-scrollbar { display: none; }
-
-.gh-graph {
-  display: flex;
-  gap: 8px;
-  width: max-content;
-  margin-left: auto; /* a short year sits to the right, under "More" */
-}
-
-.gh-weekdays {
-  display: grid;
-  grid-template-rows: repeat(7, var(--gh-cell));
   gap: var(--gh-gap);
-  padding-top: 18px; /* the month labels' row */
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 10px;
-  line-height: var(--gh-cell);
-  position: sticky; /* stays put while the year scrolls under it */
-  left: 0;
-  background: var(--gh-bg);
-  z-index: 1;
-  padding-right: 4px;
+  --gh-cell: calc((100cqw - 52 * var(--gh-gap)) / 53);
 }
-.gh-weekdays span:nth-child(1) { grid-row: 2; }
-.gh-weekdays span:nth-child(2) { grid-row: 4; }
-.gh-weekdays span:nth-child(3) { grid-row: 6; }
-
-.gh-weeks { display: flex; gap: var(--gh-gap); }
 
 .gh-week {
   position: relative;
   display: grid;
   grid-template-rows: repeat(7, var(--gh-cell));
   gap: var(--gh-gap);
-  padding-top: 18px;
+  padding-top: 12px; /* the month labels' row */
 }
 
 .gh-month {
   position: absolute;
   top: 0;
   left: 0;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 10px;
-  line-height: 12px;
+  color: rgba(255, 255, 255, 0.45);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+  line-height: 10px;
   white-space: nowrap;
 }
-
-.gh-foot { --gh-cell: 10px; }
 
 .gh-cell {
   display: block;
   width: var(--gh-cell);
   height: var(--gh-cell);
-  border-radius: 2px;
+  border-radius: 1px;
   background: rgba(255, 255, 255, 0.07);
 }
 .gh-none { background: transparent; }
@@ -2934,31 +2917,11 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   animation-delay: calc(var(--w) * 8ms);
 }
 
-.gh-foot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--gh-gap);
-  margin-top: 12px;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 10px;
-}
-.gh-foot span:first-child { margin-right: 4px; }
-.gh-foot span:last-child { margin-left: 4px; }
-
-.activity-note {
-  margin: 0;
-  max-width: 620px;
-  color: rgba(255, 255, 255, 0.6);
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-@media (max-width: 768px) {
-  .activity-section { gap: 16px; }
-  .gh-card { padding: 14px; }
-  .gh-scroll { --gh-cell: 10px; }
+/* A short desktop window: the four links two by two, so the bio card fits
+   under the header without scrolling. */
+@media (min-width: 769px) and (max-height: 820px) {
+  .social-list { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 28px; }
+  .social-title, .social-list .gh-mini { grid-column: 1 / -1; }
 }
 
 /* Less motion, for visitors whose device asks for it (it makes some people

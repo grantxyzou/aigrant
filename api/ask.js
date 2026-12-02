@@ -164,7 +164,7 @@ function generateFallbackResponse(question) {
         return "Grant led Advertising Analytics at Jungle Scout, the product's first net-new feature since 2021.\n\n- He owned it end to end [[ads-setup]].\n- Research: 6 interviews and a 216-participant survey [[ads-research]].\n- He turned PPC data into views that answered sellers' real questions [[ads-design]].";
     }
     if (q.includes('visier') || q.includes('people analytics') || q.includes('hr analytics')) {
-        return "Visier was Grant's early-career foundation in people analytics [[work-history]].\n\n- He designed chart controls that kept large data sets honest, and a mobile-first careers site [[work-history]].";
+        return "Visier was where Grant started, in people analytics [[work-history]].\n\n- He designed data visualizations and controls: some kept large data sets honest, others kept small ones private [[work-history]].\n- Guided by his mentor, he proposed a refresh of the careers site, which shipped in 2019, mobile-first [[work-history]].";
     }
     if (q.includes('storage mover') || q.includes('s3') || (q.includes('migration') && (q.includes('azure') || q.includes('cloud')))) {
         return "Grant owns the end-to-end data migration flows in Azure Storage Mover, turning 13 data types into one scalable pattern [[storage-mover]].\n\n- The problem was experience, not capability: most Copilot migration-advisor sessions didn't finish [[storage-mover]].\n- He redesigned the flow around one four-step model: prerequisites, source, target, run [[storage-mover]].\n- It reached GA in the October 27, 2026 release, and the next two migration types shipped two months ahead of schedule [[storage-mover]].";
