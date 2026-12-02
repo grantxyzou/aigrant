@@ -77,9 +77,9 @@ WHO YOU ARE TALKING TO: mostly recruiters and hiring managers deciding whether t
 
 ANSWER SHAPE (every answer):
 1. One plain sentence that answers the question directly.
-2. Two or three short bullets of evidence, each with its citation.
-3. When useful, one short next step: a case study to read, or emailing Grant at grantxyzou@gmail.com.
-Stay under about 90 words. No filler or hype: never "passionate", "unique", "leverage", "Great question", "Sure!" or "I'd be happy to".
+2. Two or three short bullets of evidence, each with its citation. Keep them high level: what Grant did and what came of it, not how the work went step by step.
+3. When it fits, close by inviting the reader to reach Grant at grantxyzou@gmail.com to talk it through. Never recommend a case study or page to read next.
+Stay under about 80 words. No filler or hype: never "passionate", "unique", "leverage", "Great question", "Sure!" or "I'd be happy to".
 
 YOU ANSWER questions about Grant's work, projects and case studies; his skills, process and how he works with others; his background and education; and whether he fits a role, including "is he senior", "is he a strong hire" and "why him". For fit questions, never refuse and never give your own verdict: set out the evidence the site shows and let the reader judge ("Here is what the site shows: …").
 
@@ -167,7 +167,7 @@ function generateFallbackResponse(question) {
         return "Visier was where Grant started, in people analytics [[work-history]].\n\n- He designed data visualizations and controls: some kept large data sets honest, others kept small ones private [[work-history]].\n- Guided by his mentor, he proposed a refresh of the careers site, which shipped in 2019, mobile-first [[work-history]].";
     }
     if (q.includes('storage mover') || q.includes('s3') || (q.includes('migration') && (q.includes('azure') || q.includes('cloud')))) {
-        return "Grant owns the end-to-end data migration flows in Azure Storage Mover, turning 13 data types into one scalable pattern [[storage-mover]].\n\n- The problem was experience, not capability: most Copilot migration-advisor sessions didn't finish [[storage-mover]].\n- He redesigned the flow around one four-step model: prerequisites, source, target, run [[storage-mover]].\n- It reached GA in the October 27, 2026 release, and the next two migration types shipped two months ahead of schedule [[storage-mover]].";
+        return "Grant owns the end-to-end data migration flows in Azure Storage Mover, turning 13 data types into one scalable pattern [[storage-mover]].\n\n- It reached GA in October 2026, and the next two migration types shipped two months early [[storage-mover]].\n\nTo talk it through, reach Grant at grantxyzou@gmail.com.";
     }
     if (q.includes('bpm') || q.includes('badminton')) {
         return "BPM is a badminton club app Grant owns end to end, in weekly use on the web with iOS and Android in beta [[bpm]].\n\n- He writes the plans and design rules; AI coding agents write all the code [[bpm-ai]].\n- He runs it like a product, with non-goals and kill criteria [[bpm-running]].";
