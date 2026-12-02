@@ -1,0 +1,219 @@
+/* The resume page. Colours are variables on .resume-page so the print rules at
+   the end can turn the same markup into a light, one-page PDF. */
+.resume-page {
+  --r-ink: #e8e4dc;
+  --r-body: rgba(255, 255, 255, 0.8);
+  --r-muted: rgba(255, 255, 255, 0.5);
+  --r-rule: #3B3B3C;
+  --r-accent: #c9a84c;
+
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: clamp(16px, 4vw, 88px);
+  padding-bottom: 150px; /* room for the Ask bar on phones */
+  display: flex;
+  justify-content: center;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.resume {
+  width: 100%;
+  max-width: 760px;
+  color: var(--r-body);
+}
+
+.resume-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.resume-back {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+.resume-back:hover { color: var(--r-ink); }
+
+.resume-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: rgba(201, 168, 76, 0.16);
+  color: var(--r-accent);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring);
+}
+.resume-download:hover { background: rgba(201, 168, 76, 0.24); }
+.resume-download:active { transform: scale(0.97); }
+
+.resume-name {
+  margin: 0;
+  color: var(--r-ink);
+  font-size: clamp(30px, 4vw, 40px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.resume-title {
+  margin: 4px 0 0;
+  color: var(--r-muted);
+  font-size: 18px;
+}
+
+.resume-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+}
+.resume-contact a { color: var(--r-body); text-decoration: none; }
+.resume-contact a:hover { color: var(--r-accent); }
+
+.resume-summary {
+  margin: 28px 0 0;
+  color: var(--r-ink);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.resume-section { margin-top: 36px; }
+
+.resume-section-title {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--r-rule);
+  color: var(--r-muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The same shape as the homepage's work experience: dates in a column on the
+   left, so the eye can run down them. */
+.resume-entry {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: baseline;
+  padding: 16px 0;
+}
+.resume-entry + .resume-entry { border-top: 1px solid var(--r-rule); }
+
+.resume-when {
+  color: var(--r-muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.resume-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
+.resume-company {
+  color: var(--r-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.resume-role { color: var(--r-muted); font-size: 15px; }
+
+.resume-points {
+  list-style: disc;
+  margin: 6px 0 0;
+  padding: 0 0 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.resume-points li + li { margin-top: 4px; }
+.resume-points li::marker { color: var(--r-muted); }
+
+.resume-links { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 8px; }
+
+.resume-link {
+  display: inline-block;
+  color: var(--r-accent);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.resume-link:hover { opacity: 0.75; }
+
+/* Arrives like the other pages. */
+.resume-arrive .resume { animation: rise-in var(--dur-slow) var(--ease-spring) backwards; }
+
+/* The left column belongs to the chat where there is one (see "Docked chat"
+   in App.css; same query), so the resume starts where the homepage's text does. */
+@media (min-width: 769px) {
+  .resume-page {
+    justify-content: flex-start;
+    padding-left: var(--ask-column);
+    padding-bottom: 96px;
+  }
+}
+
+@media (max-width: 600px) {
+  .resume-entry { grid-template-columns: minmax(0, 1fr); padding: 14px 0; }
+  .resume-when { line-height: 20px; }
+  .resume-actions { margin-bottom: 28px; }
+}
+
+/* Print, and the PDF made from it: one light page, the content only. */
+@page { size: Letter; margin: 11mm 15mm; }
+
+@media print {
+  html:has(.resume-page),
+  html:has(.resume-page) body { background: #fff !important; }
+
+  html:has(.resume-page) .bg-aurora,
+  html:has(.resume-page) .chat-input-bar,
+  html:has(.resume-page) .chat-overlay,
+  html:has(.resume-page) .chat-backdrop,
+  .resume-actions,
+  .resume-links { display: none !important; }
+
+  .resume-page {
+    --r-ink: #111;
+    --r-body: #222;
+    --r-muted: #5a5a5a;
+    --r-rule: #cfcfcf;
+    --r-accent: #111;
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+  .resume { max-width: none; animation: none !important; }
+  .resume-name { font-size: 24pt; }
+  .resume-title { font-size: 12pt; }
+  .resume-contact { margin-top: 8pt; font-size: 8.5pt; }
+  .resume-summary { margin-top: 10pt; font-size: 10.5pt; line-height: 1.4; }
+  .resume-section { margin-top: 11pt; }
+  .resume-section-title { padding-bottom: 5pt; font-size: 8.5pt; }
+  .resume-entry { grid-template-columns: 30mm minmax(0, 1fr); column-gap: 5mm; padding: 5.5pt 0; break-inside: avoid; }
+  .resume-when { font-size: 8.5pt; line-height: 15pt; }
+  .resume-company { font-size: 11.5pt; line-height: 15pt; }
+  .resume-role { font-size: 10pt; }
+  .resume-points { margin-top: 2pt; padding-left: 12pt; font-size: 9.4pt; line-height: 1.38; }
+  .resume-points li + li { margin-top: 2pt; }
+}

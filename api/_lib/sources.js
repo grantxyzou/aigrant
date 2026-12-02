@@ -31,6 +31,10 @@ export const SOURCES = {
         label: 'Storage Mover · The problem',
         href: '/work/azure-storage-mover-s3#problem',
     },
+    'storage-mover-outcome': {
+        label: 'Storage Mover · The outcome',
+        href: '/work/azure-storage-mover-s3#outcome',
+    },
     'storage-mover-approach': {
         label: 'Storage Mover · Approach and key decisions',
         href: '/work/azure-storage-mover-s3#approach',
@@ -38,6 +42,22 @@ export const SOURCES = {
     'storage-mover-validation': {
         label: 'Storage Mover · The validation decision',
         href: '/work/azure-storage-mover-s3#validation',
+    },
+    'azure-files': {
+        label: 'Azure Files · The problem',
+        href: '/work/azure-files#problem',
+    },
+    'azure-files-design': {
+        label: 'Azure Files · What I designed',
+        href: '/work/azure-files#design',
+    },
+    'cost-management': {
+        label: 'Microsoft Cost Management · What I owned',
+        href: '/work/microsoft-cost-management#scope',
+    },
+    'cost-management-patterns': {
+        label: 'Microsoft Cost Management · Copilot patterns',
+        href: '/work/microsoft-cost-management#copilot-patterns',
     },
     'ads-setup': {
         label: 'Advertising Analytics · The setup',

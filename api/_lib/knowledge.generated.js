@@ -2,19 +2,23 @@
 export default {
   "about": {
     "label": "About Grant",
-    "text": "Homepage introduction (written by Grant, first person): Product designer at Microsoft Azure. I design AI and complex systems that tell the truth about their state, and I own BPM, a product built end to end with AI agents.\n\nHomepage bio: Grant remixes music, experiments with new technologies, and keeps rhythm in life through badminton and running. He sees design as storytelling: blending experience and connection, whether in beats, interfaces, or shared moments."
+    "text": "Homepage introduction (written by Grant, first person): I’m a product designer at Microsoft Azure. I design AI and complex systems so they never imply more certainty than they have. Outside work I own BPM, a badminton club app that AI agents build from my plans.\n\nHomepage bio (written by Grant, first person): I remix music, try new technology early, and keep my rhythm through badminton and running. To me design is storytelling: it should connect people, whether that’s in a beat, an interface or a shared moment."
   },
   "work-azure": {
     "label": "Work experience · Microsoft Azure",
-    "text": "Microsoft · Azure, 2022 – Present: Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share. Skills shown: Copilot / AI, Agentic Design, Enterprise UX. More details on Copilot for Azure are available from Grant on request."
+    "text": "Microsoft · Azure, 2022 – Present (written by Grant, first person): Storage Mover: I own the end-to-end migration flows, GA in Oct 2026.\nAzure Files: I designed the file share as its own top-level resource.\nCost Management: I led design, including the first Copilot cost skill. More details on Copilot for Azure are available from Grant on request."
   },
   "work-history": {
     "label": "Work experience · Jungle Scout and Visier",
-    "text": "Jungle Scout, 2020 – 2022: Led Advertising Analytics from 6 interviews and a 216-person survey to a shipped feature, the product's first new one since 2021. Skills shown: User Research, Data Visualization, Analytics UX.\n\nVisier, 2018 – 2019: People analytics: chart controls that kept large data sets honest, and a mobile-first careers site. Skills shown: Data Viz, Information Architecture, B2B SaaS."
+    "text": "Jungle Scout, 2020 – 2022 (written by Grant, first person): I took Advertising Analytics from 6 customer interviews and a 216-person survey to a shipped feature. It was the product’s first new feature since 2021.\n\nVisier, 2018 – 2019 (written by Grant, first person): People analytics. I designed chart controls that kept large data sets honest, and a mobile-first careers site."
   },
   "storage-mover": {
     "label": "Storage Mover · The problem",
-    "text": "Case study \"Azure Storage Mover — S3 Redesign\": Making cross-cloud migration setup honest about what it can and can't promise (written by Grant, first person)\nExtending Azure Storage Mover to migrate from S3-compatible object stores — redesigned around a single readiness model so users stop abandoning setup at hidden prerequisites, and around validation that never overstates what the system actually checked.\nRole: Design owner (design exploration & brief)\nProduct: Azure Storage Mover\nFocus: Agentless S3 / GCS sources · prerequisite clarity · validation semantics\n\nThe problem\nCross-cloud migration is unforgiving at setup time. Storage Mover already handled SMB/NFS scenarios, but extending it to agentless S3-compatible sources meant users had to line up a chain of prerequisites — credential references, permissions, networking, endpoints — before anything could run.\nThe failure mode wasn’t confusion in the moment. It was late discovery: users would get deep into a flow, then hit a requirement they didn’t know existed, and drop off. And a subtler failure sat underneath it — a job could report success while the migration hadn’t actually been verified, leaving users to believe they were done when they weren’t.\nThat second problem is the one I care most about across my work: false completion — when the interface lets someone think a task is finished before it really is."
+    "text": "Case study \"Azure Storage Mover\": Product designer owning the end-to-end data migration flows: turning 13 data types into a scalable pattern (written by Grant, first person)\nThe problem was experience, not capability. The funnel research found that most Copilot migration-advisor sessions didn’t finish. I redesigned the flow around one four-step model: prerequisites, source, target, run.\nRole: Product designer, owning the end-to-end data migration flows\nProduct: Azure Storage Mover\nFocus: Agentless S3 / GCS sources · prerequisite clarity · validation semantics\n\nThe problem\nCross-cloud migration is unforgiving at setup time. Storage Mover already handled SMB/NFS scenarios, but extending it to agentless S3-compatible sources meant users had to line up a chain of prerequisites — credential references, permissions, networking, endpoints — before anything could run.\nThe failure mode wasn’t confusion in the moment. It was late discovery: users would get deep into a flow, then hit a requirement they didn’t know existed, and drop off. And a subtler failure sat underneath it — a job could report success while the migration hadn’t actually been verified, leaving users to believe they were done when they weren’t.\nThat second problem is the one I care most about across my work: false completion — when the interface lets someone think a task is finished before it really is."
+  },
+  "storage-mover-outcome": {
+    "label": "Storage Mover · The outcome",
+    "text": "The outcome\nThe following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, shipped two months ahead of schedule."
   },
   "storage-mover-approach": {
     "label": "Storage Mover · Approach and key decisions",
@@ -23,6 +27,22 @@ export default {
   "storage-mover-validation": {
     "label": "Storage Mover · The validation decision",
     "text": "The validation decision (the part I’m proudest of)\nUsers want reassurance their migration worked. But the honest scope of what could be checked was metadata-level completeness — comparing file counts — not connectivity, corruption, or cryptographic checksums.\nThe tempting move is to let a green checkmark quietly imply more than that. I designed against it: validation is opt-in and stays visible in the job summary; execution status and validation outcome are decoupled, so a run can complete while validation flags a discrepancy, with neutral language (\"Run complete\") so success never masquerades as verification; and results are accessible, so \"something’s off\" comes with somewhere to look.\nThis is false-completion design in miniature: the interface is careful never to let \"the job ran\" be misread as \"the data is guaranteed.\"\n\nWhy this work matters to me\nEnterprise infrastructure UX rarely gets to be flashy. Its job is to keep a competent person from failing at something consequential — moving data across clouds — because a requirement was hidden or a status was overstated. This redesign is my argument that the highest-value design move in these flows is honesty: about what you’ll need before you start, and about what the system actually verified before it tells you you’re done."
+  },
+  "azure-files": {
+    "label": "Azure Files · The problem",
+    "text": "Case study \"Azure Files\": Making the file share its own Azure resource (written by Grant, first person)\nA file share used to live inside a storage account, next to Blob Storage. I designed the share as its own top-level Azure resource, with performance and security set per share, faster provisioning, and Provisioned v2 SSD billing.\nRole: Product designer\nProduct: Azure Files\n\nThe problem\nAzure Files traditionally shared one resource with Blob Storage: a file share lived inside a storage account. For customers that had three costs:\n- They had to learn what a storage account is before they could get a share.\n- Shares in the same account competed for IOPS and capacity.\n- Billing and security applied to the whole account, not to each share."
+  },
+  "azure-files-design": {
+    "label": "Azure Files · What I designed",
+    "text": "What I designed\nI designed the share as its own top-level Azure resource, with:\n- Performance and security set per share.\n- Faster provisioning.\n- Provisioned v2 SSD billing."
+  },
+  "cost-management": {
+    "label": "Microsoft Cost Management · What I owned",
+    "text": "Case study \"Microsoft Cost Management\": Product design lead, from 2022 until I joined the Storage team (written by Grant, first person)\nI led product design for Microsoft Cost Management and owned design across its cloud cost experiences, including the first version of the cost skill for Copilot in Azure.\nRole: Product design lead\nProduct: Microsoft Cost Management\nTimeline: 2022 until I joined the Storage team\n\nWhat I owned\nDuring this time I owned design across the cloud cost experiences. Two examples:\n- FinOps Foundation: promoting a cloud framework to standardize cloud operations.\n- The first version of the cost skill for Copilot in Azure."
+  },
+  "cost-management-patterns": {
+    "label": "Microsoft Cost Management · Copilot patterns",
+    "text": "Copilot patterns\nWhile the cost skill was in development, I was also one of five designers who consolidated the Copilot patterns in Azure and aligned them with Fluent."
   },
   "ads-setup": {
     "label": "Advertising Analytics · The setup",

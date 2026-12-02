@@ -112,17 +112,24 @@ export const caseStudies = {
     accent: 'azure',
     mood: 'tide',
     navLabel: 'Azure Storage Mover',
-    title: 'Azure Storage Mover — S3 Redesign',
-    subtitle: "Making cross-cloud migration setup honest about what it can and can't promise",
+    title: 'Azure Storage Mover',
+    subtitle: 'Product designer owning the end-to-end data migration flows: turning 13 data types into a scalable pattern',
     summary:
-      'Extending Azure Storage Mover to migrate from S3-compatible object stores — redesigned around a single readiness model so users stop abandoning setup at hidden prerequisites, and around validation that never overstates what the system actually checked.',
+      'The problem was experience, not capability. The funnel research found that most Copilot migration-advisor sessions didn’t finish. I redesigned the flow around one four-step model: prerequisites, source, target, run.',
     meta: [
-      { label: 'Role', value: 'Design owner (design exploration & brief)' },
+      { label: 'Role', value: 'Product designer, owning the end-to-end data migration flows' },
       { label: 'Product', value: 'Azure Storage Mover' },
       { label: 'Focus', value: 'Agentless S3 / GCS sources · prerequisite clarity · validation semantics' },
     ],
     tags: ['Enterprise UX', 'Agentic Design', 'Cloud Infrastructure', 'Systems Design', 'Copilot / AI'],
     sections: [
+      {
+        id: 'outcome',
+        heading: 'The outcome',
+        body: [
+          'The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, shipped two months ahead of schedule.',
+        ],
+      },
       {
         id: 'problem',
         heading: 'The problem',
@@ -169,6 +176,79 @@ export const caseStudies = {
         heading: 'Why this work matters to me',
         body: [
           'Enterprise infrastructure UX rarely gets to be flashy. Its job is to keep a competent person from failing at something consequential — moving data across clouds — because a requirement was hidden or a status was overstated. This redesign is my argument that the highest-value design move in these flows is honesty: about what you’ll need before you start, and about what the system actually verified before it tells you you’re done.',
+        ],
+      },
+    ],
+  },
+
+  'azure-files': {
+    slug: 'azure-files',
+    accent: 'azure',
+    mood: 'tide',
+    navLabel: 'Azure Files',
+    title: 'Azure Files',
+    subtitle: 'Making the file share its own Azure resource',
+    summary:
+      'A file share used to live inside a storage account, next to Blob Storage. I designed the share as its own top-level Azure resource, with performance and security set per share, faster provisioning, and Provisioned v2 SSD billing.',
+    meta: [
+      { label: 'Role', value: 'Product designer' },
+      { label: 'Product', value: 'Azure Files' },
+    ],
+    sections: [
+      {
+        id: 'problem',
+        heading: 'The problem',
+        body: [
+          'Azure Files traditionally shared one resource with Blob Storage: a file share lived inside a storage account. For customers that had three costs:',
+        ],
+        list: [
+          'They had to learn what a storage account is before they could get a share.',
+          'Shares in the same account competed for IOPS and capacity.',
+          'Billing and security applied to the whole account, not to each share.',
+        ],
+      },
+      {
+        id: 'design',
+        heading: 'What I designed',
+        body: ['I designed the share as its own top-level Azure resource, with:'],
+        list: [
+          'Performance and security set per share.',
+          'Faster provisioning.',
+          'Provisioned v2 SSD billing.',
+        ],
+      },
+    ],
+  },
+
+  'microsoft-cost-management': {
+    slug: 'microsoft-cost-management',
+    accent: 'azure',
+    mood: 'tide',
+    navLabel: 'Microsoft Cost Management',
+    title: 'Microsoft Cost Management',
+    subtitle: 'Product design lead, from 2022 until I joined the Storage team',
+    summary:
+      'I led product design for Microsoft Cost Management and owned design across its cloud cost experiences, including the first version of the cost skill for Copilot in Azure.',
+    meta: [
+      { label: 'Role', value: 'Product design lead' },
+      { label: 'Product', value: 'Microsoft Cost Management' },
+      { label: 'Timeline', value: '2022 until I joined the Storage team' },
+    ],
+    sections: [
+      {
+        id: 'scope',
+        heading: 'What I owned',
+        body: ['During this time I owned design across the cloud cost experiences. Two examples:'],
+        list: [
+          'FinOps Foundation: promoting a cloud framework to standardize cloud operations.',
+          'The first version of the cost skill for Copilot in Azure.',
+        ],
+      },
+      {
+        id: 'copilot-patterns',
+        heading: 'Copilot patterns',
+        body: [
+          'While the cost skill was in development, I was also one of five designers who consolidated the Copilot patterns in Azure and aligned them with Fluent.',
         ],
       },
     ],

@@ -42,9 +42,14 @@ export default {
     ]
   },
   "azure-storage-mover-s3": {
-    "title": "Azure Storage Mover — S3 Redesign",
+    "title": "Azure Storage Mover",
     "navLabel": "Azure Storage Mover",
     "sections": [
+      {
+        "id": "outcome",
+        "label": "The outcome",
+        "text": "The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, shipped two months ahead of schedule."
+      },
       {
         "id": "problem",
         "label": "The problem",
@@ -69,6 +74,38 @@ export default {
         "id": "why",
         "label": "Why this work matters to me",
         "text": "Enterprise infrastructure UX rarely gets to be flashy. Its job is to keep a competent person from failing at something consequential — moving data across clouds — because a requirement was hidden or a status was overstated. This redesign is my argument that the highest-value design move in these flows is honesty: about what you’ll need before you start, and about what the system actually verified before it tells you you’re done."
+      }
+    ]
+  },
+  "azure-files": {
+    "title": "Azure Files",
+    "navLabel": "Azure Files",
+    "sections": [
+      {
+        "id": "problem",
+        "label": "The problem",
+        "text": "Azure Files traditionally shared one resource with Blob Storage: a file share lived inside a storage account. For customers that had three costs:\n- They had to learn what a storage account is before they could get a share.\n- Shares in the same account competed for IOPS and capacity.\n- Billing and security applied to the whole account, not to each share."
+      },
+      {
+        "id": "design",
+        "label": "What I designed",
+        "text": "I designed the share as its own top-level Azure resource, with:\n- Performance and security set per share.\n- Faster provisioning.\n- Provisioned v2 SSD billing."
+      }
+    ]
+  },
+  "microsoft-cost-management": {
+    "title": "Microsoft Cost Management",
+    "navLabel": "Microsoft Cost Management",
+    "sections": [
+      {
+        "id": "scope",
+        "label": "What I owned",
+        "text": "During this time I owned design across the cloud cost experiences. Two examples:\n- FinOps Foundation: promoting a cloud framework to standardize cloud operations.\n- The first version of the cost skill for Copilot in Azure."
+      },
+      {
+        "id": "copilot-patterns",
+        "label": "Copilot patterns",
+        "text": "While the cost skill was in development, I was also one of five designers who consolidated the Copilot patterns in Azure and aligned them with Fluent."
       }
     ]
   },

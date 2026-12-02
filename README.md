@@ -38,6 +38,7 @@ npm run dev           # Frontend only (Vite :5173); the chat shows "not availabl
 npm run dev:all       # Site + API together (npx vercel dev, :3000)
 npm run build         # Production build → /dist
 npm run eval:chat     # Ten recruiter questions against the live chat
+npm run resume:pdf    # Remake public/Grant-Zou-Resume.pdf from the /resume page (needs Playwright with Chromium)
 ```
 
 `npm run dev:all` needs the Vercel CLI linked once (`npx vercel link`), and reads the project's environment variables (`npx vercel env pull .env.local` to copy them down; `.env*` is gitignored).

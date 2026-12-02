@@ -7,23 +7,6 @@
       "Jungle Scout": "Owned Advertising Analytics end to end: 6 interviews and a 216-person survey to a shipped feature, the first new one since 2021.",
       "Visier": "People analytics: Top-N and 'Others' chart controls that kept large data sets honest, and a mobile-first careers site."
     },
-    "workTags": {
-      "Microsoft · Azure": [
-        "Copilot / AI",
-        "Agentic Design",
-        "Enterprise UX"
-      ],
-      "Jungle Scout": [
-        "User Research",
-        "Analytics UX",
-        "B2C SaaS"
-      ],
-      "Visier": [
-        "People Analytics",
-        "Data Viz",
-        "B2B SaaS"
-      ]
-    },
     "cta": {
       "label": "See how I'd fit your team: get in touch",
       "href": "mailto:grantxyzou@gmail.com?subject=Role%20opportunity"
@@ -44,23 +27,6 @@
       "Jungle Scout": "Ran the whole process: 6 interviews, a FigJam synthesis with my PM, and a 60-minute stakeholder workshop.",
       "Visier": "Early craft foundation: fast iteration, and making system constraints visible instead of blocking people."
     },
-    "workTags": {
-      "Microsoft · Azure": [
-        "Agentic Interfaces",
-        "AI Tooling",
-        "Prototyping"
-      ],
-      "Jungle Scout": [
-        "Cross-functional",
-        "Research",
-        "Iterative Design"
-      ],
-      "Visier": [
-        "Complex Data UX",
-        "Enterprise UX",
-        "Stakeholder Alignment"
-      ]
-    },
     "cta": {
       "label": "Let's build something together",
       "href": "mailto:grantxyzou@gmail.com?subject=Let's%20collaborate"
@@ -80,23 +46,6 @@
       "Microsoft · Azure": "Setup and migration experiences that surface prerequisites early and never let \"the job ran\" read as \"the data is safe\".",
       "Jungle Scout": "Turned dense advertising data into a clear three-tab analytics view that answered sellers' real questions.",
       "Visier": "Made high-stakes people data legible for non-analysts, with the next action obvious."
-    },
-    "workTags": {
-      "Microsoft · Azure": [
-        "Migration UX",
-        "Trust & Validation",
-        "Enterprise"
-      ],
-      "Jungle Scout": [
-        "Analytics Dashboards",
-        "Data Clarity",
-        "Actionable Insight"
-      ],
-      "Visier": [
-        "Data Legibility",
-        "Decision Support",
-        "Enterprise UX"
-      ]
     },
     "cta": {
       "label": "Start a project",
