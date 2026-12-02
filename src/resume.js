@@ -8,9 +8,9 @@
 // Every line restates something a published page already says
 // (src/profile.js, src/caseStudies.js), a fact Grant confirmed
 // (api/_lib/facts.json), or his own 2020 resume (the Visier title and dates,
-// the degree's concentration, the achievements). Still unconfirmed and left
-// out: tools and a location. His phone number is on the 2020 resume and
-// deliberately not here: this page is public.
+// the degree). Grant rewrote it on the canvas on 2026-12-02 ("Resume ·
+// editable design") and this is that version. His phone number stays off on
+// purpose: this page and its PDF are public.
 //
 // A paragraph is a list of pieces: plain text, or { text, href } where the
 // product's name links to its write-up (a full address, so the link also
@@ -32,19 +32,18 @@ export const resume = {
     { label: 'www.grantzou.com', href: SITE },
     { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
     { label: 'linkedin.com/in/grantxyzou', href: 'https://www.linkedin.com/in/grantxyzou' },
-    { label: 'github.com/grantxyzou', href: 'https://github.com/grantxyzou' },
   ],
   about: intro.text,
   experience: [
     {
       // The title on record (Grant, 2026-11-30: "Product designer 2"), with the
-      // lead role beside it (Grant picked this form on 2026-12-02).
-      title: 'Product Designer II · Design lead, Cost Management',
+      // lead role beside it (Grant's canvas, 2026-12-02).
+      title: 'Product Designer II · Design lead',
       where: `Microsoft · Azure, ${job('Microsoft · Azure').period}`,
       paragraphs: [
-        [work('Azure Storage Mover', 'azure-storage-mover-s3'), '. Own the end-to-end data migration flows, turning 13 data types into one scalable pattern. Funnel research found that most Copilot migration-advisor sessions didn’t finish, so I redesigned the flow around one four-step model: prerequisites, source, target, run. It reached GA in the October 27, 2026 release, and the two migration types that followed, Files-to-Files and cross-tenant, shipped two months ahead of schedule.'],
-        [work('Azure Files', 'azure-files'), '. Designed the file share as its own top-level Azure resource, where it used to live inside a storage account, with performance and security set per share, faster provisioning and Provisioned v2 SSD billing.'],
-        [work('Microsoft Cost Management', 'microsoft-cost-management'), '. Product design lead from 2022 until joining the Storage team. Owned design across cloud cost experiences, designed the first version of the cost skill for Copilot in Azure, and was one of five designers who consolidated Copilot patterns in Azure and aligned them with Fluent.'],
+        [work('Azure Storage Mover', 'azure-storage-mover-s3'), '. Own the end-to-end data migration flows, turning 13 data types into one scalable pattern. The redesign became a pattern and reached GA in Oct 2026. The next two migration types, Files-to-Files and cross-tenant, shipped two months early because of it.'],
+        [work('Azure Files', 'azure-files'), '. Designed the file share as its own top-level Azure resource, where it used to live inside a storage account, with performance and security set per share, faster provisioning and a clearer billing model.'],
+        [work('Microsoft Cost Management', 'microsoft-cost-management'), '. Product design lead from 2022 until joining the Storage team. Owned design across cloud cost experiences, designed the first version of the cost skill for Copilot in Azure, and was one of five designers who consolidated Copilot patterns in Azure and aligned them with Microsoft Fluent.'],
       ],
     },
     {
@@ -52,17 +51,16 @@ export const resume = {
       title: 'Product Designer II',
       where: `Jungle Scout, ${job('Jungle Scout').period}`,
       paragraphs: [
-        [work('Advertising Analytics', 'advertising-analytics'), '. Owned it end to end: customer interviews, synthesis, workshops and the spec handed to engineering. It shipped in Q1 2022 as the consumer product’s first net-new feature since 2021. Interviewed 6 customers, then ran an in-app survey that 216 sellers answered, ranking 7 needs, to focus the first version on the three themes that mattered most. Facilitated a 60-minute workshop around the validated themes and concept-tested the data visualizations with Amazon sellers.'],
+        [work('Advertising Analytics', 'advertising-analytics'), '. A feature I proposed and led end to end: customer interviews, synthesis, workshops, design and spec handoff. Shipped in Q1 2022 as the consumer product’s first net-new feature since 2021. Interviewed 6 customers, then ran an in-app survey that 216 sellers answered, ranking 7 needs, to focus the first version on the three themes that mattered most. Then concept-tested the data visualizations with Amazon sellers.'],
       ],
     },
     {
       // Title and dates from Grant's 2020 resume. Kept light on purpose: an
-      // intern and a first level. Grant, 2026-12-02: "my time meeting valuable
-      // people and learning data visualization design."
+      // intern and a first level.
       title: 'User Experience Designer I',
       where: 'Visier, May 2018 – December 2019 (intern until December 2018)',
       paragraphs: [
-        ['People analytics, where I met people I still value and learned data visualization design.'],
+        ['People analytics, where I met people I still value and learned the foundations of design.'],
       ],
     },
   ],
@@ -71,36 +69,35 @@ export const resume = {
       title: 'Founder + Product Owner – BPM',
       where: '2026 – ongoing',
       paragraphs: [
-        [work('BPM', 'bpm'), ' is a badminton club app in weekly use on the web, with iOS and Android in beta: sign-ups, waitlists, cost splitting, stringing, stats and multi-club support. I own every decision in it and write no code: AI coding agents build it from my written plans, specs and design rules. Roughly 5,400 automated tests guard about 720 merged pull requests, and an AI review bot reads every one against written review rules.'],
+        [work('BPM', 'bpm'), ' is a badminton club app in weekly use on the web, with iOS and Android in beta: sign-ups, waitlists, cost splitting, stringing, stats and multi-club support. I own every decision in it and write no code: AI coding agents build it from my written plans, specs and design rules. About 7,500 automated tests guard about 720 merged pull requests, and an AI review bot reads every one against written review rules.'],
       ],
     },
   ],
   education: [
-    {
-      title: 'Bachelor of Arts – Interactive Arts & Technology',
-      // "Design Concentration" is from the 2020 resume. The year is the one in
-      // facts.json; the 2020 resume gives September 2013 – April 2018 (asked).
-      where: 'Design Concentration | 2019',
-      note: 'Simon Fraser University',
-    },
+    // Grant's canvas, 2026-12-02. The year is the one in facts.json.
+    { title: 'Simon Fraser University', where: 'BA, Interactive Arts and Technology · 2019' },
   ],
-  // From the 2020 resume. Its swim-school entry is left off a design resume.
+  // Grant, 2026-12-02: the Azure award, given twice. It replaces the student
+  // awards from the 2020 resume.
   achievements: [
-    { title: 'SFU FCAT Dean’s Honour Roll (GPA 3.50)', where: 'Spring 2017 | with full course load' },
-    { title: 'Seattle Design Charrette – Mentor', where: 'Spring 2018' },
-    { title: 'Seattle Design Charrette – 2nd place', where: 'Fall 2014' },
+    { title: 'Azure X Award', where: '2022 and 2024' },
   ],
-  // The first six are from the 2020 resume (its tools, Sketch and Adobe, are
-  // six years old and left off). The last two name work shown on this site.
+  // Grant's list (canvas, 2026-12-02). The last one is his joke: Microsoft
+  // has a lot of Copilots.
   skills: [
-    'User Experience Design',
-    'Interaction Design',
-    'Visual Design',
-    'User Research',
-    'Usability Testing',
-    'Wireframing',
-    'AI Experience Design',
-    'Design Systems',
+    'Product design',
+    'UX/UI',
+    'Visual design',
+    'User research',
+    'Usability testing',
+    'Prototyping and workshops',
+    'Design systems',
+    'Cloud infrastructure',
+    'AI patterns and guidelines',
+    'Git',
+    'Claude Code',
+    'VS Code',
+    'Copilot (all 300+ of them)',
   ],
 }
 
