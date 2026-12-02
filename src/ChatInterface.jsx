@@ -138,9 +138,14 @@ export default function ChatInterface({ onNavigate } = {}) {
     }
   }, [showPrompts])
 
+  // A suggested question. On a phone it is asked straight away: putting it in
+  // the input and focusing it raised the keyboard, which covered the question
+  // and the half-open sheet (Grant, 2026-12-02). Docked on a wide screen, it
+  // goes into the input to edit or send.
   const handlePromptClick = (prompt) => {
-    setInputValue(prompt)
     setShowPrompts(false)
+    if (!isDocked) { sendMessage(prompt); return }
+    setInputValue(prompt)
     ;(isOverlayOpen ? cardInputRef : inputRef).current?.focus()
   }
 
