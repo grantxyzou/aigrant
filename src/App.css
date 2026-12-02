@@ -1123,7 +1123,7 @@ a.dotted-link {
 /* The rail's fold button exists for phones only. */
 .story-rail-toggle { display: none; }
 
-/* "Go deeper" under a chat answer that cites a case study */
+/* "(AI EXPERIMENT) … Case Study" under a chat answer that cites a case study */
 .message-story { margin-top: 4px; }
 .message-story-link {
   border: none;

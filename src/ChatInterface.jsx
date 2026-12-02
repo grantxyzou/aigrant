@@ -287,8 +287,9 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
     if (dragJustEnded.current) { e.stopPropagation(); e.preventDefault() }
   }
 
-  // "Go deeper": an answer that cites a case study can become a story about
-  // it, written for the question that was asked (StoryCanvas, /story/<slug>).
+  // "(AI EXPERIMENT) … Case Study": an answer that cites a case study can
+  // become a story about it, written for the question that was asked
+  // (StoryCanvas, /story/<slug>).
   const storyFor = (message, index) => {
     const slug = message.sources
       ?.map((s) => s.href?.match(/^\/work\/([^#/?]+)/)?.[1])
@@ -516,7 +517,8 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
                       return story && (
                         <li className="message-story">
                           <button type="button" className="message-story-link" onClick={() => openSource(story.href)}>
-                            ✦ Go deeper: {/^[aeiou]/i.test(story.name) ? 'an' : 'a'} {story.name} story for your question →
+                            {/* Grant, 2026-12-02: labelled as the experiment it is, no arrow. */}
+                            ✦ (AI EXPERIMENT) {story.name} Case Study
                           </button>
                         </li>
                       )
