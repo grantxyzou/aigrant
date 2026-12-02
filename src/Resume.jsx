@@ -4,49 +4,45 @@ import { resume, RESUME_PDF } from './resume.js'
 // The resume as a page. Its print styles (Resume.css) turn the same markup
 // into the one-page light PDF that the Download button serves, so the page and
 // the file cannot say different things.
+//
+// The layout is Grant's own resume format: name and contact across the top,
+// work in the wide left column, and about, education, achievements and skills
+// in the narrow right one.
 function Entry({ entry, onNavigate }) {
   return (
     <div className="resume-entry">
-      <div className="resume-when">{entry.period}</div>
-      <div className="resume-what">
-        <div className="resume-entry-head">
-          <span className="resume-company">{entry.company}</span>
-          {entry.role && <span className="resume-role">{entry.role}</span>}
-        </div>
-        {entry.points && (
-          <ul className="resume-points">
-            {entry.points.map((point) => <li key={point}>{point}</li>)}
-          </ul>
-        )}
-        {entry.links && (
-          <div className="resume-links">
-            {entry.links.map((link) => (
-              <a
-                key={link.href}
-                className="resume-link"
-                href={link.href}
-                onClick={(e) => { e.preventDefault(); onNavigate(link.href) }}
-              >
-                {link.label} <span aria-hidden="true">→</span>
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
+      <h3 className="resume-entry-title">{entry.title}</h3>
+      {entry.where && <p className="resume-where">{entry.where}</p>}
+      {entry.note && <p className="resume-text">{entry.note}</p>}
+      {entry.paragraphs?.map((pieces, n) => (
+        <p key={n} className="resume-text">
+          {pieces.map((piece, k) => (typeof piece === 'string' ? piece : (
+            <a
+              key={k}
+              className="resume-work-link"
+              href={piece.href}
+              // On the site the write-up opens in place; the full address is
+              // for the PDF, where the same link has to work on its own.
+              onClick={(e) => { e.preventDefault(); onNavigate(new URL(piece.href).pathname) }}
+            >{piece.text}</a>
+          )))}
+        </p>
+      ))}
     </div>
   )
 }
 
-function Section({ title, entries, onNavigate }) {
+function Section({ title, children }) {
   return (
     <section className="resume-section">
       <h2 className="resume-section-title">{title}</h2>
-      {entries.map((entry) => <Entry key={entry.company} entry={entry} onNavigate={onNavigate} />)}
+      {children}
     </section>
   )
 }
 
 export default function Resume({ onNavigate, arriving = false }) {
+  const entries = (list) => list.map((entry) => <Entry key={`${entry.title} ${entry.where}`} entry={entry} onNavigate={onNavigate} />)
   return (
     <div className={`resume-page${arriving ? ' resume-arrive' : ''}`}>
       <article className="resume">
@@ -59,21 +55,39 @@ export default function Resume({ onNavigate, arriving = false }) {
           </a>
         </nav>
 
-        <header className="resume-header">
-          <h1 className="resume-name">{resume.name}</h1>
-          <p className="resume-title">{resume.title}</p>
+        <div className="resume-sheet">
+          <header className="resume-header">
+            <h1 className="resume-name">{resume.name}</h1>
+            <p className="resume-title">{resume.title}</p>
+          </header>
+
           <ul className="resume-contact">
             {resume.contact.map((c) => (
               <li key={c.label}><a href={c.href}>{c.label}</a></li>
             ))}
           </ul>
-        </header>
 
-        <p className="resume-summary">{resume.summary}</p>
+          <div className="resume-main">
+            <Section title="Work experience">{entries(resume.experience)}</Section>
+            <Section title="Projects">{entries(resume.projects)}</Section>
+          </div>
 
-        <Section title="Experience" entries={resume.experience} onNavigate={onNavigate} />
-        <Section title="Projects" entries={resume.projects} onNavigate={onNavigate} />
-        <Section title="Education" entries={resume.education} onNavigate={onNavigate} />
+          <div className="resume-about">
+            <Section title="About me">
+              <p className="resume-text">{resume.about}</p>
+            </Section>
+          </div>
+
+          <div className="resume-side">
+            <Section title="Education">{entries(resume.education)}</Section>
+            <Section title="Achievements">{entries(resume.achievements)}</Section>
+            <Section title="Skills">
+              <ul className="resume-skills">
+                {resume.skills.map((skill) => <li key={skill}>{skill}</li>)}
+              </ul>
+            </Section>
+          </div>
+        </div>
       </article>
     </div>
   )

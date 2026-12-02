@@ -6,7 +6,7 @@ export default {
   },
   "work-azure": {
     "label": "Work experience · Microsoft Azure",
-    "text": "Microsoft · Azure, 2022 – Present (written by Grant, first person): Storage Mover: I own the end-to-end migration flows, GA in Oct 2026.\nAzure Files: I designed the file share as its own top-level resource.\nCost Management: I led design, including the first Copilot cost skill. More details on Copilot for Azure are available from Grant on request."
+    "text": "Microsoft · Azure, 2022 – Present (written by Grant, first person): Storage Mover: I own the end-to-end migration flows, GA since Oct 2026.\nAzure Files: I designed the file share as its own top-level resource.\nCost Management: I led design, including the first Copilot cost skill. More details on Copilot for Azure are available from Grant on request."
   },
   "work-history": {
     "label": "Work experience · Jungle Scout and Visier",
@@ -94,6 +94,6 @@ export default {
   },
   "background": {
     "label": "Grant’s background notes (not a page on this site)",
-    "text": "Education: Bachelor of Arts in Interactive Arts and Technology, Simon Fraser University (2019)."
+    "text": "Education: Bachelor of Arts in Interactive Arts and Technology, Simon Fraser University (2019).\n\nJob titles: Product Designer II at Microsoft (Azure), where he was also the design lead for Microsoft Cost Management, and Product Designer II at Jungle Scout; User Experience Designer I at Visier, after an internship there from May to December 2018."
   }
 }

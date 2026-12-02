@@ -10,6 +10,22 @@
   src: url('/fonts/ibm-plex-sans-var-latin.woff2') format('woff2');
 }
 
+/* The condensed cut: the resume's name and headings only (Resume.css). */
+@font-face {
+  font-family: 'IBM Plex Sans Condensed';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-sans-condensed-400-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-sans-condensed-600-latin.woff2') format('woff2');
+}
+
 @font-face {
   font-family: 'IBM Plex Mono';
   font-style: normal;
@@ -662,6 +678,88 @@ a.dotted-link {
 }
 
 .experience-links .experience-view-work { margin-top: 0; }
+
+/* A line of a job's description. The product's name is the link to its
+   write-up, so the sentence is the thing you click. */
+.exp-line { display: block; }
+
+.exp-link {
+  color: #c9a84c;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 168, 76, 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast) ease, text-decoration-color var(--dur-fast) ease;
+}
+
+.exp-link:hover { color: #dcc06a; text-decoration-color: #dcc06a; }
+.exp-link:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; border-radius: 2px; }
+
+/* "Summarize": hands the question to the chat card, which writes the short
+   version and links back to the write-up. */
+.exp-ask {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(201, 168, 76, 0.16);
+  color: #c9a84c;
+  font: 500 12px/17px 'IBM Plex Sans', sans-serif;
+  vertical-align: 1px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    opacity var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-spring);
+}
+
+.exp-ask svg { width: 12px; height: 12px; flex: none; fill: currentColor; }
+.exp-ask:hover { background: rgba(201, 168, 76, 0.26); }
+.exp-ask:active { transform: scale(0.97); }
+.exp-ask:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
+
+/* With a mouse: the pill waits in the empty margin under the dates, level
+   with its line. At the end of the line it would need a row of its own on
+   wide screens, and the text would jump when it showed. Quiet until you are
+   on the job, clear on the line you point at. */
+@media (hover: hover) and (pointer: fine) {
+  .exp-line { position: relative; }
+  .exp-ask {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    margin: 0 14px 0 0;
+    opacity: 0;
+  }
+  /* Covers the gap to the text, so the pill does not fade on the way to it. */
+  .exp-ask::after { content: ''; position: absolute; top: 0; bottom: 0; left: 100%; width: 14px; }
+  .experience-row:hover .exp-ask { opacity: 0.45; }
+  .experience-row .exp-line:hover .exp-ask,
+  .experience-row .exp-ask:focus-visible { opacity: 1; }
+}
+
+/* With a finger there is no hover: the spark alone, always there at the end
+   of its line, with a finger-sized area around it. */
+@media (hover: none), (pointer: coarse) {
+  .exp-line + .exp-line { margin-top: 6px; }
+  .exp-ask { margin-left: 8px; padding: 5px; vertical-align: -4px; }
+  .exp-ask svg { width: 13px; height: 13px; }
+  .exp-ask::after { content: ''; position: absolute; inset: -7px -11px; }
+  .exp-ask-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
 /* "AI fun times" (the projects section) — same section treatment as work experience. Everything
    inside reuses the .experience-* classes, so no further styling is needed. */

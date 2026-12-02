@@ -12,6 +12,7 @@ import Resume from './Resume'
 import { caseStudies } from './caseStudies'
 import { projects } from './projects'
 import { intro, bio, experience } from './profile'
+import { askGuide } from './askGuide'
 
 // The bio's badminton link opens the BPM case study, the same page the BPM
 // project card links to. The app itself is invite-only, so a visitor who
@@ -481,17 +482,52 @@ export default function App(){
                       <div className="experience-company">{exp.company}</div>
                       {(() => {
                         const roleBlurb = perspective ? perspectives[perspective]?.workBlurb?.[exp.company] : null
-                        const shownDescription = roleBlurb || exp.description
-                        return shownDescription && (
-                          <div
-                            key={perspective}
-                            className={`experience-description${perspective ? ' perspective-fade' : ''}`}
-                          >{shownDescription}</div>
+                        // A "read as" lens swaps in its own plain wording.
+                        if (roleBlurb) {
+                          return (
+                            <div key={perspective} className="experience-description perspective-fade">{roleBlurb}</div>
+                          )
+                        }
+                        // Grant's own lines: the product's name is the link to its
+                        // write-up, and a pill beside it asks the chat for the short version.
+                        return (
+                          <div key="own" className="experience-description">
+                            {exp.lines.map((line, n) => {
+                              const linked = line.find((piece) => typeof piece !== 'string')
+                              const cs = linked && caseStudies[linked.href.replace('/work/', '')]
+                              return (
+                                <span key={n} className="exp-line">
+                                  {line.map((piece, k) => (typeof piece === 'string' ? piece : (
+                                    <a
+                                      key={k}
+                                      href={piece.href}
+                                      className="exp-link"
+                                      title={cs ? `${cs.title} · ${readMinutes(cs)} min read` : undefined}
+                                      onClick={(e) => { e.preventDefault(); navigate(piece.href) }}
+                                    >{piece.text}</a>
+                                  )))}
+                                  {cs && (
+                                    <button
+                                      type="button"
+                                      className="exp-ask"
+                                      aria-label={`Summarize ${cs.title} in the chat`}
+                                      onClick={() => askGuide(`Summarize the highlights of ${cs.title} in three short points.`)}
+                                    >
+                                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l2.2 6.6a2 2 0 0 0 1.2 1.2L22 12l-6.6 2.2a2 2 0 0 0-1.2 1.2L12 22l-2.2-6.6a2 2 0 0 0-1.2-1.2L2 12l6.6-2.2a2 2 0 0 0 1.2-1.2z" /></svg>
+                                      <span className="exp-ask-label">Summarize</span>
+                                    </button>
+                                  )}
+                                </span>
+                              )
+                            })}
+                          </div>
                         )
                       })()}
-                      {(exp.viewWork.length > 0 || exp.requestDetails) && (
+                      {/* The names in the text are the links; the row of links
+                          comes back only under a lens, whose wording has none. */}
+                      {((perspective && exp.viewWork.length > 0) || exp.requestDetails) && (
                         <div className="experience-links">
-                          {exp.viewWork.map((href) => {
+                          {perspective && exp.viewWork.map((href) => {
                             const cs = caseStudies[href.replace('/work/', '').replace(/\/$/, '')]
                             return (
                               <a

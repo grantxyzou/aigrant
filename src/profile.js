@@ -21,32 +21,46 @@ export const bio = {
 
 // One line each: the 30-second rule (a recruiter skims the first line of every
 // entry). Deeper detail lives in the case studies, or on request.
-export const experience = [
+//
+// A description is written as lines, and a line as pieces: plain text, or
+// { text, href } where the words themselves link to the write-up. The plain
+// `description` (what the chat reads) and `viewWork` (the write-ups in page
+// order) are worked out from the lines below, so they cannot drift apart.
+const work = [
   {
     source: 'work-azure',
     company: 'Microsoft · Azure',
     period: '2022 – Present',
-    // Three lines, one per product, newest first (the page keeps the line breaks).
-    description: [
-      'Storage Mover: I own the end-to-end migration flows, GA in Oct 2026.',
-      'Azure Files: I designed the file share as its own top-level resource.',
-      'Cost Management: I led design, including the first Copilot cost skill.',
-    ].join('\n'),
-    viewWork: ['/work/azure-storage-mover-s3', '/work/azure-files', '/work/microsoft-cost-management'],
+    // Three lines, one per product, newest first.
+    lines: [
+      [{ text: 'Storage Mover', href: '/work/azure-storage-mover-s3' }, ': I own the end-to-end migration flows, GA since Oct 2026.'],
+      [{ text: 'Azure Files', href: '/work/azure-files' }, ': I designed the file share as its own top-level resource.'],
+      [{ text: 'Cost Management', href: '/work/microsoft-cost-management' }, ': I led design, including the first Copilot cost skill.'],
+    ],
     requestDetails: 'Copilot for Azure'
   },
   {
     source: 'work-history',
     company: 'Jungle Scout',
     period: '2020 – 2022',
-    description: 'I took Advertising Analytics from 6 customer interviews and a 216-person survey to a shipped feature. It was the product’s first new feature since 2021.',
-    viewWork: ['/work/advertising-analytics'],
+    lines: [
+      ['I took ', { text: 'Advertising Analytics', href: '/work/advertising-analytics' }, ' from 6 customer interviews and a 216-person survey to a shipped feature. It was the product’s first new feature since 2021.'],
+    ],
   },
   {
     source: 'work-history',
     company: 'Visier',
     period: '2018 – 2019',
-    description: 'People analytics. I designed chart controls that kept large data sets honest, and a mobile-first careers site.',
-    viewWork: [],
+    lines: [
+      ['People analytics. I designed chart controls that kept large data sets honest, and a mobile-first careers site.'],
+    ],
   },
 ]
+
+export const experience = work.map((job) => ({
+  ...job,
+  description: job.lines
+    .map((line) => line.map((piece) => (typeof piece === 'string' ? piece : piece.text)).join(''))
+    .join('\n'),
+  viewWork: job.lines.flat().filter((piece) => typeof piece !== 'string').map((piece) => piece.href),
+}))

@@ -1,6 +1,7 @@
 {
   "_readme": "Facts about Grant that no page on the site shows. The Ask chat cites them as [[background]]. Add a fact here only once Grant has confirmed it; anything unconfirmed stays out. Everything else the chat knows comes from the published pages (src/caseStudies.js, src/profile.js) at build time.",
   "facts": [
-    "Education: Bachelor of Arts in Interactive Arts and Technology, Simon Fraser University (2019)."
+    "Education: Bachelor of Arts in Interactive Arts and Technology, Simon Fraser University (2019).",
+    "Job titles: Product Designer II at Microsoft (Azure), where he was also the design lead for Microsoft Cost Management, and Product Designer II at Jungle Scout; User Experience Designer I at Visier, after an internship there from May to December 2018."
   ]
 }
