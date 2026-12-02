@@ -323,6 +323,24 @@
 /* One desktop screenshot at the column's full width (Storage Mover). */
 .cs-figure-wide .cs-shot { flex: 1 1 100%; min-width: 0; max-width: 100%; }
 
+/* Two desktop screenshots side by side (one above the other on a phone).
+   Their lower part fades into the page, so the eye stays on the top of each. */
+.cs-figure-pair .cs-shots-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: visible;
+}
+.cs-figure-pair .cs-shot {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 95%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 95%);
+}
+@media (max-width: 560px) {
+  .cs-figure-pair .cs-shots-row { grid-template-columns: minmax(0, 1fr); }
+}
+
 .cs-figure-shots .cs-figure-caption {
   display: block;
   margin-top: 12px;

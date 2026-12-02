@@ -81,7 +81,7 @@ function Section({ block, onCite }) {
 
   if (block.figure && block.images) {
     return (
-      <figure className={`cs-figure-shots${block.wide ? ' cs-figure-wide' : ''}`}>
+      <figure className={`cs-figure-shots${block.wide ? ' cs-figure-wide' : ''}${block.pair ? ' cs-figure-pair' : ''}`}>
         <div className="cs-shots-row">
           {block.images.map((img) => (
             <img key={img.src} src={img.src} alt={img.alt} className="cs-shot" loading="lazy" />

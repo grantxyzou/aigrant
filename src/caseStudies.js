@@ -140,6 +140,16 @@ export const caseStudies = {
         ],
       },
       {
+        // Two more of Grant's screenshots (2026-12-02), side by side, cropped
+        // to the plan panel; their empty lower half fades into the page.
+        figure: 'The same pattern for two other migration types: multicloud from S3-compatible storage (in preview), whose prerequisite is its credentials in Key Vault, and Azure to Azure across tenants.',
+        pair: true,
+        images: [
+          { src: '/work/storage-mover/multicloud-s3.webp', alt: 'Plan your multicloud migration: steps Key vault, Private networking, Source, Target, Project, Migration job. The first, Store S3 (HMAC) credentials in Azure Key Vault, is marked Prerequisite, with numbered steps to create a key vault and add the access key secrets.' },
+          { src: '/work/storage-mover/cross-tenant.webp', alt: 'Plan your Azure to Azure migration: steps Prerequisite, Source, RBAC, Project, Migration job. A Cross-tenant migration card lists what must be true before you start and how to get the partner storage account’s resource ID.' },
+        ],
+      },
+      {
         id: 'problem',
         heading: 'The problem',
         body: [
