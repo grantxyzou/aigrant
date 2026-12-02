@@ -184,8 +184,9 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, next, cont
             </a>
           )}
           <div className="cs-end-actions">
-            {contactHref && <a href={contactHref} className="cs-contact">Get in touch <span aria-hidden="true">→</span></a>}
+            {/* Home first, then the contact button (Grant, 2026-12-02). */}
             <a href="/" className="cs-back" onClick={handleBack}>← Back to portfolio</a>
+            {contactHref && <a href={contactHref} className="cs-contact">Get in touch <span aria-hidden="true">→</span></a>}
           </div>
         </footer>
       </div>
