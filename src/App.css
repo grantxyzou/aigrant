@@ -913,19 +913,12 @@ a.dotted-link {
 }
 .role-cta:hover { background: rgba(201, 168, 76, 0.24); }
 
-/* Chat forward-links — every answer hands the visitor somewhere next */
+/* Chat forward link: once the chat has answered, a way to reach Grant */
 .chat-forward {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px clamp(16px, 4vw, 32px);
-}
-.chat-forward-label {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
 }
 .chat-forward-links {
   display: flex;

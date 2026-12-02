@@ -551,18 +551,12 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Forward motion — never leave the visitor at a dead end */}
+        {/* Never a dead end: a way to reach Grant once the chat has answered.
+            No list of case studies here (Grant, 2026-12-02: "Do not recommend
+            these"); the answers already link to the pages they cite. */}
         {messages.some(m => m.role === 'assistant') && (
           <div className="chat-forward">
-            <span className="chat-forward-label">Keep going</span>
             <div className="chat-forward-links">
-              {Object.values(caseStudies).map(cs => (
-                <button
-                  key={cs.slug}
-                  className="chat-forward-link"
-                  onClick={() => openSource(`/work/${cs.slug}`)}
-                >{cs.navLabel} →</button>
-              ))}
               <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label} →</a>
             </div>
           </div>
