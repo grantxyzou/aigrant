@@ -579,7 +579,7 @@ export default function App(){
               className={`role-cta${perspective ? ' perspective-fade' : ''}`}
               href={perspective ? perspectives[perspective].cta.href : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('From your portfolio')}`}
             >
-              {perspective ? perspectives[perspective].cta.label : 'More details on request'} <span aria-hidden="true">→</span>
+              {perspective ? perspectives[perspective].cta.label : 'Happy to walk you through any of it. Email me'} <span aria-hidden="true">→</span>
             </a>
 
             {/* Footer */}

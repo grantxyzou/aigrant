@@ -161,6 +161,12 @@ Page changes use the browser's View Transitions API (`showPage` in `src/App.jsx`
 
 ---
 
+## Voice
+
+The homepage speaks as Grant, in the first person: the intro, the bio card, each job's line, the project line and the contact button. The copy came from his `/voice` skill and he approved it (2026-12-02: "voice is good"): plain, low-ego, each line leading with what he did, and the principle said his way ("never imply more certainty than they have"). The chat is the exception: it is an AI guide and always speaks about Grant in the third person.
+
+---
+
 ## Work experience and the resume
 
 **Work experience is a list to scan.** One tight row per job: the dates in a mono column on the left (128px), then the company, one line of what was done, and the job's links on a single line. A hairline separates rows; on a phone the dates sit above the company. There are no skill tags (Grant, 2026-12-01: "Take out those tags. Useless."), on the homepage's jobs or its projects.

@@ -6,15 +6,17 @@
 
 export const intro = {
   source: 'about',
-  text: 'Product designer at Microsoft Azure. I design AI and complex systems that tell the truth about their state, and I own BPM, a product built end to end with AI agents.',
+  text: 'I’m a product designer at Microsoft Azure. I design AI and complex systems so they never imply more certainty than they have. Outside work I own BPM, a badminton club app that AI agents build from my plans.',
 }
 
 // The bio links its one keyword ("badminton") to the BPM case study.
+// First person, like the rest of the page (Grant approved the /voice draft,
+// 2026-12-02: "voice is good").
 export const bio = {
   source: 'about',
-  before: 'Grant remixes music, experiments with new technologies, and keeps rhythm in life through ',
+  before: 'I remix music, try new technology early, and keep my rhythm through ',
   link: 'badminton',
-  after: ' and running. He sees design as storytelling: blending experience and connection, whether in beats, interfaces, or shared moments.',
+  after: ' and running. To me design is storytelling: it should connect people, whether that’s in a beat, an interface or a shared moment.',
 }
 
 // One line each: the 30-second rule (a recruiter skims the first line of every
@@ -24,7 +26,7 @@ export const experience = [
     source: 'work-azure',
     company: 'Microsoft · Azure',
     period: '2022 – Present',
-    description: 'Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share.',
+    description: 'I design Copilot for Azure: an AI skill for cost management, an agent that guides people through data migration, and the design system the two share.',
     viewWork: '/work/azure-storage-mover-s3',
     requestDetails: 'Copilot for Azure'
   },
@@ -32,14 +34,14 @@ export const experience = [
     source: 'work-history',
     company: 'Jungle Scout',
     period: '2020 – 2022',
-    description: "Led Advertising Analytics from 6 interviews and a 216-person survey to a shipped feature, the product's first new one since 2021.",
+    description: 'I took Advertising Analytics from 6 customer interviews and a 216-person survey to a shipped feature. It was the product’s first new feature since 2021.',
     viewWork: '/work/advertising-analytics'
   },
   {
     source: 'work-history',
     company: 'Visier',
     period: '2018 – 2019',
-    description: 'People analytics: chart controls that kept large data sets honest, and a mobile-first careers site.',
+    description: 'People analytics. I designed chart controls that kept large data sets honest, and a mobile-first careers site.',
     viewWork: null
   },
 ]

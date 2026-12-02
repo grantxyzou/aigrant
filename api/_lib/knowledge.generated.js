@@ -2,15 +2,15 @@
 export default {
   "about": {
     "label": "About Grant",
-    "text": "Homepage introduction (written by Grant, first person): Product designer at Microsoft Azure. I design AI and complex systems that tell the truth about their state, and I own BPM, a product built end to end with AI agents.\n\nHomepage bio: Grant remixes music, experiments with new technologies, and keeps rhythm in life through badminton and running. He sees design as storytelling: blending experience and connection, whether in beats, interfaces, or shared moments."
+    "text": "Homepage introduction (written by Grant, first person): I’m a product designer at Microsoft Azure. I design AI and complex systems so they never imply more certainty than they have. Outside work I own BPM, a badminton club app that AI agents build from my plans.\n\nHomepage bio (written by Grant, first person): I remix music, try new technology early, and keep my rhythm through badminton and running. To me design is storytelling: it should connect people, whether that’s in a beat, an interface or a shared moment."
   },
   "work-azure": {
     "label": "Work experience · Microsoft Azure",
-    "text": "Microsoft · Azure, 2022 – Present: Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share. More details on Copilot for Azure are available from Grant on request."
+    "text": "Microsoft · Azure, 2022 – Present (written by Grant, first person): I design Copilot for Azure: an AI skill for cost management, an agent that guides people through data migration, and the design system the two share. More details on Copilot for Azure are available from Grant on request."
   },
   "work-history": {
     "label": "Work experience · Jungle Scout and Visier",
-    "text": "Jungle Scout, 2020 – 2022: Led Advertising Analytics from 6 interviews and a 216-person survey to a shipped feature, the product's first new one since 2021.\n\nVisier, 2018 – 2019: People analytics: chart controls that kept large data sets honest, and a mobile-first careers site."
+    "text": "Jungle Scout, 2020 – 2022 (written by Grant, first person): I took Advertising Analytics from 6 customer interviews and a 216-person survey to a shipped feature. It was the product’s first new feature since 2021.\n\nVisier, 2018 – 2019 (written by Grant, first person): People analytics. I designed chart controls that kept large data sets honest, and a mobile-first careers site."
   },
   "storage-mover": {
     "label": "Storage Mover · The problem",

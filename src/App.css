@@ -818,6 +818,7 @@ a.dotted-link {
   text-decoration: none;
   letter-spacing: 0.01em;
   transition: background 0.15s ease;
+  text-wrap: balance; /* a two-line label on phones breaks evenly, no orphaned word */
 }
 .role-cta:hover { background: rgba(201, 168, 76, 0.24); }
 
