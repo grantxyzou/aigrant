@@ -376,14 +376,6 @@ body {
 }
 
 /* Ways in: Grant · Ask AI · Resume, top right on every page */
-.ways-toggle {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 20px;
-  padding: 3px;
-}
 
 .ways-option {
   display: inline-flex;
@@ -404,9 +396,15 @@ body {
   white-space: nowrap;
 }
 
-.ways-toggle.ways-fixed {
+.ways-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 20px;
+  padding: 3px;
   position: fixed;
-  top: 20px;
+  /* The same spot on every page: level with the top of the name on Home. */
+  top: clamp(16px, 3vw, 40px);
   right: max(var(--page-padding), calc((100vw - 1212px) / 2));
   z-index: 120;
   background: var(--surface-float);
@@ -416,15 +414,15 @@ body {
 }
 
 @media (max-width: 768px) {
-  .ways-toggle.ways-fixed { top: 12px; right: 16px; }
-  .ways-fixed .ways-option { min-height: 40px; padding: 4px 7px; font-size: 11px; letter-spacing: 0; }
+  .ways-toggle .ways-option { min-height: 40px; padding: 4px 7px; font-size: 11px; letter-spacing: 0; }
 }
 
 .ways-option:hover {
   color: rgba(232, 228, 220, 0.75);
 }
 
-.ways-option.active {
+.ways-option.active,
+html[data-chat] .ways-ask {
   background: rgba(201, 168, 76, 0.16);
   color: #c9a84c;
 }
@@ -1252,7 +1250,6 @@ a.dotted-link {
   }
   
   /* Phones: the switch stays in the sticky header, beside the name. */
-  .ways-in-header .ways-option { min-height: 40px; padding: 4px 7px; font-size: 11px; letter-spacing: 0; }
 
   .header-title { white-space: nowrap; }
 
@@ -2446,7 +2443,7 @@ a.dotted-link {
 
   .experience-view-work + .experience-view-work { margin-top: 0; }
 
-  .ways-in-header .ways-option { min-height: 36px; }
+  .ways-toggle .ways-option { min-height: 36px; }
 }
 
 /* Page not found */

@@ -17,10 +17,11 @@
   font-family: 'IBM Plex Sans', sans-serif;
 }
 
-/* Phones: room at the top for the pinned Grant · Ask AI · Resume switch,
-   so it never sits on the Back and Download PDF row. */
-@media (max-width: 768px) {
-  .resume-page { padding-top: 68px; }
+/* Room at the top for the pinned Grant · Ask AI · Resume switch (App.css),
+   so it never sits on the Back and Download PDF row: the switch's top plus
+   its height and a gap. */
+@media screen {
+  .resume-page { padding-top: calc(clamp(16px, 3vw, 40px) + 56px); }
 }
 
 .resume {
@@ -164,10 +165,13 @@
 }
 .resume-work-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+/* Skills flow like words in a line: each one stays whole on its own line
+   and the list wraps between them, never inside one (Grant, 2026-12-02:
+   "avoid 2 lines per item"). Two fixed columns split the longer ones. */
 .resume-skills {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -176,6 +180,7 @@
   font-weight: 300;
   line-height: 1.35;
 }
+.resume-skills li { white-space: nowrap; }
 
 /* Two columns, where the sheet has the room. */
 @container (min-width: 640px) {
@@ -223,6 +228,7 @@
   html:has(.resume-page) .chat-input-bar,
   html:has(.resume-page) .chat-overlay,
   html:has(.resume-page) .chat-backdrop,
+  html:has(.resume-page) .ways-toggle,
   .resume-actions { display: none !important; }
 
   .resume-page {
@@ -248,5 +254,5 @@
   .resume-where { margin-top: 3pt; font-size: 9pt; }
   .resume-text { margin-top: 4.5pt; font-size: 8.9pt; line-height: 1.46; }
   .resume-work-link { font-weight: 600; }
-  .resume-skills { gap: 7pt 14pt; font-size: 8.9pt; }
+  .resume-skills { gap: 6pt 13pt; font-size: 8.9pt; }
 }

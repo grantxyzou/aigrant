@@ -59,9 +59,11 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
 // Three ways into the work, on every page (Grant, 2026-12-02: "Grant, Ask
 // AI, Resume" ... "keep this persistent"): his own words (Home and the write-ups),
 // the AI guide (the chat opens on its starter questions), or the resume.
-// On Home it sits in the sticky header; elsewhere it is pinned top right.
-const WaysIn = ({ onNavigate, active, className = '' }) => (
-  <nav className={`ways-toggle ${className}`} aria-label="Ways in">
+// Pinned top right in the same spot on every page ("the top nav bar on the
+// right should not move"). The page's own item is lit; Ask AI lights up as
+// well while the chat is open (html[data-chat], set by ChatInterface).
+const WaysIn = ({ onNavigate, active }) => (
+  <nav className="ways-toggle" aria-label="Ways in">
     <a
       href="/"
       className={`ways-option${active === 'grant' ? ' active' : ''}`}
@@ -72,7 +74,7 @@ const WaysIn = ({ onNavigate, active, className = '' }) => (
         else onNavigate('/')
       }}
     >Grant</a>
-    <button type="button" className="ways-option" onClick={openGuide}>Ask AI</button>
+    <button type="button" className="ways-option ways-ask" onClick={openGuide}>Ask AI</button>
     <a
       href="/resume"
       className={`ways-option${active === 'resume' ? ' active' : ''}`}
@@ -363,7 +365,7 @@ export default function App(){
     return (
       <>
         <div className={`bg-aurora mood-${caseStudies[caseSlug].mood || 'dawn'}`} aria-hidden="true" />
-        <WaysIn onNavigate={navigate} active="grant" className="ways-fixed" />
+        <WaysIn onNavigate={navigate} active="grant" />
         <CaseStudy
           data={caseStudies[caseSlug]}
           arriving={arriving}
@@ -389,7 +391,7 @@ export default function App(){
     return (
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
-        <WaysIn onNavigate={navigate} active="resume" className="ways-fixed" />
+        <WaysIn onNavigate={navigate} active="resume" />
         <Resume onNavigate={navigate} arriving={arriving} />
         <ChatInterface key="ask" onNavigate={navigate} />
       </>
@@ -440,12 +442,10 @@ export default function App(){
                 <div className="header-designer">product designer</div>
               </div>
             </div>
-            <div className="header-right">
-              <WaysIn onNavigate={navigate} active="grant" className="ways-in-header" />
-            </div>
           </div>
         </div>
       </header>
+      <WaysIn onNavigate={navigate} active="grant" />
 
       {/* Scrollable Content */}
       <div className={`responsive-container${arriving ? ' arrive' : ''}`}>
