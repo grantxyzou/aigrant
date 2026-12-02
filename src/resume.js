@@ -66,7 +66,7 @@ export const resume = {
   ],
   projects: [
     {
-      title: 'Founder + Product Owner – BPM',
+      title: 'Founder + Product Owner (sole proprietor)',
       where: '2026 – ongoing',
       paragraphs: [
         [work('BPM', 'bpm'), ' is a badminton club app in weekly use on the web, with iOS and Android in beta: sign-ups, waitlists, cost splitting, stringing, stats and multi-club support. I own every decision in it and write no code: AI coding agents build it from my written plans, specs and design rules. About 7,500 automated tests guard about 720 merged pull requests, and an AI review bot reads every one against written review rules.'],
