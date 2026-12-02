@@ -119,9 +119,13 @@ export const caseStudies = {
     meta: [
       { label: 'Role', value: 'Product designer, owning the end-to-end data migration flows' },
       { label: 'Product', value: 'Azure Storage Mover' },
-      { label: 'Focus', value: 'Agentless S3 / GCS sources · prerequisite clarity · validation semantics' },
     ],
     tags: ['Enterprise UX', 'Agentic Design', 'Cloud Infrastructure', 'Systems Design', 'Copilot / AI'],
+    // Only Grant's vetted content (2026-12-02: "I don't want to show content
+    // that's not vetted. Capture the Mover highlight and my impact then show
+    // the UI"): the summary above is the highlight, then the outcome, then
+    // the screens. The earlier problem, approach, decisions and validation
+    // sections were removed for that reason; don't bring them back unvetted.
     sections: [
       {
         id: 'outcome',
@@ -131,51 +135,22 @@ export const caseStudies = {
         ],
       },
       {
-        id: 'problem',
-        heading: 'The problem',
-        body: [
-          'Cross-cloud migration is unforgiving at setup time. Storage Mover already handled SMB/NFS scenarios, but extending it to agentless S3-compatible sources meant users had to line up a chain of prerequisites — credential references, permissions, networking, endpoints — before anything could run.',
-          'The failure mode wasn’t confusion in the moment. It was late discovery: users would get deep into a flow, then hit a requirement they didn’t know existed, and drop off. And a subtler failure sat underneath it — a job could report success while the migration hadn’t actually been verified, leaving users to believe they were done when they weren’t.',
-          'That second problem is the one I care most about across my work: false completion — when the interface lets someone think a task is finished before it really is.',
+        // Grant's own screenshot (2026-12-02), cropped to the portal; the
+        // signed-in account in the header is covered.
+        figure: 'Get started in the Azure portal: the whole migration path in one row, with the prerequisite first and the steps to meet it inline.',
+        wide: true,
+        images: [
+          { src: '/work/storage-mover/get-started.webp', alt: 'Azure Storage Mover’s Get started page. A row of steps reads On-premises appliance, Source, Target, Project, Migration job; the first step, Register a Storage Mover appliance, is marked Prerequisite and expanded with numbered deploy instructions and a Download VM disk image button.' },
         ],
       },
       {
-        id: 'approach',
-        heading: 'The approach',
-        body: ['I anchored the redesign on a handful of experience principles:'],
-        list: [
-          'Upfront clarity without hard blocking — prerequisites are visible early, but users can still explore the flow before every requirement is satisfied.',
-          'One place for "what’s next" — no matter where you enter (project, job, endpoint, or agent), a single readiness model shows what’s still missing.',
-          'Inline guidance, not detours — when you need a dependency, the flow helps you create or select it in context instead of exiling you elsewhere.',
-          'Honest validation — validate only what can genuinely be validated; don’t imply a check the system can’t actually perform.',
-        ],
-      },
-      {
-        id: 'decisions',
-        heading: 'Key design decisions',
-        body: [
-          'A shared four-step mental model applied consistently across every source type, so S3 doesn’t feel like a bolted-on special case: Prerequisites → Source configuration → Target configuration → Migration job execution.',
-          'A readiness / overview area surfaces prerequisites per source type, distinguishes required from optional, and links directly to the actions that resolve them. A first-class agentless source-creation step collects the source name, endpoint, and credential references as a real prerequisite in the job flow.',
-          'And a deliberate restraint: I did not redesign the whole create-job flow. The existing structure worked; the leverage was in better prerequisite surfacing, source creation, and blocking "Run" until required steps are complete while still allowing preview. Knowing what to leave alone was part of the design.',
-        ],
-      },
-      { figure: 'Readiness model + agentless S3 source-creation flow' },
-      {
-        id: 'validation',
-        callout: {
-          label: 'The validation decision (the part I’m proudest of)',
-          body: [
-            'Users want reassurance their migration worked. But the honest scope of what could be checked was metadata-level completeness — comparing file counts — not connectivity, corruption, or cryptographic checksums.',
-            'The tempting move is to let a green checkmark quietly imply more than that. I designed against it: validation is opt-in and stays visible in the job summary; execution status and validation outcome are decoupled, so a run can complete while validation flags a discrepancy, with neutral language ("Run complete") so success never masquerades as verification; and results are accessible, so "something’s off" comes with somewhere to look.',
-            'This is false-completion design in miniature: the interface is careful never to let "the job ran" be misread as "the data is guaranteed."',
-          ],
-        },
-      },
-      {
-        id: 'why',
-        heading: 'Why this work matters to me',
-        body: [
-          'Enterprise infrastructure UX rarely gets to be flashy. Its job is to keep a competent person from failing at something consequential — moving data across clouds — because a requirement was hidden or a status was overstated. This redesign is my argument that the highest-value design move in these flows is honesty: about what you’ll need before you start, and about what the system actually verified before it tells you you’re done.',
+        // Two more of Grant's screenshots (2026-12-02), side by side, cropped
+        // to the plan panel; their empty lower half fades into the page.
+        figure: 'The same pattern for two other migration types: multicloud from S3-compatible storage (in preview), whose prerequisite is its credentials in Key Vault, and Azure to Azure across tenants.',
+        pair: true,
+        images: [
+          { src: '/work/storage-mover/multicloud-s3.webp', alt: 'Plan your multicloud migration: steps Key vault, Private networking, Source, Target, Project, Migration job. The first, Store S3 (HMAC) credentials in Azure Key Vault, is marked Prerequisite, with numbered steps to create a key vault and add the access key secrets.' },
+          { src: '/work/storage-mover/cross-tenant.webp', alt: 'Plan your Azure to Azure migration: steps Prerequisite, Source, RBAC, Project, Migration job. A Cross-tenant migration card lists what must be true before you start and how to get the partner storage account’s resource ID.' },
         ],
       },
     ],

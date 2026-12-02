@@ -47,7 +47,7 @@ const add = (id, text) => {
 }
 
 add(intro.source, `Homepage introduction (written by Grant, first person): ${intro.text}`)
-add(bio.source, `Homepage bio (written by Grant, first person): ${bio.before}${bio.link}${bio.after}`)
+add(bio.source, `Homepage bio (written by Grant, first person): ${bio.text}`)
 for (const e of experience) {
   add(e.source, [
     `${e.company}, ${e.period} (written by Grant, first person): ${e.description}`,

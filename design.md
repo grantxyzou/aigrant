@@ -44,7 +44,7 @@ Line heights: `1.4` (display) · `1.5` (body) · `22–24px` (experience text)
 | Height | Used by | Fill | Shadow |
 |---|---|---|---|
 | In the page | Case-study callout, live numbers, next-case-study card, GitHub graph, screenshots | `--surface` (`--surface-hover` on hover) | `--elev-card` |
-| Floating | Bio card (the same card on a phone, where it sits in the page's flow under the header), ask bar, chat card and sheet, tooltip | `--surface-float` over a backdrop blur (the chat uses a darker glass so text stays readable) | `--elev-float` |
+| Floating | Bio card (the same card on a phone, where it sits in the page's flow under the header), ask bar, chat card and sheet, tooltip | `--surface-float` over a backdrop blur. The docked chat card uses exactly the bio card's glass (Grant, 2026-12-02: "make it more translucent"); the phone's chat sheet stays dark, because it covers page text | `--elev-float` |
 
 The tokens are in `:root` in `src/App.css`. They are deliberately light (Grant, 2026-12-01: "the cards is a little too heavy"): a card reads as a faint lift off the page, about 3% white with a short soft shadow, not a grey slab. Inside the chat, the header, the conversation and the text box share one fill with no bands or rules between them; the conversation fades out at both ends instead (Grant, 2026-12-01: "Blend"). The lines that remain are not containers: the hairline rules between sections, and the gold bar beside a case study's summary. An input in use gets a brighter fill and a soft glow, not a ring; keyboard focus outlines (`:focus-visible`) stay, because they are how someone without a mouse sees where they are.
 
@@ -163,7 +163,17 @@ Page changes use the browser's View Transitions API (`showPage` in `src/App.jsx`
 
 ## Voice
 
-The homepage speaks as Grant, in the first person: the intro, the bio card, each job's line, the project line and the contact button. The copy came from his `/voice` skill and he approved it (2026-12-02: "voice is good"): plain, low-ego, each line leading with what he did, and the principle said his way ("never imply more certainty than they have"). The chat is the exception: it is an AI guide and always speaks about Grant in the third person.
+The homepage speaks as Grant, in the first person: the intro, the bio card, each job's lines and the project lines. Since 2026-12-02 the words are Grant's own, written on the canvas ("Home · editable design") and proofread there, then carried to the site as written. The intro leads with Azure ("Complex systems need clear state"); the bio is three short paragraphs. The chat is the exception: it is an AI guide and always speaks about Grant in the third person.
+
+---
+
+## The bio card's links
+
+Under "How to reach me", one link per row, each an icon and the handle (Instagram granitez, LinkedIn grantxyzou, Resume, GitHub grantxyzou), in that order, from Grant's canvas (2026-12-02). GitHub comes last because its year of contributions sits right under it, small, filling the card's width (it was a section of its own in the main column). On a desktop window shorter than 820px the four links sit two by two so the card fits under the header, and on any window the card never climbs over the name: it scrolls inside itself instead.
+
+## Play + experiment
+
+The projects section (it was "AI fun times"): each project is one line in Grant's words, then the link to its write-up with its read time, then what it looks like. BPM shows three screens; the LLM vault shows its flower, a motion teaser (`src/VaultFlower.jsx`): still on desktop until pointed at, growing note by note as it scrolls into view on a phone, still with reduced motion. Its write-up is "Coming soon", shown unlinked. The page has no contact button at the end any more; a "read as" lens still ends with its own.
 
 ---
 

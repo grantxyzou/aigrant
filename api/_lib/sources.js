@@ -28,20 +28,8 @@ export const SOURCES = {
         href: '/#work',
     },
     'storage-mover': {
-        label: 'Storage Mover · The problem',
-        href: '/work/azure-storage-mover-s3#problem',
-    },
-    'storage-mover-outcome': {
-        label: 'Storage Mover · The outcome',
+        label: 'Azure Storage Mover · The outcome',
         href: '/work/azure-storage-mover-s3#outcome',
-    },
-    'storage-mover-approach': {
-        label: 'Storage Mover · Approach and key decisions',
-        href: '/work/azure-storage-mover-s3#approach',
-    },
-    'storage-mover-validation': {
-        label: 'Storage Mover · The validation decision',
-        href: '/work/azure-storage-mover-s3#validation',
     },
     'azure-files': {
         label: 'Azure Files · The problem',

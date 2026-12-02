@@ -49,31 +49,6 @@ export default {
         "id": "outcome",
         "label": "The outcome",
         "text": "The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, shipped two months ahead of schedule."
-      },
-      {
-        "id": "problem",
-        "label": "The problem",
-        "text": "Cross-cloud migration is unforgiving at setup time. Storage Mover already handled SMB/NFS scenarios, but extending it to agentless S3-compatible sources meant users had to line up a chain of prerequisites — credential references, permissions, networking, endpoints — before anything could run.\nThe failure mode wasn’t confusion in the moment. It was late discovery: users would get deep into a flow, then hit a requirement they didn’t know existed, and drop off. And a subtler failure sat underneath it — a job could report success while the migration hadn’t actually been verified, leaving users to believe they were done when they weren’t.\nThat second problem is the one I care most about across my work: false completion — when the interface lets someone think a task is finished before it really is."
-      },
-      {
-        "id": "approach",
-        "label": "The approach",
-        "text": "I anchored the redesign on a handful of experience principles:\n- Upfront clarity without hard blocking — prerequisites are visible early, but users can still explore the flow before every requirement is satisfied.\n- One place for \"what’s next\" — no matter where you enter (project, job, endpoint, or agent), a single readiness model shows what’s still missing.\n- Inline guidance, not detours — when you need a dependency, the flow helps you create or select it in context instead of exiling you elsewhere.\n- Honest validation — validate only what can genuinely be validated; don’t imply a check the system can’t actually perform."
-      },
-      {
-        "id": "decisions",
-        "label": "Key design decisions",
-        "text": "A shared four-step mental model applied consistently across every source type, so S3 doesn’t feel like a bolted-on special case: Prerequisites → Source configuration → Target configuration → Migration job execution.\nA readiness / overview area surfaces prerequisites per source type, distinguishes required from optional, and links directly to the actions that resolve them. A first-class agentless source-creation step collects the source name, endpoint, and credential references as a real prerequisite in the job flow.\nAnd a deliberate restraint: I did not redesign the whole create-job flow. The existing structure worked; the leverage was in better prerequisite surfacing, source creation, and blocking \"Run\" until required steps are complete while still allowing preview. Knowing what to leave alone was part of the design."
-      },
-      {
-        "id": "validation",
-        "label": "The validation decision (the part I’m proudest of)",
-        "text": "Users want reassurance their migration worked. But the honest scope of what could be checked was metadata-level completeness — comparing file counts — not connectivity, corruption, or cryptographic checksums.\nThe tempting move is to let a green checkmark quietly imply more than that. I designed against it: validation is opt-in and stays visible in the job summary; execution status and validation outcome are decoupled, so a run can complete while validation flags a discrepancy, with neutral language (\"Run complete\") so success never masquerades as verification; and results are accessible, so \"something’s off\" comes with somewhere to look.\nThis is false-completion design in miniature: the interface is careful never to let \"the job ran\" be misread as \"the data is guaranteed.\""
-      },
-      {
-        "id": "why",
-        "label": "Why this work matters to me",
-        "text": "Enterprise infrastructure UX rarely gets to be flashy. Its job is to keep a competent person from failing at something consequential — moving data across clouds — because a requirement was hidden or a status was overstated. This redesign is my argument that the highest-value design move in these flows is honesty: about what you’ll need before you start, and about what the system actually verified before it tells you you’re done."
       }
     ]
   },
