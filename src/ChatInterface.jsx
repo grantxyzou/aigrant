@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { API_URL, CONTACT_EMAIL } from './config'
+import { API_URL, CONTACT_EMAIL, CONTACT_HREF } from './config'
 import { caseStudies } from './caseStudies'
 import { ASK_EVENT, OPEN_EVENT } from './askGuide'
 
@@ -98,7 +98,7 @@ export default function ChatInterface({ onNavigate } = {}) {
   ]
   const suggestedPrompts = defaultPrompts
   // Where every answer points next
-  const contact = { label: 'Get in touch', href: `mailto:${CONTACT_EMAIL}` }
+  const contact = { label: 'Get in touch', href: CONTACT_HREF }
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -213,7 +213,7 @@ export default function ChatInterface({ onNavigate } = {}) {
       setMessages(prev => [...prev, {
         role: 'assistant',
         plain: true,
-        content: `The AI guide can't be reached right now. The case studies below cover Grant's work, and you can email him at ${CONTACT_EMAIL}.`
+        content: `The AI guide can't be reached right now. You can email Grant at ${CONTACT_EMAIL}.`
       }])
     } finally {
       setIsLoading(false)
