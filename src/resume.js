@@ -56,13 +56,13 @@ export const resume = {
       ],
     },
     {
-      // Title and dates from Grant's 2020 resume. Kept light on purpose (Grant,
-      // 2026-12-02): an intern and a first level, so the line is what he got
-      // from it (mentorship, collaboration, friends) and what he worked on.
+      // Title and dates from Grant's 2020 resume. Kept light on purpose: an
+      // intern and a first level. Grant, 2026-12-02: "my time meeting valuable
+      // people and learning data visualization design."
       title: 'User Experience Designer I',
       where: 'Visier, May 2018 – December 2019 (intern until December 2018)',
       paragraphs: [
-        ['People analytics, and where I learned the craft. Senior designers mentored me while I worked with product and engineering on data visualization and resilience, and the team became friends for life.'],
+        ['People analytics, where I met people I still value and learned data visualization design.'],
       ],
     },
   ],
