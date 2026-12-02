@@ -37,8 +37,9 @@ export const resume = {
   about: intro.text,
   experience: [
     {
-      // The title on record (Grant, 2026-11-30: "Product designer 2").
-      title: 'Product Designer II',
+      // The title on record (Grant, 2026-11-30: "Product designer 2"), with the
+      // lead role beside it (Grant picked this form on 2026-12-02).
+      title: 'Product Designer II · Design lead, Cost Management',
       where: `Microsoft · Azure, ${job('Microsoft · Azure').period}`,
       paragraphs: [
         [work('Azure Storage Mover', 'azure-storage-mover-s3'), '. Own the end-to-end data migration flows, turning 13 data types into one scalable pattern. Funnel research found that most Copilot migration-advisor sessions didn’t finish, so I redesigned the flow around one four-step model: prerequisites, source, target, run. It reached GA in the October 27, 2026 release, and the two migration types that followed, Files-to-Files and cross-tenant, shipped two months ahead of schedule.'],

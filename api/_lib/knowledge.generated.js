@@ -94,6 +94,6 @@ export default {
   },
   "background": {
     "label": "Grant’s background notes (not a page on this site)",
-    "text": "Education: Bachelor of Arts in Interactive Arts and Technology, Simon Fraser University (2019).\n\nJob titles: Product Designer II at Microsoft (Azure) and at Jungle Scout; User Experience Designer I at Visier, after an internship there from May to December 2018."
+    "text": "Education: Bachelor of Arts in Interactive Arts and Technology, Simon Fraser University (2019).\n\nJob titles: Product Designer II at Microsoft (Azure), where he was also the design lead for Microsoft Cost Management, and Product Designer II at Jungle Scout; User Experience Designer I at Visier, after an internship there from May to December 2018."
   }
 }
