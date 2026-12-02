@@ -166,10 +166,10 @@
 .resume-work-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Skills: two columns, one line per item (Grant, 2026-12-02: "two columns
-   single line per item"). Each column is as wide as its longest item; the
-   order in resume.js pairs each long item with a short one, so the two fit
-   side by side. Where the side column is narrower, the type shrinks a little
-   (the 19.4em is the widest pair plus the gap) rather than wrap. */
+   single line per item"), in his order. On screen each column is as wide as
+   its longest item and the type shrinks a little where the side column is
+   narrow (the 20.6em is the two widest items plus the gap), so nothing wraps.
+   The PDF uses two equal columns, exactly as on his board (print rules). */
 .resume-section:has(.resume-skills) { container-type: inline-size; }
 .resume-skills {
   display: grid;
@@ -179,7 +179,7 @@
   padding: 0;
   list-style: none;
   color: var(--r-body);
-  font-size: min(14.5px, calc((100cqi - 16px) / 19.4));
+  font-size: min(14.5px, calc((100cqi - 16px) / 20.6));
   font-weight: 300;
   line-height: 1.35;
 }
@@ -245,7 +245,9 @@
     padding: 0;
   }
   .resume { max-width: none; animation: none !important; }
-  .resume-sheet { column-gap: 14mm; }
+  /* A slightly wider right column than on screen, so the skills sit in two
+     equal columns with every item on one line. */
+  .resume-sheet { column-gap: 12mm; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
   .resume-name { font-size: 38pt; }
   .resume-title { margin-top: 5pt; font-size: 9pt; }
   .resume-contact { margin-top: 5pt; gap: 5pt; font-size: 9pt; }
@@ -257,5 +259,13 @@
   .resume-where { margin-top: 3pt; font-size: 9pt; }
   .resume-text { margin-top: 4.5pt; font-size: 8.9pt; line-height: 1.46; }
   .resume-work-link { font-weight: 600; }
-  .resume-skills { gap: 6pt 13pt; font-size: 8.9pt; }
+  /* Two equal columns, as on Grant's board ("The printed version layout
+     need to look exactly like this"). The type is at most the body size and
+     shrinks just enough for the longest item to fit its column (12.2em is
+     "Prototyping and workshops"). */
+  .resume-skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6pt 12pt;
+    font-size: min(8.9pt, calc((100cqi - 12pt) / 2 / 12.2));
+  }
 }
