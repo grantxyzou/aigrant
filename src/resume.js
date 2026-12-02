@@ -32,8 +32,12 @@ export const resume = {
         'Design Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share.',
         'Own the end-to-end data migration flows in Azure Storage Mover, turning 13 data types into one scalable pattern. Funnel research found that most Copilot migration-advisor sessions didn’t finish, so I redesigned the flow around one four-step model: prerequisites, source, target, run.',
         'The redesigned migration UX reached GA in the October 27, 2026 release. The two migration types that followed, Files-to-Files and cross-tenant, shipped two months ahead of schedule.',
+        'Azure Files: designed the file share as its own top-level Azure resource, where it used to live inside a storage account, with performance and security set per share, faster provisioning and Provisioned v2 SSD billing.',
       ],
-      link: { label: 'Case study: Azure Storage Mover', href: '/work/azure-storage-mover-s3' },
+      links: [
+        { label: 'Case study: Azure Storage Mover', href: '/work/azure-storage-mover-s3' },
+        { label: 'Case study: Azure Files', href: '/work/azure-files' },
+      ],
     },
     {
       company: 'Jungle Scout',
@@ -43,7 +47,7 @@ export const resume = {
         'Interviewed 6 customers, then ran an in-app survey that 216 sellers answered, ranking 7 needs, to focus the first version on the three themes that mattered most.',
         'Facilitated a 60-minute workshop that turned stakeholder interest into ideas around the validated themes, and concept-tested the data visualizations with Amazon sellers.',
       ],
-      link: { label: 'Case study: Advertising Analytics', href: '/work/advertising-analytics' },
+      links: [{ label: 'Case study: Advertising Analytics', href: '/work/advertising-analytics' }],
     },
     {
       company: 'Visier',
@@ -64,7 +68,7 @@ export const resume = {
         'Roughly 5,400 automated tests guard about 720 merged pull requests, and an AI review bot reads every one against written review rules.',
         'Designed "one account, many clubs" and migrated the first club in place, without changing a single record id.',
       ],
-      link: { label: 'Case study: BPM', href: '/work/bpm' },
+      links: [{ label: 'Case study: BPM', href: '/work/bpm' }],
     },
   ],
   education: [

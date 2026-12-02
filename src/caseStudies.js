@@ -181,6 +181,45 @@ export const caseStudies = {
     ],
   },
 
+  'azure-files': {
+    slug: 'azure-files',
+    accent: 'azure',
+    mood: 'tide',
+    navLabel: 'Azure Files',
+    title: 'Azure Files',
+    subtitle: 'Making the file share its own Azure resource',
+    summary:
+      'A file share used to live inside a storage account, next to Blob Storage. I designed the share as its own top-level Azure resource, with performance and security set per share, faster provisioning, and Provisioned v2 SSD billing.',
+    meta: [
+      { label: 'Role', value: 'Product designer' },
+      { label: 'Product', value: 'Azure Files' },
+    ],
+    sections: [
+      {
+        id: 'problem',
+        heading: 'The problem',
+        body: [
+          'Azure Files traditionally shared one resource with Blob Storage: a file share lived inside a storage account. For customers that had three costs:',
+        ],
+        list: [
+          'They had to learn what a storage account is before they could get a share.',
+          'Shares in the same account competed for IOPS and capacity.',
+          'Billing and security applied to the whole account, not to each share.',
+        ],
+      },
+      {
+        id: 'design',
+        heading: 'What I designed',
+        body: ['I designed the share as its own top-level Azure resource, with:'],
+        list: [
+          'Performance and security set per share.',
+          'Faster provisioning.',
+          'Provisioned v2 SSD billing.',
+        ],
+      },
+    ],
+  },
+
   bpm: {
     slug: 'bpm',
     accent: 'gold',

@@ -43,6 +43,14 @@ export const SOURCES = {
         label: 'Storage Mover · The validation decision',
         href: '/work/azure-storage-mover-s3#validation',
     },
+    'azure-files': {
+        label: 'Azure Files · The problem',
+        href: '/work/azure-files#problem',
+    },
+    'azure-files-design': {
+        label: 'Azure Files · What I designed',
+        href: '/work/azure-files#design',
+    },
     'ads-setup': {
         label: 'Advertising Analytics · The setup',
         href: '/work/advertising-analytics#setup',

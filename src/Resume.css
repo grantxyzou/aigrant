@@ -149,9 +149,10 @@
 .resume-points li + li { margin-top: 4px; }
 .resume-points li::marker { color: var(--r-muted); }
 
+.resume-links { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 8px; }
+
 .resume-link {
   display: inline-block;
-  margin-top: 8px;
   color: var(--r-accent);
   font-size: 13px;
   font-weight: 500;
@@ -179,7 +180,7 @@
 }
 
 /* Print, and the PDF made from it: one light page, the content only. */
-@page { size: Letter; margin: 13mm 15mm; }
+@page { size: Letter; margin: 11mm 15mm; }
 
 @media print {
   html:has(.resume-page),
@@ -190,7 +191,7 @@
   html:has(.resume-page) .chat-overlay,
   html:has(.resume-page) .chat-backdrop,
   .resume-actions,
-  .resume-link { display: none !important; }
+  .resume-links { display: none !important; }
 
   .resume-page {
     --r-ink: #111;
@@ -203,16 +204,16 @@
     padding: 0;
   }
   .resume { max-width: none; animation: none !important; }
-  .resume-name { font-size: 26pt; }
+  .resume-name { font-size: 24pt; }
   .resume-title { font-size: 12pt; }
   .resume-contact { margin-top: 8pt; font-size: 8.5pt; }
-  .resume-summary { margin-top: 12pt; font-size: 11pt; line-height: 1.4; }
-  .resume-section { margin-top: 14pt; }
+  .resume-summary { margin-top: 10pt; font-size: 10.5pt; line-height: 1.4; }
+  .resume-section { margin-top: 11pt; }
   .resume-section-title { padding-bottom: 5pt; font-size: 8.5pt; }
-  .resume-entry { grid-template-columns: 30mm minmax(0, 1fr); column-gap: 5mm; padding: 7pt 0; break-inside: avoid; }
+  .resume-entry { grid-template-columns: 30mm minmax(0, 1fr); column-gap: 5mm; padding: 5.5pt 0; break-inside: avoid; }
   .resume-when { font-size: 8.5pt; line-height: 15pt; }
   .resume-company { font-size: 11.5pt; line-height: 15pt; }
   .resume-role { font-size: 10pt; }
-  .resume-points { margin-top: 3pt; padding-left: 12pt; font-size: 9.6pt; line-height: 1.4; }
+  .resume-points { margin-top: 2pt; padding-left: 12pt; font-size: 9.4pt; line-height: 1.38; }
   .resume-points li + li { margin-top: 2pt; }
 }

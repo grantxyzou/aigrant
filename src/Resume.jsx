@@ -18,14 +18,19 @@ function Entry({ entry, onNavigate }) {
             {entry.points.map((point) => <li key={point}>{point}</li>)}
           </ul>
         )}
-        {entry.link && (
-          <a
-            className="resume-link"
-            href={entry.link.href}
-            onClick={(e) => { e.preventDefault(); onNavigate(entry.link.href) }}
-          >
-            {entry.link.label} <span aria-hidden="true">→</span>
-          </a>
+        {entry.links && (
+          <div className="resume-links">
+            {entry.links.map((link) => (
+              <a
+                key={link.href}
+                className="resume-link"
+                href={link.href}
+                onClick={(e) => { e.preventDefault(); onNavigate(link.href) }}
+              >
+                {link.label} <span aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
         )}
       </div>
     </div>

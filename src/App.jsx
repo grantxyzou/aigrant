@@ -90,7 +90,7 @@ const matchRoute = (pathname) => {
 
 // Case studies in the order the homepage lists them; "next" walks this list.
 const CASE_ORDER = [
-  ...experience.map((e) => e.viewWork?.replace('/work/', '')),
+  ...experience.flatMap((e) => e.viewWork.map((href) => href.replace('/work/', ''))),
   ...projects.map((p) => p.caseStudy),
 ].filter((slug) => slug && caseStudies[slug])
 
@@ -489,21 +489,22 @@ export default function App(){
                           >{shownDescription}</div>
                         )
                       })()}
-                      {(exp.viewWork || exp.requestDetails) && (
+                      {(exp.viewWork.length > 0 || exp.requestDetails) && (
                         <div className="experience-links">
-                          {exp.viewWork && (() => {
-                            const cs = caseStudies[exp.viewWork.replace('/work/', '').replace(/\/$/, '')]
+                          {exp.viewWork.map((href) => {
+                            const cs = caseStudies[href.replace('/work/', '').replace(/\/$/, '')]
                             return (
                               <a
-                                href={exp.viewWork}
+                                key={href}
+                                href={href}
                                 className={`experience-view-work accent-${cs?.accent || 'gold'}`}
-                                onClick={(e) => { e.preventDefault(); navigate(exp.viewWork) }}
+                                onClick={(e) => { e.preventDefault(); navigate(href) }}
                               >
                                 {cs?.navLabel || cs?.title || 'Case study'}{' '}
                                 <span className="ew-read">({readMinutes(cs)} min read)</span>
                               </a>
                             )
-                          })()}
+                          })}
                           {exp.requestDetails && (
                             <a
                               className="experience-view-work"

@@ -77,6 +77,22 @@ export default {
       }
     ]
   },
+  "azure-files": {
+    "title": "Azure Files",
+    "navLabel": "Azure Files",
+    "sections": [
+      {
+        "id": "problem",
+        "label": "The problem",
+        "text": "Azure Files traditionally shared one resource with Blob Storage: a file share lived inside a storage account. For customers that had three costs:\n- They had to learn what a storage account is before they could get a share.\n- Shares in the same account competed for IOPS and capacity.\n- Billing and security applied to the whole account, not to each share."
+      },
+      {
+        "id": "design",
+        "label": "What I designed",
+        "text": "I designed the share as its own top-level Azure resource, with:\n- Performance and security set per share.\n- Faster provisioning.\n- Provisioned v2 SSD billing."
+      }
+    ]
+  },
   "bpm": {
     "title": "BPM — a badminton club, run by an app I own end to end",
     "navLabel": "BPM",
