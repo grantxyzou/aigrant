@@ -30,8 +30,8 @@ export const resume = {
       period: job('Microsoft · Azure').period,
       points: [
         'Design Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share.',
-        'Design owner for extending Azure Storage Mover to S3-compatible sources. Redesigned setup around one four-step model and a readiness view that shows each source’s prerequisites up front, so people stop abandoning setup at a requirement they did not know existed.',
-        'Kept validation honest about what the system checks, so "the job ran" is never read as "the data is verified".',
+        'Own the end-to-end data migration flows in Azure Storage Mover, turning 13 data types into one scalable pattern. Funnel research found that most Copilot migration-advisor sessions didn’t finish, so I redesigned the flow around one four-step model: prerequisites, source, target, run.',
+        'The redesigned migration UX reached GA in the October 27, 2026 release. The two migration types that followed, Files-to-Files and cross-tenant, shipped two months ahead of schedule.',
       ],
       link: { label: 'Case study: Azure Storage Mover', href: '/work/azure-storage-mover-s3' },
     },

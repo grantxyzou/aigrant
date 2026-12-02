@@ -112,17 +112,24 @@ export const caseStudies = {
     accent: 'azure',
     mood: 'tide',
     navLabel: 'Azure Storage Mover',
-    title: 'Azure Storage Mover — S3 Redesign',
-    subtitle: "Making cross-cloud migration setup honest about what it can and can't promise",
+    title: 'Azure Storage Mover',
+    subtitle: 'Product designer owning the end-to-end data migration flows: turning 13 data types into a scalable pattern',
     summary:
-      'Extending Azure Storage Mover to migrate from S3-compatible object stores — redesigned around a single readiness model so users stop abandoning setup at hidden prerequisites, and around validation that never overstates what the system actually checked.',
+      'The problem was experience, not capability. The funnel research found that most Copilot migration-advisor sessions didn’t finish. I redesigned the flow around one four-step model: prerequisites, source, target, run.',
     meta: [
-      { label: 'Role', value: 'Design owner (design exploration & brief)' },
+      { label: 'Role', value: 'Product designer, owning the end-to-end data migration flows' },
       { label: 'Product', value: 'Azure Storage Mover' },
       { label: 'Focus', value: 'Agentless S3 / GCS sources · prerequisite clarity · validation semantics' },
     ],
     tags: ['Enterprise UX', 'Agentic Design', 'Cloud Infrastructure', 'Systems Design', 'Copilot / AI'],
     sections: [
+      {
+        id: 'outcome',
+        heading: 'The outcome',
+        body: [
+          'The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, shipped two months ahead of schedule.',
+        ],
+      },
       {
         id: 'problem',
         heading: 'The problem',

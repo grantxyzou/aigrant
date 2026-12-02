@@ -42,9 +42,14 @@ export default {
     ]
   },
   "azure-storage-mover-s3": {
-    "title": "Azure Storage Mover — S3 Redesign",
+    "title": "Azure Storage Mover",
     "navLabel": "Azure Storage Mover",
     "sections": [
+      {
+        "id": "outcome",
+        "label": "The outcome",
+        "text": "The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, shipped two months ahead of schedule."
+      },
       {
         "id": "problem",
         "label": "The problem",

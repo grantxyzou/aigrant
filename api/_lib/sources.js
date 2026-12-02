@@ -31,6 +31,10 @@ export const SOURCES = {
         label: 'Storage Mover · The problem',
         href: '/work/azure-storage-mover-s3#problem',
     },
+    'storage-mover-outcome': {
+        label: 'Storage Mover · The outcome',
+        href: '/work/azure-storage-mover-s3#outcome',
+    },
     'storage-mover-approach': {
         label: 'Storage Mover · Approach and key decisions',
         href: '/work/azure-storage-mover-s3#approach',
