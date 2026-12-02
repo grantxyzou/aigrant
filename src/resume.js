@@ -9,8 +9,8 @@
 // (src/profile.js, src/caseStudies.js), a fact Grant confirmed
 // (api/_lib/facts.json), or his own 2020 resume (the Visier title and dates,
 // the degree's concentration, the achievements). Still unconfirmed and left
-// out: the Jungle Scout job title, tools, a location. His phone number is on
-// the 2020 resume and deliberately not here: this page is public.
+// out: tools and a location. His phone number is on the 2020 resume and
+// deliberately not here: this page is public.
 //
 // A paragraph is a list of pieces: plain text, or { text, href } where the
 // product's name links to its write-up (a full address, so the link also
@@ -47,9 +47,9 @@ export const resume = {
       ],
     },
     {
-      // No title yet: the company stands in for it until Grant confirms one.
-      title: 'Jungle Scout',
-      where: job('Jungle Scout').period,
+      // Grant, 2026-12-02: "Product designer 2".
+      title: 'Product Designer II',
+      where: `Jungle Scout, ${job('Jungle Scout').period}`,
       paragraphs: [
         [work('Advertising Analytics', 'advertising-analytics'), '. Owned it end to end: customer interviews, synthesis, workshops and the spec handed to engineering. It shipped in Q1 2022 as the consumer product’s first net-new feature since 2021. Interviewed 6 customers, then ran an in-app survey that 216 sellers answered, ranking 7 needs, to focus the first version on the three themes that mattered most. Facilitated a 60-minute workshop around the validated themes and concept-tested the data visualizations with Amazon sellers.'],
       ],

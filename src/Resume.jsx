@@ -42,7 +42,7 @@ function Section({ title, children }) {
 }
 
 export default function Resume({ onNavigate, arriving = false }) {
-  const entries = (list) => list.map((entry) => <Entry key={entry.title} entry={entry} onNavigate={onNavigate} />)
+  const entries = (list) => list.map((entry) => <Entry key={`${entry.title} ${entry.where}`} entry={entry} onNavigate={onNavigate} />)
   return (
     <div className={`resume-page${arriving ? ' resume-arrive' : ''}`}>
       <article className="resume">
@@ -69,7 +69,7 @@ export default function Resume({ onNavigate, arriving = false }) {
 
           <div className="resume-main">
             <Section title="Work experience">{entries(resume.experience)}</Section>
-            <Section title="Independent work">{entries(resume.projects)}</Section>
+            <Section title="Projects">{entries(resume.projects)}</Section>
           </div>
 
           <div className="resume-about">
