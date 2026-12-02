@@ -131,6 +131,15 @@ export const caseStudies = {
         ],
       },
       {
+        // Grant's own screenshot (2026-12-02), cropped to the portal; the
+        // signed-in account in the header is covered.
+        figure: 'Get started in the Azure portal: the whole migration path in one row, with the prerequisite first and the steps to meet it inline.',
+        wide: true,
+        images: [
+          { src: '/work/storage-mover/get-started.webp', alt: 'Azure Storage Mover’s Get started page. A row of steps reads On-premises appliance, Source, Target, Project, Migration job; the first step, Register a Storage Mover appliance, is marked Prerequisite and expanded with numbered deploy instructions and a Download VM disk image button.' },
+        ],
+      },
+      {
         id: 'problem',
         heading: 'The problem',
         body: [

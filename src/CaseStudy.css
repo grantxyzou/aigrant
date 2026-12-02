@@ -320,6 +320,9 @@
   border-radius: 10px;
   box-shadow: var(--elev-card); /* tokens: :root in App.css */
 }
+/* One desktop screenshot at the column's full width (Storage Mover). */
+.cs-figure-wide .cs-shot { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+
 .cs-figure-shots .cs-figure-caption {
   display: block;
   margin-top: 12px;
