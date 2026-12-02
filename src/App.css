@@ -2737,6 +2737,15 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     z-index: 60;
   }
   .chat-input-bar.ask-docked.hidden { transform: none; }
+  /* The card is glass now, so the bar under it would show through. Its
+     entrance animation holds its opacity at 1 (so .hidden never faded it),
+     which is why this uses visibility: hidden once the card has grown over
+     it, and back at once when the card closes. */
+  .chat-input-bar.ask-docked { transition: visibility 0s; }
+  html[data-ask] .chat-input-bar.ask-docked {
+    visibility: hidden;
+    transition: visibility 0s linear var(--dur-fast);
+  }
   .chat-input-bar.ask-docked .chat-input-wrapper { max-width: none; }
   .chat-input-bar.ask-docked .chat-input-container { min-height: var(--ask-bar-h); cursor: text; }
   .chat-input-bar.ask-docked .expand-chat-button { display: none; }
@@ -2749,7 +2758,11 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     width: var(--ask-width);
     height: var(--ask-bar-h);
     border-radius: 24px;
-    background: rgba(25, 24, 24, 0.86);
+    /* The same glass as the bio card above it (Grant, 2026-12-02: "make it
+       more translucent"), so the two read as one pair. */
+    background: var(--surface-float);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
     transform: none;
     opacity: 0;
     visibility: hidden;
