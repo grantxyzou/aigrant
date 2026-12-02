@@ -27,7 +27,7 @@ export const experience = [
     company: 'Microsoft · Azure',
     period: '2022 – Present',
     description: 'I design Copilot for Azure: an AI skill for cost management, an agent that guides people through data migration, and the design system the two share.',
-    viewWork: ['/work/azure-storage-mover-s3', '/work/azure-files'],
+    viewWork: ['/work/azure-storage-mover-s3', '/work/azure-files', '/work/microsoft-cost-management'],
     requestDetails: 'Copilot for Azure'
   },
   {

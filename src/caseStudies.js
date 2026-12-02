@@ -220,6 +220,40 @@ export const caseStudies = {
     ],
   },
 
+  'microsoft-cost-management': {
+    slug: 'microsoft-cost-management',
+    accent: 'azure',
+    mood: 'tide',
+    navLabel: 'Microsoft Cost Management',
+    title: 'Microsoft Cost Management',
+    subtitle: 'Product design lead, from 2022 until I joined the Storage team',
+    summary:
+      'I led product design for Microsoft Cost Management and owned design across its cloud cost experiences, including the first version of the cost skill for Copilot in Azure.',
+    meta: [
+      { label: 'Role', value: 'Product design lead' },
+      { label: 'Product', value: 'Microsoft Cost Management' },
+      { label: 'Timeline', value: '2022 until I joined the Storage team' },
+    ],
+    sections: [
+      {
+        id: 'scope',
+        heading: 'What I owned',
+        body: ['During this time I owned design across the cloud cost experiences. Two examples:'],
+        list: [
+          'FinOps Foundation: promoting a cloud framework to standardize cloud operations.',
+          'The first version of the cost skill for Copilot in Azure.',
+        ],
+      },
+      {
+        id: 'copilot-patterns',
+        heading: 'Copilot patterns',
+        body: [
+          'While the cost skill was in development, I was also one of five designers who consolidated the Copilot patterns in Azure and aligned them with Fluent.',
+        ],
+      },
+    ],
+  },
+
   bpm: {
     slug: 'bpm',
     accent: 'gold',

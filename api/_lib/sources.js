@@ -51,6 +51,14 @@ export const SOURCES = {
         label: 'Azure Files · What I designed',
         href: '/work/azure-files#design',
     },
+    'cost-management': {
+        label: 'Microsoft Cost Management · What I owned',
+        href: '/work/microsoft-cost-management#scope',
+    },
+    'cost-management-patterns': {
+        label: 'Microsoft Cost Management · Copilot patterns',
+        href: '/work/microsoft-cost-management#copilot-patterns',
+    },
     'ads-setup': {
         label: 'Advertising Analytics · The setup',
         href: '/work/advertising-analytics#setup',

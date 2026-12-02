@@ -29,14 +29,15 @@ export const resume = {
       role: 'Product designer',
       period: job('Microsoft · Azure').period,
       points: [
-        'Design Copilot for Azure: an AI skill for cost management, an agent that guides data migration, and the design system they share.',
         'Own the end-to-end data migration flows in Azure Storage Mover, turning 13 data types into one scalable pattern. Funnel research found that most Copilot migration-advisor sessions didn’t finish, so I redesigned the flow around one four-step model: prerequisites, source, target, run.',
         'The redesigned migration UX reached GA in the October 27, 2026 release. The two migration types that followed, Files-to-Files and cross-tenant, shipped two months ahead of schedule.',
         'Azure Files: designed the file share as its own top-level Azure resource, where it used to live inside a storage account, with performance and security set per share, faster provisioning and Provisioned v2 SSD billing.',
+        'Product design lead for Microsoft Cost Management, from 2022 until joining the Storage team: owned design across cloud cost experiences, designed the first version of the cost skill for Copilot in Azure, and was one of five designers who consolidated Copilot patterns in Azure and aligned them with Fluent.',
       ],
       links: [
         { label: 'Case study: Azure Storage Mover', href: '/work/azure-storage-mover-s3' },
         { label: 'Case study: Azure Files', href: '/work/azure-files' },
+        { label: 'Case study: Microsoft Cost Management', href: '/work/microsoft-cost-management' },
       ],
     },
     {

@@ -93,6 +93,22 @@ export default {
       }
     ]
   },
+  "microsoft-cost-management": {
+    "title": "Microsoft Cost Management",
+    "navLabel": "Microsoft Cost Management",
+    "sections": [
+      {
+        "id": "scope",
+        "label": "What I owned",
+        "text": "During this time I owned design across the cloud cost experiences. Two examples:\n- FinOps Foundation: promoting a cloud framework to standardize cloud operations.\n- The first version of the cost skill for Copilot in Azure."
+      },
+      {
+        "id": "copilot-patterns",
+        "label": "Copilot patterns",
+        "text": "While the cost skill was in development, I was also one of five designers who consolidated the Copilot patterns in Azure and aligned them with Fluent."
+      }
+    ]
+  },
   "bpm": {
     "title": "BPM — a badminton club, run by an app I own end to end",
     "navLabel": "BPM",
