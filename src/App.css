@@ -375,7 +375,7 @@ body {
   display: flex;
 }
 
-/* Three ways in: By Grant · By AI · Resume, top right (a row of its own on phones) */
+/* Ways in: Grant · Ask AI · Resume, top right on every page */
 .ways-toggle {
   display: flex;
   align-items: center;
@@ -384,19 +384,6 @@ body {
   border-radius: 20px;
   padding: 3px;
 }
-
-/* Says what the three options are. */
-.ways-label {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: rgba(232, 228, 220, 0.3);
-  padding: 0 4px 0 9px;
-  white-space: nowrap;
-}
-
-/* The copy of the switch that sits under the header, phones only. */
-.ways-row-mobile { display: none; }
 
 .ways-option {
   display: inline-flex;
@@ -415,6 +402,22 @@ body {
   cursor: pointer;
   transition: color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
   white-space: nowrap;
+}
+
+.ways-toggle.ways-fixed {
+  position: fixed;
+  top: 20px;
+  right: max(var(--page-padding), calc((100vw - 1212px) / 2));
+  z-index: 120;
+  background: var(--surface-float);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--elev-float);
+}
+
+@media (max-width: 768px) {
+  .ways-toggle.ways-fixed { top: 12px; right: 16px; }
+  .ways-fixed .ways-option { min-height: 40px; padding: 4px 7px; font-size: 11px; letter-spacing: 0; }
 }
 
 .ways-option:hover {
@@ -1248,37 +1251,13 @@ a.dotted-link {
     flex-shrink: 0;
   }
   
-  /* The header keeps only the name and title; the switch moves below it. */
-  .ways-in-header { display: none; }
-
-  .ways-row-mobile {
-    display: flex;
-    width: 100%;
-    margin: 4px 0 12px;
-    padding: 3px;
-  }
-
-  .ways-row-mobile .ways-option {
-    flex: 1;
-    min-height: 44px; /* a comfortable tap */
-    font-size: 12px;
-    padding: 4px 6px;
-  }
-
-  /* The narrowest phones: the three words need every pixel of the row. */
-  @media (max-width: 360px) {
-    .ways-row-mobile .ways-label { padding: 0 2px 0 6px; }
-    .ways-row-mobile .ways-option { font-size: 11px; letter-spacing: 0; padding: 4px 2px; }
-  }
+  /* Phones: the switch stays in the sticky header, beside the name. */
+  .ways-in-header .ways-option { min-height: 40px; padding: 4px 7px; font-size: 11px; letter-spacing: 0; }
 
   .header-title { white-space: nowrap; }
 
-  /* Scrolled: name and title share one line, so the bar stays slim. */
-  .header-sticky.scrolled .header-left {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 8px;
-  }
+  /* Scrolled: the name and title stay stacked (the switch needs the room
+     beside them) and shrink, so the bar stays slim. */
 
   .header-sticky.scrolled .header-name,
   .header-sticky.scrolled .header-ai,

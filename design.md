@@ -14,7 +14,7 @@ Reference for colors, typography, components, and interaction patterns.
 | Muted text | `rgba(255,255,255,0.55–0.80)` | Secondary labels, metadata |
 | Accent orange | `#e8724a` | Interactive elements, CTAs |
 | Accent blue | `#5b8fff` | Links (replaced by mustard for tags) |
-| Mustard yellow | `#c9a84c` | Links, the contact buttons, the active "way in" |
+| Mustard yellow | `#c9a84c` | Links, the contact buttons, the active "way in" (Grant · Ask AI · Resume) |
 | Court green | `#52a850` | Badminton dotted underline |
 | Divider | `#3B3B3C` | Hairline rules between sections. Never an outline around a container (see Surfaces) |
 | Overlay bg | `rgba(255,255,255,0.07–0.08)` | Glass/frost surfaces |
@@ -54,7 +54,7 @@ The tokens are in `:root` in `src/App.css`. They are deliberately light (Grant, 
 
 ```
 NAV (sticky) ──────────────────────────────────────
- Grant Zou · a(i) product designer       [three ways in: By Grant · By AI · Resume]
+ Grant Zou · a(i) product designer       [Grant · Ask AI · Resume]
 
 ┌─── SIDEBAR (fixed/scrolls) ──┬─── MAIN (scrolls) ────────┐
 │ Bio text                      │ About blurb               │
@@ -126,7 +126,7 @@ Wraps any inline text with:
 | Tooltip links | Dotted underline + frost glass tooltip | ✅ Live |
 | Tag rendering | Mustard pills from `exp.tags[]` array | ✅ Live |
 | View work link | Renders from `exp.viewWork` URL | ✅ Wired (no URLs yet) |
-| Three ways in | By Grant · By AI · Resume | ✅ Live |
+| Ways in | Grant · Ask AI · Resume, on every page | ✅ Live |
 | Work entry hover | Subtle left border accent | ⬜ Not built |
 | Page entrance stagger | intro → bio → work entries, 60ms apart | ✅ Live |
 | Link arrow hover | Arrow leans 4px toward where it goes | ✅ Live |
@@ -188,9 +188,9 @@ The projects section (it was "AI fun times"): each project is one line in Grant'
 
 ---
 
-## Three ways in
+## Ways in
 
-Top right on Home (its own row under the header on phones): **three ways in · By Grant · By AI · Resume** (Grant, 2026-12-02). By Grant is this page, in his own words, and is always the one lit. By AI opens the chat on its starter questions, so the AI explains the work on request. Resume opens `/resume`. It replaced the "read as recruiter · collaborator · client" lenses, which swapped in AI-written wording; those, their `?as=` links and `src/perspectives.json` are gone. The label "three ways in" is a first pick; see the session for others.
+**Grant · Ask AI · Resume**, top right on every page (Grant, 2026-12-02: "Grant, Ask AI, Resume", "keep this persistent"). On Home it sits in the sticky header, beside the name on phones too; on case studies and the resume it is pinned top right in the bio card's glass, so it stays while you scroll. Grant opens Home (lit on Home and the write-ups); Ask AI opens the chat on its starter questions; Resume opens `/resume` (lit there). It replaced the "read as recruiter · collaborator · client" lenses, which swapped in AI-written wording; those, their `?as=` links and `src/perspectives.json` are gone. The AI-written story pages keep their own layout.
 
 ---
 

@@ -17,6 +17,12 @@
   font-family: 'IBM Plex Sans', sans-serif;
 }
 
+/* Phones: room at the top for the pinned Grant · Ask AI · Resume switch,
+   so it never sits on the Back and Download PDF row. */
+@media (max-width: 768px) {
+  .resume-page { padding-top: 68px; }
+}
+
 .resume {
   width: 100%;
   max-width: 900px;
