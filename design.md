@@ -172,7 +172,7 @@ Under "How to reach me", one link per row, each an icon and the handle (Instagra
 
 ## Play + experiment
 
-The projects section (it was "AI fun times"): each project is one line in Grant's words, then the link to its write-up with its read time, then what it looks like. BPM shows three screens; the LLM vault shows its flower, a motion teaser (`src/VaultFlower.jsx`): still on desktop until pointed at, growing note by note as it scrolls into view on a phone, still with reduced motion. Its write-up is "Coming soon", shown unlinked. The page has no contact button at the end any more.
+The projects section (it was "AI fun times"): each project is one line in Grant's words, then the link to its write-up with its read time, then what it looks like. BPM shows three screens; the LLM vault shows its flower, a motion teaser (`src/VaultFlower.jsx`): still on desktop until pointed at; on a phone it waits until it is on screen and the scrolling has stopped or slowed, then grows note by note over about three seconds and stays still; still with reduced motion. Its write-up is "Coming soon", shown unlinked. The page has no contact button at the end any more.
 
 ---
 
