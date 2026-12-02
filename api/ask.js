@@ -44,7 +44,6 @@ async function handle(request) {
 
     // Parsed before the model call, so a failure can still answer the question asked.
     const body = await request.json().catch(() => ({}));
-    const role = ['recruiter', 'collaborator', 'client'].includes(body?.role) ? body.role : null;
 
     // Sanitize conversation messages — only allow user/assistant roles, enforce length limits
     const sanitized = sanitizeMessages(body?.messages);
@@ -127,7 +126,6 @@ ${knowledgePrompt}`;
                 // The same on every request, so it is cached: after the first
                 // question it is read from cache at a fraction of the price.
                 { type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } },
-                ...(role ? [{ type: 'text', text: `The visitor is reading as a ${role}. Frame your answer for what a ${role} cares about, keep it tight, and end by pointing them toward relevant work on the site or how to reach Grant.` }] : []),
             ],
             messages: conversationMessages || [{ role: 'user', content: userQuestion }],
         });

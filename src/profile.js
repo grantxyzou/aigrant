@@ -33,8 +33,7 @@ export const bio = {
 // Management and Copilot for Azure), each with a heading and lines. A line is
 // written as pieces: plain text, or { text, href } where the words themselves
 // link to the write-up. A group with `requestDetails` ends in an email link
-// instead. `company` names the whole job: a "read as" lens shows it over its
-// own wording. The plain `description` (what the chat reads) and `viewWork`
+// instead. `company` names the whole job (the chat's knowledge uses it). The plain `description` (what the chat reads) and `viewWork`
 // (the write-ups in page order) are worked out from the groups, so they cannot
 // drift apart.
 const work = [

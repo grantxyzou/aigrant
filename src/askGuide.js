@@ -6,3 +6,11 @@ export const ASK_EVENT = 'guide:ask'
 export function askGuide(text) {
   window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: text }))
 }
+
+// Open the chat without asking anything: it shows its starter questions.
+// The "By AI" option at the top of the page uses it.
+export const OPEN_EVENT = 'guide:open'
+
+export function openGuide() {
+  window.dispatchEvent(new Event(OPEN_EVENT))
+}
