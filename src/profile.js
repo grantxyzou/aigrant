@@ -28,7 +28,7 @@ export const experience = [
     period: '2022 – Present',
     // Three lines, one per product, newest first (the page keeps the line breaks).
     description: [
-      'Storage Mover: I own the end-to-end migration flows, GA in Oct 2026.',
+      'Storage Mover: I own the end-to-end migration flows, GA since Oct 2026.',
       'Azure Files: I designed the file share as its own top-level resource.',
       'Cost Management: I led design, including the first Copilot cost skill.',
     ].join('\n'),

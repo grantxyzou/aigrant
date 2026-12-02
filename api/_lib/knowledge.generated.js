@@ -6,7 +6,7 @@ export default {
   },
   "work-azure": {
     "label": "Work experience · Microsoft Azure",
-    "text": "Microsoft · Azure, 2022 – Present (written by Grant, first person): Storage Mover: I own the end-to-end migration flows, GA in Oct 2026.\nAzure Files: I designed the file share as its own top-level resource.\nCost Management: I led design, including the first Copilot cost skill. More details on Copilot for Azure are available from Grant on request."
+    "text": "Microsoft · Azure, 2022 – Present (written by Grant, first person): Storage Mover: I own the end-to-end migration flows, GA since Oct 2026.\nAzure Files: I designed the file share as its own top-level resource.\nCost Management: I led design, including the first Copilot cost skill. More details on Copilot for Azure are available from Grant on request."
   },
   "work-history": {
     "label": "Work experience · Jungle Scout and Visier",
