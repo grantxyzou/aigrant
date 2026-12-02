@@ -3,8 +3,8 @@
 //
 // Every line here restates something a published page already says
 // (src/profile.js, src/caseStudies.js) or a fact Grant confirmed
-// (api/_lib/facts.json). Nothing new is claimed here: job titles, tools and a
-// location are left out until Grant confirms them.
+// (api/_lib/facts.json). Nothing new is claimed here: the Jungle Scout and
+// Visier job titles, tools and a location are left out until Grant confirms them.
 //
 // Change anything here and the PDF is out of date: `npm run build` fails until
 // `npm run resume:pdf` has been run again (scripts/check-resume-pdf.mjs).
@@ -26,7 +26,8 @@ export const resume = {
   experience: [
     {
       company: 'Microsoft · Azure',
-      role: 'Product designer',
+      // The title on record (Grant, 2026-11-30: "Product designer 2").
+      role: 'Product Designer II',
       period: job('Microsoft · Azure').period,
       points: [
         'Own the end-to-end data migration flows in Azure Storage Mover, turning 13 data types into one scalable pattern. Funnel research found that most Copilot migration-advisor sessions didn’t finish, so I redesigned the flow around one four-step model: prerequisites, source, target, run.',
