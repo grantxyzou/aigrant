@@ -56,23 +56,27 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
   </span>
 )
 
-// Three ways into the work (Grant, 2026-12-02: "By Grant, By AI, Resume"):
-// this page in his own words, the AI guide (the chat opens on its starter
-// questions), or the resume. Rendered twice: in the header on wide screens,
-// and as its own row under the header on phones, where the header has no room.
-const WaysIn = ({ onNavigate, className = '' }) => (
-  <nav className={`ways-toggle ${className}`} aria-label="Three ways in">
-    <span className="ways-label" aria-hidden="true">three ways in</span>
-    <button
-      type="button"
-      className="ways-option active"
-      aria-current="page"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-    >By Grant</button>
-    <button type="button" className="ways-option" onClick={openGuide}>By AI</button>
+// Three ways into the work, on every page (Grant, 2026-12-02: "Grant, Ask
+// AI, Resume" ... "keep this persistent"): his own words (Home and the write-ups),
+// the AI guide (the chat opens on its starter questions), or the resume.
+// On Home it sits in the sticky header; elsewhere it is pinned top right.
+const WaysIn = ({ onNavigate, active, className = '' }) => (
+  <nav className={`ways-toggle ${className}`} aria-label="Ways in">
+    <a
+      href="/"
+      className={`ways-option${active === 'grant' ? ' active' : ''}`}
+      aria-current={active === 'grant' ? 'page' : undefined}
+      onClick={(e) => {
+        e.preventDefault()
+        if (window.location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
+        else onNavigate('/')
+      }}
+    >Grant</a>
+    <button type="button" className="ways-option" onClick={openGuide}>Ask AI</button>
     <a
       href="/resume"
-      className="ways-option"
+      className={`ways-option${active === 'resume' ? ' active' : ''}`}
+      aria-current={active === 'resume' ? 'page' : undefined}
       onClick={(e) => { e.preventDefault(); onNavigate('/resume') }}
     >Resume</a>
   </nav>
@@ -359,6 +363,7 @@ export default function App(){
     return (
       <>
         <div className={`bg-aurora mood-${caseStudies[caseSlug].mood || 'dawn'}`} aria-hidden="true" />
+        <WaysIn onNavigate={navigate} active="grant" className="ways-fixed" />
         <CaseStudy
           data={caseStudies[caseSlug]}
           arriving={arriving}
@@ -384,6 +389,7 @@ export default function App(){
     return (
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
+        <WaysIn onNavigate={navigate} active="resume" className="ways-fixed" />
         <Resume onNavigate={navigate} arriving={arriving} />
         <ChatInterface key="ask" onNavigate={navigate} />
       </>
@@ -435,7 +441,7 @@ export default function App(){
               </div>
             </div>
             <div className="header-right">
-              <WaysIn onNavigate={navigate} className="ways-in-header" />
+              <WaysIn onNavigate={navigate} active="grant" className="ways-in-header" />
             </div>
           </div>
         </div>
@@ -443,9 +449,6 @@ export default function App(){
 
       {/* Scrollable Content */}
       <div className={`responsive-container${arriving ? ' arrive' : ''}`}>
-
-        {/* Phones: the three ways in sit here, under the header */}
-        <WaysIn onNavigate={navigate} className="ways-row-mobile" />
 
         {/* Sidebar */}
         <div className="sidebar">
