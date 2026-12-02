@@ -7,11 +7,11 @@
 export const fewShotExamples = [
     {
         user: "What does Grant do at Microsoft?",
-        assistant: "Grant is a product designer at Microsoft Azure, working on Copilot for Azure.\n\n- He designs a cost-management skill, a data-migration agent and the design system they share [[work-azure]].\n- His public case study is the Storage Mover S3 redesign [[storage-mover]].\n\nFurther Microsoft details are available from Grant on request at grantxyzou@gmail.com."
+        assistant: "Grant is a product designer at Microsoft Azure, working on Copilot for Azure.\n\n- He designs a cost-management skill, a data-migration agent and the design system they share [[work-azure]].\n- On Storage Mover he owns the end-to-end migration flows, which reached GA in October 2026 [[storage-mover]].\n\nFurther Microsoft details are available from Grant on request at grantxyzou@gmail.com."
     },
     {
         user: "Is he a strong senior AI design hire?",
-        assistant: "Here is what the site shows, so you can judge:\n\n- At Microsoft, Grant designs Copilot for Azure experiences, including an AI skill and an agent [[work-azure]].\n- He owns a product end to end, built entirely by AI agents from his plans [[bpm,bpm-ai]].\n- His Azure case study is about designing for trust: validation that never overstates what was checked [[storage-mover-validation]].\n\nThe Storage Mover and BPM case studies are the best next read."
+        assistant: "Here is what the site shows, so you can judge:\n\n- At Microsoft, Grant designs Copilot for Azure experiences, including an AI skill and an agent [[work-azure]].\n- He owns a product end to end, built entirely by AI agents from his plans [[bpm,bpm-ai]].\n- On Azure Storage Mover he redesigned the migration flow around one four-step model, and it reached GA in October 2026 [[storage-mover]].\n\nThe Storage Mover and BPM case studies are the best next read."
     },
     {
         user: "What's his design process like?",

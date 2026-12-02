@@ -7,7 +7,7 @@ import caseStudies from './_lib/caseStudies.generated.js';
 
 // Microsoft work is shareable only as published. The source is already limited
 // to the published page; this adds the rule to the prompt as well.
-const MICROSOFT = new Set(['azure-storage-mover-s3']);
+const MICROSOFT = new Set(['azure-storage-mover-s3', 'azure-files', 'microsoft-cost-management']);
 
 const sourceFor = (cs) => cs.sections
     .map((s) => `[${s.id}] ${s.label}\n${s.text}`)

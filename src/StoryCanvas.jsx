@@ -6,10 +6,10 @@ import { STORY_URL } from './config'
 // Questions the rail offers per case study; each rewrites the whole story.
 const SUGGESTED = {
   'azure-storage-mover-s3': [
-    'Why make validation opt-in instead of automatic?',
-    'What could the system honestly verify?',
-    'How did you avoid false completion?',
-    'Why not redesign the whole flow?',
+    'Why was the problem experience, not capability?',
+    'What is the four-step model?',
+    'How does one pattern cover 13 data types?',
+    'What happened after it shipped?',
   ],
   bpm: [
     'How do you build it without writing code?',

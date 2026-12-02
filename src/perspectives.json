@@ -3,7 +3,7 @@
     "label": "Recruiter",
     "intro": "Product designer at Microsoft Azure, designing Copilot for Azure experiences. Before that, Jungle Scout and Visier; outside work, BPM, a product I own end to end.",
     "workBlurb": {
-      "Microsoft · Azure": "Copilot for Azure: a cost-management skill, a data-migration agent and their shared design system. Public case study: the Storage Mover S3 redesign.",
+      "Microsoft · Azure": "Copilot for Azure: a cost-management skill, a data-migration agent and their shared design system. Write-ups: Storage Mover, Azure Files and Cost Management.",
       "Jungle Scout": "Owned Advertising Analytics end to end: 6 interviews and a 216-person survey to a shipped feature, the first new one since 2021.",
       "Visier": "People analytics: Top-N and 'Others' chart controls that kept large data sets honest, and a mobile-first careers site."
     },
@@ -23,7 +23,7 @@
     "label": "Collaborator",
     "intro": "I design AI experiences: Copilot for Azure at work, and BPM, an app I build by directing AI coding agents. Always up for cross-disciplinary work.",
     "workBlurb": {
-      "Microsoft · Azure": "Copilot-style guidance and agentic flows for Azure, partnering closely with PM and engineering. One readiness model on Storage Mover instead of a bolted-on special case.",
+      "Microsoft · Azure": "Copilot-style guidance and agentic flows for Azure, partnering closely with PM and engineering. One four-step migration model on Storage Mover, across 13 data types.",
       "Jungle Scout": "Ran the whole process: 6 interviews, a FigJam synthesis with my PM, and a 60-minute stakeholder workshop.",
       "Visier": "Early craft foundation: fast iteration, and making system constraints visible instead of blocking people."
     },
@@ -43,7 +43,7 @@
     "label": "Client",
     "intro": "I design complex systems that explain themselves, so your users finish what they start instead of failing silently.",
     "workBlurb": {
-      "Microsoft · Azure": "Setup and migration experiences that surface prerequisites early and never let \"the job ran\" read as \"the data is safe\".",
+      "Microsoft · Azure": "Migration experiences on Azure Storage Mover: one four-step model across 13 data types, at GA since Oct 2026.",
       "Jungle Scout": "Turned dense advertising data into a clear three-tab analytics view that answered sellers' real questions.",
       "Visier": "Made high-stakes people data legible for non-analysts, with the next action obvious."
     },
@@ -52,7 +52,7 @@
       "href": "mailto:grantxyzou@gmail.com?subject=Project%20inquiry"
     },
     "askSeeds": [
-      "How do you keep migrations from silently failing?",
+      "How do you make a complex migration simple?",
       "Can you make our complex data simple?",
       "What does working with you look like?",
       "How do you design for trust?"
