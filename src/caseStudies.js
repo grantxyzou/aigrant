@@ -328,7 +328,7 @@ export const caseStudies = {
         list: [
           'The design system enforces itself. Corner radii, the spacing scale, type sizes, sheet sizes and loading skeletons are checked by automated tests, so drift fails the build instead of waiting for a design review.',
           'The project memory is a living document of decisions and the bugs behind them, so each new agent session starts from what the last one learned.',
-          'An AI review bot reviews every pull request against written review rules, and no change reaches production without passing the full test suite. Roughly 5,400 automated tests guard about 720 merged pull requests.',
+          'An AI review bot reviews every pull request against written review rules, and no change reaches production without passing the full test suite. About 7,500 automated tests guard about 720 merged pull requests.',
           'AI is also in the product: a weekly read of your game, a plain-language verdict on how your racket fits you, and an organiser’s announcement tidied up before it goes out.',
         ],
       },
