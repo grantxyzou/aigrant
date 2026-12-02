@@ -167,6 +167,12 @@ The homepage speaks as Grant, in the first person: the intro, the bio card, each
 
 ---
 
+## The bio card's links
+
+Each link is an icon and a plain name (GitHub, LinkedIn, Resume, Instagram), with no handles or addresses (Grant, 2026-12-02: "only show the social icons and strings"). The handle shows on hover, and the icon and name together are the link. They sit two by two in columns that line up, because four don't fit on one line in the side column or on a 360px phone.
+
+---
+
 ## Work experience and the resume
 
 **Work experience is a list to scan.** One tight row per job: the dates in a mono column on the left (128px), then the company and one line per product. A hairline separates rows; on a phone the dates sit above the company. There are no skill tags (Grant, 2026-12-01: "Take out those tags. Useless."), on the homepage's jobs or its projects.

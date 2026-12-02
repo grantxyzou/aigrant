@@ -112,25 +112,36 @@ const saveScrollMemory = (memory) => {
   try { sessionStorage.setItem('scroll-memory', JSON.stringify(memory)) } catch { /* private mode */ }
 }
 
+// The bio card's links: an icon and a name each, in a row that wraps
+// (Grant, 2026-12-02: "only show the social icons and strings"). The handle
+// shows on hover, and the whole pair is the link.
+const SOCIALS = [
+  { label: 'GitHub', href: 'https://github.com/grantxyzou', handle: 'github.com/grantxyzou', Icon: FaGithub },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/grantxyzou', handle: 'linkedin.com/in/grantxyzou', Icon: FaLinkedinIn },
+  { label: 'Resume', href: '/resume', Icon: FaRegFileAlt },
+  { label: 'Instagram', href: 'https://instagram.com/granitez', handle: '@granitez', Icon: FaInstagram },
+]
+
 const SocialLinks = ({ onNavigate }) => (
-  <>
-    <div className="social-link">
-      <FaInstagram className="social-icon-svg" />
-      <a href="https://instagram.com/granitez" target="_blank" rel="noopener noreferrer" className="social-text">@granitez</a>
-    </div>
-    <div className="social-link">
-      <FaLinkedinIn className="social-icon-svg" />
-      <a href="https://www.linkedin.com/in/grantxyzou" target="_blank" rel="noopener noreferrer" className="social-text">linkedin.com/in/grantxyzou</a>
-    </div>
-    <div className="social-link">
-      <FaGithub className="social-icon-svg" />
-      <a href="https://github.com/grantxyzou" target="_blank" rel="noopener noreferrer" className="social-text">github.com/grantxyzou</a>
-    </div>
-    <div className="social-link">
-      <FaRegFileAlt className="social-icon-svg" />
-      <a href="/resume" className="social-text" onClick={(e) => { e.preventDefault(); onNavigate('/resume') }}>Resume</a>
-    </div>
-  </>
+  <nav className="social-row" aria-label="Elsewhere">
+    {SOCIALS.map(({ label, href, handle, Icon }) => {
+      const external = href.startsWith('http')
+      return (
+        <a
+          key={label}
+          href={href}
+          className="social-chip"
+          title={handle}
+          {...(external
+            ? { target: '_blank', rel: 'noopener noreferrer' }
+            : { onClick: (e) => { e.preventDefault(); onNavigate(href) } })}
+        >
+          <Icon className="social-chip-icon" aria-hidden="true" />
+          <span className="social-chip-label">{label}</span>
+        </a>
+      )
+    })}
+  </nav>
 )
 
 export default function App(){

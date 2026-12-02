@@ -550,53 +550,31 @@ a.dotted-link {
   transform: translateX(-50%) translateY(0);
 }
 
-.social-link {
-  width: 100%;
-  padding: 12px 7px;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 8px;
+.social-row {
+  /* Four don't fit on one line in the side column (nor on a 360px phone),
+     so two by two everywhere, in columns that line up. */
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 2px 28px;
+}
+
+.social-chip {
   display: inline-flex;
-}
-
-.social-link-last {
-}
-
-.social-link-disabled {
-  opacity: 0.3;
-  cursor: default;
-  pointer-events: none;
-}
-
-.social-icon {
-  width: 16px;
-  height: 16px;
-  position: relative;
-}
-
-.social-icon::before {
-  content: '';
-  width: 16px;
-  height: 16px;
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: #E2E1F0;
-}
-
-.social-text {
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
   color: #E2E1F0;
-  font-size: 12px;
-  font-family: 'Schibsted Grotesk', sans-serif;
-  font-weight: 600;
-  line-height: 15.60px;
-  word-wrap: break-word;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
   text-decoration: none;
+  transition: color var(--dur-fast) ease;
 }
 
-.social-text:hover {
-  text-decoration: underline;
-}
+.social-chip-icon { width: 15px; height: 15px; flex: none; opacity: 0.85; }
+.social-chip:hover { color: #fff; }
+.social-chip:hover .social-chip-label { text-decoration: underline; text-underline-offset: 3px; }
+.social-chip:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; border-radius: 4px; }
 
 /* Content */
 .content {
@@ -2668,13 +2646,12 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 }
 
 .sidebar-card .sidebar-bio { padding: 0 0 10px; }
-.sidebar-card .social-link { padding: 10px 0; }
 
 /* Phones: the same card, in the page's flow under the header. */
 @media (max-width: 768px) {
   .sidebar { padding-bottom: 24px; }
   .sidebar-card { padding: 20px 20px 8px; }
-  .sidebar-card .social-link { min-height: 44px; } /* a comfortable tap */
+  .sidebar-card .social-chip { min-height: 44px; } /* a comfortable tap */
 }
 
 /* The chat's empty state: the questions people usually start with. */
