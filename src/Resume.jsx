@@ -69,7 +69,7 @@ export default function Resume({ onNavigate, arriving = false }) {
 
           <div className="resume-main">
             <Section title="Work experience">{entries(resume.experience)}</Section>
-            <Section title="Projects">{entries(resume.projects)}</Section>
+            <Section title="Project">{entries(resume.projects)}</Section>
           </div>
 
           <div className="resume-about">
@@ -80,7 +80,7 @@ export default function Resume({ onNavigate, arriving = false }) {
 
           <div className="resume-side">
             <Section title="Education">{entries(resume.education)}</Section>
-            <Section title="Achievements">{entries(resume.achievements)}</Section>
+            <Section title="Achievement">{entries(resume.achievements)}</Section>
             <Section title="Skills">
               <ul className="resume-skills">
                 {resume.skills.map((skill) => <li key={skill}>{skill}</li>)}
