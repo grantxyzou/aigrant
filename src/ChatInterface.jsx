@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { API_URL, CONTACT_EMAIL } from './config'
 import perspectives from './perspectives.json'
 import { caseStudies } from './caseStudies'
+import { ASK_EVENT } from './askGuide'
 
 // The widths where the page has a left column (the bio card sits on the side,
 // not on top). Must match the "Docked chat" block in App.css and the block at
@@ -155,13 +156,20 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(second) }
   }, [isDocked, isOverlayOpen])
 
-  const sendMessage = async () => {
-    if (!inputValue.trim()) return
+  // `asked` is a question handed over by the page (a "Summarize" pill); with
+  // none, the question is whatever is typed in the input.
+  const sendMessage = async (asked) => {
+    const fromPage = typeof asked === 'string'
+    const text = (fromPage ? asked : inputValue).trim()
+    if (!text) return
+    // One answer at a time: a pill pressed mid-answer just shows the chat.
+    if (isLoading) { setIsOverlayOpen(true); return }
 
-    const userMessage = { role: 'user', content: inputValue }
+    const userMessage = { role: 'user', content: text }
     const updatedMessages = [...messages, userMessage]
     setMessages(updatedMessages)
-    setInputValue('')
+    // A question from the page leaves a half-typed one alone.
+    if (!fromPage) setInputValue('')
     setIsLoading(true)
     setIsOverlayOpen(true)
 
@@ -200,6 +208,16 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
       setIsLoading(false)
     }
   }
+
+  // Questions handed over by the page (askGuide.js). The listener is set once
+  // and always calls the newest sendMessage, which sees the current messages.
+  const sendRef = useRef(sendMessage)
+  useEffect(() => { sendRef.current = sendMessage })
+  useEffect(() => {
+    const onAsk = (e) => sendRef.current(e.detail)
+    window.addEventListener(ASK_EVENT, onAsk)
+    return () => window.removeEventListener(ASK_EVENT, onAsk)
+  }, [])
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -414,7 +432,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
               onFocus={isDocked ? openDockedCard : undefined}
             />
             <button
-              onClick={sendMessage}
+              onClick={() => sendMessage()}
               disabled={isLoading || !inputValue.trim()}
               aria-label="Send message"
             >
@@ -498,7 +516,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
                       return story && (
                         <li className="message-story">
                           <button type="button" className="message-story-link" onClick={() => openSource(story.href)}>
-                            ✦ Go deeper: a {story.name} story for your question →
+                            ✦ Go deeper: {/^[aeiou]/i.test(story.name) ? 'an' : 'a'} {story.name} story for your question →
                           </button>
                         </li>
                       )
@@ -562,7 +580,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
             rows={1}
           />
           <button
-            onClick={sendMessage}
+            onClick={() => sendMessage()}
             disabled={isLoading || !inputValue.trim()}
             aria-label="Send message"
           >
