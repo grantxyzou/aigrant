@@ -82,22 +82,18 @@ export const resume = {
   achievements: [
     { title: 'Azure X Award', where: '2022 and 2024' },
   ],
-  // Grant's list (canvas, 2026-12-02). The last one is his joke: Microsoft
-  // has a lot of Copilots.
+  // Grant's list (canvas, 2026-12-02). "Copilot (all 300+ of them)" is his
+  // joke: Microsoft has a lot of Copilots. Shown in two columns, read in
+  // pairs (left, right): each long item sits beside a short one so both
+  // fit on one line (Resume.css).
   skills: [
-    'Product design',
-    'UX/UI',
-    'Visual design',
-    'User research',
-    'Usability testing',
-    'Prototyping and workshops',
-    'Design systems',
-    'Cloud infrastructure',
-    'AI patterns and guidelines',
+    'Product design', 'UX/UI',
+    'Prototyping and workshops', 'Visual design',
+    'AI patterns and guidelines', 'User research',
+    'Cloud infrastructure', 'Usability testing',
+    'Copilot (all 300+ of them)', 'Design systems',
+    'Claude Code', 'VS Code',
     'Git',
-    'Claude Code',
-    'VS Code',
-    'Copilot (all 300+ of them)',
   ],
 }
 

@@ -165,18 +165,21 @@
 }
 .resume-work-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* Skills flow like words in a line: each one stays whole on its own line
-   and the list wraps between them, never inside one (Grant, 2026-12-02:
-   "avoid 2 lines per item"). Two fixed columns split the longer ones. */
+/* Skills: two columns, one line per item (Grant, 2026-12-02: "two columns
+   single line per item"). Each column is as wide as its longest item; the
+   order in resume.js pairs each long item with a short one, so the two fit
+   side by side. Where the side column is narrower, the type shrinks a little
+   (the 19.4em is the widest pair plus the gap) rather than wrap. */
+.resume-section:has(.resume-skills) { container-type: inline-size; }
 .resume-skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 10px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--r-body);
-  font-size: 14.5px;
+  font-size: min(14.5px, calc((100cqi - 16px) / 19.4));
   font-weight: 300;
   line-height: 1.35;
 }
