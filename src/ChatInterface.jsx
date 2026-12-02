@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { API_URL, CONTACT_EMAIL } from './config'
-import perspectives from './perspectives.json'
 import { caseStudies } from './caseStudies'
-import { ASK_EVENT } from './askGuide'
+import { ASK_EVENT, OPEN_EVENT } from './askGuide'
 
 // The widths where the page has a left column (the bio card sits on the side,
 // not on top). Must match the "Docked chat" block in App.css and the block at
@@ -16,7 +15,7 @@ const DOCK_QUERY = '(min-width: 769px)'
 //    beside it.
 //  - sheet (the phone layout, where the bio card is on top): a bar along the
 //    bottom, centred, and a sheet that slides up.
-export default function ChatInterface({ role = null, onNavigate } = {}) {
+export default function ChatInterface({ onNavigate } = {}) {
   const [messages, setMessages] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -89,10 +88,9 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
     "Walk me through the Storage Mover project",
     "How does he work with engineers and PMs?"
   ]
-  // Seed the prompts to what this role most wants to know
-  const suggestedPrompts = (role && perspectives[role]?.askSeeds) || defaultPrompts
+  const suggestedPrompts = defaultPrompts
   // Where every answer points next
-  const contact = (role && perspectives[role]?.cta) || { label: 'Get in touch', href: `mailto:${CONTACT_EMAIL}` }
+  const contact = { label: 'Get in touch', href: `mailto:${CONTACT_EMAIL}` }
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -178,7 +176,7 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         // Answers go back with their [[id]] markers so the model keeps citing.
-        body: JSON.stringify({ messages: updatedMessages.map(({ role, content }) => ({ role, content })), role })
+        body: JSON.stringify({ messages: updatedMessages.map(({ role, content }) => ({ role, content })) })
       })
 
       const data = await response.json()
@@ -215,8 +213,13 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
   useEffect(() => { sendRef.current = sendMessage })
   useEffect(() => {
     const onAsk = (e) => sendRef.current(e.detail)
+    const onOpen = () => setIsOverlayOpen(true)
     window.addEventListener(ASK_EVENT, onAsk)
-    return () => window.removeEventListener(ASK_EVENT, onAsk)
+    window.addEventListener(OPEN_EVENT, onOpen)
+    return () => {
+      window.removeEventListener(ASK_EVENT, onAsk)
+      window.removeEventListener(OPEN_EVENT, onOpen)
+    }
   }, [])
 
   const handleKeyDown = (e) => {
@@ -287,8 +290,9 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
     if (dragJustEnded.current) { e.stopPropagation(); e.preventDefault() }
   }
 
-  // "Go deeper": an answer that cites a case study can become a story about
-  // it, written for the question that was asked (StoryCanvas, /story/<slug>).
+  // "(AI EXPERIMENT) … Case Study": an answer that cites a case study can
+  // become a story about it, written for the question that was asked
+  // (StoryCanvas, /story/<slug>).
   const storyFor = (message, index) => {
     const slug = message.sources
       ?.map((s) => s.href?.match(/^\/work\/([^#/?]+)/)?.[1])
@@ -516,7 +520,8 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
                       return story && (
                         <li className="message-story">
                           <button type="button" className="message-story-link" onClick={() => openSource(story.href)}>
-                            ✦ Go deeper: {/^[aeiou]/i.test(story.name) ? 'an' : 'a'} {story.name} story for your question →
+                            {/* Grant, 2026-12-02: labelled as the experiment it is, no arrow. */}
+                            ✦ (AI EXPERIMENT) {story.name} Case Study
                           </button>
                         </li>
                       )
@@ -551,18 +556,12 @@ export default function ChatInterface({ role = null, onNavigate } = {}) {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Forward motion — never leave the visitor at a dead end */}
+        {/* Never a dead end: a way to reach Grant once the chat has answered.
+            No list of case studies here (Grant, 2026-12-02: "Do not recommend
+            these"); the answers already link to the pages they cite. */}
         {messages.some(m => m.role === 'assistant') && (
           <div className="chat-forward">
-            <span className="chat-forward-label">Keep going</span>
             <div className="chat-forward-links">
-              {Object.values(caseStudies).map(cs => (
-                <button
-                  key={cs.slug}
-                  className="chat-forward-link"
-                  onClick={() => openSource(`/work/${cs.slug}`)}
-                >{cs.navLabel} →</button>
-              ))}
               <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label} →</a>
             </div>
           </div>

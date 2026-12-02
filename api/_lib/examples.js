@@ -11,7 +11,7 @@ export const fewShotExamples = [
     },
     {
         user: "Is he a strong senior AI design hire?",
-        assistant: "Here is what the site shows, so you can judge:\n\n- At Microsoft, Grant designs Copilot for Azure experiences, including an AI skill and an agent [[work-azure]].\n- He owns a product end to end, built entirely by AI agents from his plans [[bpm,bpm-ai]].\n- On Azure Storage Mover he redesigned the migration flow around one four-step model, and it reached GA in October 2026 [[storage-mover]].\n\nThe Storage Mover and BPM case studies are the best next read."
+        assistant: "Here is what the site shows, so you can judge:\n\n- At Microsoft, Grant designs Copilot for Azure experiences, including an AI skill and an agent [[work-azure]].\n- He owns a product end to end, built entirely by AI agents from his plans [[bpm,bpm-ai]].\n- On Azure Storage Mover he redesigned the migration flow around one four-step model, and it reached GA in October 2026 [[storage-mover]].\n\nTo talk it through, reach Grant at grantxyzou@gmail.com."
     },
     {
         user: "What's his design process like?",

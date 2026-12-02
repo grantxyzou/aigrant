@@ -2,7 +2,6 @@ import './App.css'
 import { useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt } from 'react-icons/fa'
-import perspectives from './perspectives.json'
 import ChatInterface from './ChatInterface'
 import { CONTACT_EMAIL } from './config'
 import CaseStudy from './CaseStudy'
@@ -13,7 +12,7 @@ import Resume from './Resume'
 import { caseStudies } from './caseStudies'
 import { projects } from './projects'
 import { intro, bio, experience } from './profile'
-import { askGuide } from './askGuide'
+import { askGuide, openGuide } from './askGuide'
 
 // The bio's badminton link opens the BPM case study, the same page the BPM
 // project links to. The app itself is invite-only, so a visitor who followed a
@@ -57,22 +56,26 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
   </span>
 )
 
-// The reading-lens switch. Rendered twice: in the header on wide screens, and
-// as its own row under the header on phones, where the header has no room.
-const PerspectiveToggle = ({ perspective, setPerspective, className = '' }) => (
-  <div className={`perspectives-toggle ${className}`} role="group" aria-label="Read this page as">
-    <span className="perspectives-label" aria-hidden="true">read as</span>
-    {['recruiter', 'collaborator', 'client'].map(p => (
-      <button
-        key={p}
-        className={`perspectives-option${perspective === p ? ' active' : ''}`}
-        onClick={() => setPerspective(prev => prev === p ? null : p)}
-        aria-pressed={perspective === p}
-      >
-        {p}
-      </button>
-    ))}
-  </div>
+// Three ways into the work (Grant, 2026-12-02: "By Grant, By AI, Resume"):
+// this page in his own words, the AI guide (the chat opens on its starter
+// questions), or the resume. Rendered twice: in the header on wide screens,
+// and as its own row under the header on phones, where the header has no room.
+const WaysIn = ({ onNavigate, className = '' }) => (
+  <nav className={`ways-toggle ${className}`} aria-label="Three ways in">
+    <span className="ways-label" aria-hidden="true">three ways in</span>
+    <button
+      type="button"
+      className="ways-option active"
+      aria-current="page"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+    >By Grant</button>
+    <button type="button" className="ways-option" onClick={openGuide}>By AI</button>
+    <a
+      href="/resume"
+      className="ways-option"
+      onClick={(e) => { e.preventDefault(); onNavigate('/resume') }}
+    >Resume</a>
+  </nav>
 )
 
 // Which page a path is. Anything unknown is "notfound", so a mistyped address
@@ -159,11 +162,6 @@ export default function App(){
   const [isTyping, setIsTyping] = useState(false)
   const [hasAnimated, setHasAnimated] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
-  const [perspective, setPerspective] = useState(() => {
-    const params = new URLSearchParams(window.location.search)
-    const as = params.get('as')
-    return ['recruiter', 'collaborator', 'client'].includes(as) ? as : null
-  })
   const footerRef = useRef(null)
 
   // Lightweight path-based routing for /work/<slug> case studies (no router dep).
@@ -260,16 +258,6 @@ export default function App(){
   }, [route.kind, route.slug])
 
 
-  // Sync URL param with perspective
-  useEffect(() => {
-    const url = new URL(window.location)
-    if (perspective) {
-      url.searchParams.set('as', perspective)
-    } else {
-      url.searchParams.delete('as')
-    }
-    window.history.replaceState(null, '', perspective ? url : url.pathname)
-  }, [perspective])
 
   const startTypewriter = () => {
     if (hasAnimated) return
@@ -387,7 +375,7 @@ export default function App(){
         />
         {/* The same chat as the homepage. The shared key keeps one chat (and
             its conversation) alive as the reader moves between pages. */}
-        <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
+        <ChatInterface key="ask" onNavigate={navigate} />
       </>
     )
   }
@@ -397,7 +385,7 @@ export default function App(){
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
         <Resume onNavigate={navigate} arriving={arriving} />
-        <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
+        <ChatInterface key="ask" onNavigate={navigate} />
       </>
     )
   }
@@ -420,7 +408,7 @@ export default function App(){
             <a href={`mailto:${CONTACT_EMAIL}`}>Email Grant <span aria-hidden="true">→</span></a>
           </nav>
         </div>
-        <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
+        <ChatInterface key="ask" onNavigate={navigate} />
       </>
     )
   }
@@ -447,7 +435,7 @@ export default function App(){
               </div>
             </div>
             <div className="header-right">
-              <PerspectiveToggle perspective={perspective} setPerspective={setPerspective} className="perspectives-in-header" />
+              <WaysIn onNavigate={navigate} className="ways-in-header" />
             </div>
           </div>
         </div>
@@ -456,8 +444,8 @@ export default function App(){
       {/* Scrollable Content */}
       <div className={`responsive-container${arriving ? ' arrive' : ''}`}>
 
-        {/* Phones: the reading-lens switch sits here, under the header */}
-        <PerspectiveToggle perspective={perspective} setPerspective={setPerspective} className="perspectives-row-mobile" />
+        {/* Phones: the three ways in sit here, under the header */}
+        <WaysIn onNavigate={navigate} className="ways-row-mobile" />
 
         {/* Sidebar */}
         <div className="sidebar">
@@ -488,15 +476,7 @@ export default function App(){
             {/* About Section */}
             <div className="section about-section rise" style={{ '--i': 0 }}>
               <div className="section-content">
-                <div
-                  key={perspective}
-                  className={`about-text${perspective ? ' perspective-fade' : ''}`}
-                >
-                  {perspective
-                    ? perspectives[perspective].intro
-                    : intro.text
-                  }
-                </div>
+                <div className="about-text">{intro.text}</div>
               </div>
             </div>
 
@@ -505,44 +485,13 @@ export default function App(){
               <div className="section-title rise" style={{ '--i': 2 }}>Work experience</div>
               <div className="experience-list">
                 {experience.map((exp, i) => {
-                  const roleBlurb = perspective ? perspectives[perspective]?.workBlurb?.[exp.company] : null
                   const mailto = (what) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Request: ${what} details`)}`
                   return (
                   <div key={i} className="experience-item experience-row rise" style={{ '--i': 3 + i }}>
                     {/* When, on the left: a column of dates the eye runs down. */}
                     <div className="experience-period">{exp.period}</div>
                     <div className="experience-content">
-                      {roleBlurb ? (
-                        // A "read as" lens swaps in its own plain wording, with
-                        // the write-ups as a row of links (its wording has none).
-                        <>
-                          <div className="experience-company">{exp.company}</div>
-                          <div key={perspective} className="experience-description perspective-fade">{roleBlurb}</div>
-                          {(exp.viewWork.length > 0 || exp.requestDetails) && (
-                            <div className="experience-links">
-                              {exp.viewWork.map((href) => {
-                                const cs = caseStudies[href.replace('/work/', '').replace(/\/$/, '')]
-                                return (
-                                  <a
-                                    key={href}
-                                    href={href}
-                                    className={`experience-view-work accent-${cs?.accent || 'gold'}`}
-                                    onClick={(e) => { e.preventDefault(); navigate(href) }}
-                                  >
-                                    {cs?.navLabel || cs?.title || 'Case study'}{' '}
-                                    <span className="ew-read">({readMinutes(cs)} min read)</span>
-                                  </a>
-                                )
-                              })}
-                              {exp.requestDetails && (
-                                <a className="experience-view-work" href={mailto(exp.requestDetails)}>
-                                  {exp.requestDetails}: details on request <span className="ew-read" aria-hidden="true">→</span>
-                                </a>
-                              )}
-                            </div>
-                          )}
-                        </>
-                      ) : exp.groups.map((group) => (
+                      {exp.groups.map((group) => (
                         // Grant's own lines, one group per product area: the
                         // product's name is the link to its write-up, and a pill
                         // beside it asks the chat for the short version.
@@ -642,13 +591,6 @@ export default function App(){
               })}
             </div>
 
-            {/* The forward nudge, under a "read as" lens only: worded for it */}
-            {perspective && (
-              <a key={perspective} className="role-cta perspective-fade" href={perspectives[perspective].cta.href}>
-                {perspectives[perspective].cta.label} <span aria-hidden="true">→</span>
-              </a>
-            )}
-
             {/* Footer */}
             <div className="footer" ref={footerRef}>
               <div className="footer-content">
@@ -664,7 +606,7 @@ export default function App(){
 
       {/* Ask — always available, seeded per active role. It docks under the
           bio card whenever the bio is on the side (see ChatInterface). */}
-      <ChatInterface key="ask" role={perspective} onNavigate={navigate} />
+      <ChatInterface key="ask" onNavigate={navigate} />
     </>
   )
 }

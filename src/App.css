@@ -375,8 +375,8 @@ body {
   display: flex;
 }
 
-/* Perspectives Toggle */
-.perspectives-toggle {
+/* Three ways in: By Grant · By AI · Resume, top right (a row of its own on phones) */
+.ways-toggle {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -385,8 +385,8 @@ body {
   padding: 3px;
 }
 
-/* Says what the three buttons do. */
-.perspectives-label {
+/* Says what the three options are. */
+.ways-label {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -396,15 +396,18 @@ body {
 }
 
 /* The copy of the switch that sits under the header, phones only. */
-.perspectives-row-mobile { display: none; }
+.ways-row-mobile { display: none; }
 
-.perspectives-option {
+.ways-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.04em;
-  text-transform: lowercase;
   color: rgba(232, 228, 220, 0.45);
+  text-decoration: none; /* Resume is a link */
   background: transparent;
   border: none;
   border-radius: 16px;
@@ -414,24 +417,13 @@ body {
   white-space: nowrap;
 }
 
-.perspectives-option:hover {
+.ways-option:hover {
   color: rgba(232, 228, 220, 0.75);
 }
 
-.perspectives-option.active {
+.ways-option.active {
   background: rgba(201, 168, 76, 0.16);
   color: #c9a84c;
-}
-
-/* Crossfade on perspective-driven content */
-/* About text — clean crossfade on perspective switch */
-.perspective-fade {
-  animation: perspectiveCrossfade 0.3s ease forwards;
-}
-
-@keyframes perspectiveCrossfade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
 }
 
 /* Sidebar - Fixed at bottom-left */
@@ -891,41 +883,12 @@ a.dotted-link {
   opacity: 0.75;
 }
 
-/* Role CTA — forward nudge toward contact when a lens is active */
-.role-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  /* The section above already ends with its own space; this evens the gap
-     above the button with the one below it (.footer's margin-top). */
-  margin-top: 0;
-  padding: 12px 20px;
-  border-radius: 8px;
-  background: rgba(201, 168, 76, 0.16);
-  color: #c9a84c;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  letter-spacing: 0.01em;
-  transition: background 0.15s ease;
-  text-wrap: balance; /* a two-line label on phones breaks evenly, no orphaned word */
-}
-.role-cta:hover { background: rgba(201, 168, 76, 0.24); }
-
-/* Chat forward-links — every answer hands the visitor somewhere next */
+/* Chat forward link: once the chat has answered, a way to reach Grant */
 .chat-forward {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px clamp(16px, 4vw, 32px);
-}
-.chat-forward-label {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
 }
 .chat-forward-links {
   display: flex;
@@ -1130,7 +1093,7 @@ a.dotted-link {
 /* The rail's fold button exists for phones only. */
 .story-rail-toggle { display: none; }
 
-/* "Go deeper" under a chat answer that cites a case study */
+/* "(AI EXPERIMENT) … Case Study" under a chat answer that cites a case study */
 .message-story { margin-top: 4px; }
 .message-story-link {
   border: none;
@@ -1286,16 +1249,16 @@ a.dotted-link {
   }
   
   /* The header keeps only the name and title; the switch moves below it. */
-  .perspectives-in-header { display: none; }
+  .ways-in-header { display: none; }
 
-  .perspectives-row-mobile {
+  .ways-row-mobile {
     display: flex;
     width: 100%;
     margin: 4px 0 12px;
     padding: 3px;
   }
 
-  .perspectives-row-mobile .perspectives-option {
+  .ways-row-mobile .ways-option {
     flex: 1;
     min-height: 44px; /* a comfortable tap */
     font-size: 12px;
@@ -1304,8 +1267,8 @@ a.dotted-link {
 
   /* The narrowest phones: the three words need every pixel of the row. */
   @media (max-width: 360px) {
-    .perspectives-row-mobile .perspectives-label { padding: 0 2px 0 6px; }
-    .perspectives-row-mobile .perspectives-option { font-size: 11px; letter-spacing: 0; padding: 4px 2px; }
+    .ways-row-mobile .ways-label { padding: 0 2px 0 6px; }
+    .ways-row-mobile .ways-option { font-size: 11px; letter-spacing: 0; padding: 4px 2px; }
   }
 
   .header-title { white-space: nowrap; }
@@ -2504,7 +2467,7 @@ a.dotted-link {
 
   .experience-view-work + .experience-view-work { margin-top: 0; }
 
-  .perspectives-in-header .perspectives-option { min-height: 36px; }
+  .ways-in-header .ways-option { min-height: 36px; }
 }
 
 /* Page not found */
@@ -2614,11 +2577,10 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 /* Press and hover. Anything you can press gives a little under the finger and
    settles back; cards lift a little under the pointer. */
-.role-cta,
 .cs-contact,
 .cs-next,
 .project-shots,
-.perspectives-option,
+.ways-option,
 .chat-forward-link,
 .prompt-chip,
 .notfound-links a,
@@ -2631,11 +2593,10 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     opacity var(--dur-fast) ease;
 }
 
-.role-cta:active,
 .cs-contact:active,
 .cs-next:active,
 .project-shots:active,
-.perspectives-option:active,
+.ways-option:active,
 .chat-forward-link:active,
 .prompt-chip:active { transform: scale(0.97); }
 
@@ -2643,10 +2604,8 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 .experience-view-work:active { opacity: 0.6; }
 
 @media (hover: hover) {
-  .role-cta:hover { transform: translateY(-1px); }
   /* The arrow on a link leans toward where it goes. */
   .experience-view-work .ew-read[aria-hidden="true"],
-  .role-cta span[aria-hidden="true"],
   .cs-contact span[aria-hidden="true"],
   .cs-next-title span[aria-hidden="true"],
   .notfound-links a span[aria-hidden="true"] {
@@ -2654,7 +2613,6 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     transition: transform var(--dur) var(--ease-spring);
   }
   .experience-view-work:hover .ew-read[aria-hidden="true"],
-  .role-cta:hover span[aria-hidden="true"],
   .cs-contact:hover span[aria-hidden="true"],
   .cs-next:hover .cs-next-title span[aria-hidden="true"],
   .notfound-links a:hover span[aria-hidden="true"] { transform: translateX(4px); }
@@ -2679,9 +2637,6 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 
 
-@media (max-width: 768px) {
-  .role-cta { margin-top: 16px; }
-}
 
 /* The sidebar as a floating glass card: the bio and links lifted off the page,
    in the same frosted material as the tooltip and the Ask bar. */

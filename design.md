@@ -14,7 +14,7 @@ Reference for colors, typography, components, and interaction patterns.
 | Muted text | `rgba(255,255,255,0.55–0.80)` | Secondary labels, metadata |
 | Accent orange | `#e8724a` | Interactive elements, CTAs |
 | Accent blue | `#5b8fff` | Links (replaced by mustard for tags) |
-| Mustard yellow | `#c9a84c` | Links, the contact buttons, the active lens |
+| Mustard yellow | `#c9a84c` | Links, the contact buttons, the active "way in" |
 | Court green | `#52a850` | Badminton dotted underline |
 | Divider | `#3B3B3C` | Hairline rules between sections. Never an outline around a container (see Surfaces) |
 | Overlay bg | `rgba(255,255,255,0.07–0.08)` | Glass/frost surfaces |
@@ -54,7 +54,7 @@ The tokens are in `:root` in `src/App.css`. They are deliberately light (Grant, 
 
 ```
 NAV (sticky) ──────────────────────────────────────
- Grant Zou · a(i) product designer       [read as: recruiter · collaborator · client]
+ Grant Zou · a(i) product designer       [three ways in: By Grant · By AI · Resume]
 
 ┌─── SIDEBAR (fixed/scrolls) ──┬─── MAIN (scrolls) ────────┐
 │ Bio text                      │ About blurb               │
@@ -126,7 +126,7 @@ Wraps any inline text with:
 | Tooltip links | Dotted underline + frost glass tooltip | ✅ Live |
 | Tag rendering | Mustard pills from `exp.tags[]` array | ✅ Live |
 | View work link | Renders from `exp.viewWork` URL | ✅ Wired (no URLs yet) |
-| Perspectives toggle | 3-way “read as” switch | ✅ Live |
+| Three ways in | By Grant · By AI · Resume | ✅ Live |
 | Work entry hover | Subtle left border accent | ⬜ Not built |
 | Page entrance stagger | intro → bio → work entries, 60ms apart | ✅ Live |
 | Link arrow hover | Arrow leans 4px toward where it goes | ✅ Live |
@@ -152,7 +152,6 @@ Wraps any inline text with:
 | Docked chat (every page, wherever the bio card is on the side: 769px and wider) | The ask bar sits at the bottom of the left column, under the bio card on the homepage. Clicking it grows it upward into a chat card, and the bio card rises by the same distance, so the two stay one column. Closing reverses it. In a window too short for both, the bio fades out while the chat is open. The card stays open while pages change beside it. Case studies keep the left column for it: their text starts where the homepage's does | 0.4s |
 | Chat on the phone layout (768px and narrower, bio card on top) | A centred bar along the bottom and the sheet below | — |
 | "a" → "ai" in the header | Only opacity: a plain "a" fades out as a semibold "ai" fades in over it, tied to how far the page has scrolled | follows the scroll |
-| Lens switch (read as …) | Copy crossfades | 0.3s |
 | Footer line | Types once when scrolled into view | — |
 
 Page changes use the browser's View Transitions API (`showPage` in `src/App.jsx`); a browser without it changes the page with no animation.
@@ -173,7 +172,7 @@ Under "How to reach me", one link per row, each an icon and the handle (Instagra
 
 ## Play + experiment
 
-The projects section (it was "AI fun times"): each project is one line in Grant's words, then the link to its write-up with its read time, then what it looks like. BPM shows three screens; the LLM vault shows its flower, a motion teaser (`src/VaultFlower.jsx`): still on desktop until pointed at, growing note by note as it scrolls into view on a phone, still with reduced motion. Its write-up is "Coming soon", shown unlinked. The page has no contact button at the end any more; a "read as" lens still ends with its own.
+The projects section (it was "AI fun times"): each project is one line in Grant's words, then the link to its write-up with its read time, then what it looks like. BPM shows three screens; the LLM vault shows its flower, a motion teaser (`src/VaultFlower.jsx`): still on desktop until pointed at, growing note by note as it scrolls into view on a phone, still with reduced motion. Its write-up is "Coming soon", shown unlinked. The page has no contact button at the end any more.
 
 ---
 
@@ -181,7 +180,7 @@ The projects section (it was "AI fun times"): each project is one line in Grant'
 
 **Work experience is a list to scan.** One tight row per job: the dates in a mono column on the left (128px), then the company and one line per product. A hairline separates rows; on a phone the dates sit above the company. There are no skill tags (Grant, 2026-12-01: "Take out those tags. Useless."), on the homepage's jobs or its projects.
 
-**The words are the links.** A product's name in the line opens its write-up (Grant, 2026-12-02: "Hyper link the body"), so there is no separate row of links. `src/profile.js` writes each line as pieces, plain text or `{ text, href }`, and works out the plain description (what the chat reads) and the list of write-ups from them. The row of links comes back only under a "read as" lens, whose wording is plain text.
+**The words are the links.** A product's name in the line opens its write-up (Grant, 2026-12-02: "Hyper link the body"), so there is no separate row of links. `src/profile.js` writes each line as pieces, plain text or `{ text, href }`, and works out the plain description (what the chat reads) and the list of write-ups from them.
 
 **"Summarize" hands the question to the chat.** Each line that names a write-up has a small gold pill (Grant picked option D, 2026-12-02). Pressing it sends "Summarize the highlights of … in three short points." to the chat card through `askGuide()` in `src/askGuide.js`; the answer is the chat's normal answer, with its sources and its link to the write-up. With a mouse the pill waits in the empty margin under the dates, level with its line: faint when you are on the job, clear on the line you point at or tab to. It is not at the end of the line because there it needs a row of its own on wide screens and the text would jump when it showed. With a finger there is no hover, so the spark alone sits at the end of the line, always visible, with a finger-sized area around it.
 
@@ -189,31 +188,9 @@ The projects section (it was "AI fun times"): each project is one line in Grant'
 
 ---
 
-## Planned: Perspectives Toggle
+## Three ways in
 
-Replaces the current AI on/off toggle.
-
-```
-[ Recruiter · Collaborator · Client ]   ← pill segmented control, top-right
-```
-
-- Selected: filled background + subtle glow
-- Unselected: `opacity: 0.45`
-- URL param: `?as=recruiter` (shareable links)
-- Content: static JSON config → Phase 2: Claude API
-
-Config shape (`src/perspectives.json` — to build):
-```json
-{
-  "recruiter": {
-    "tagline": "...",
-    "highlightTags": ["Enterprise UX", "Copilot / AI", "Systems thinking"],
-    "focusAreas": ["azure", "jungle"]
-  },
-  "collaborator": { ... },
-  "client": { ... }
-}
-```
+Top right on Home (its own row under the header on phones): **three ways in · By Grant · By AI · Resume** (Grant, 2026-12-02). By Grant is this page, in his own words, and is always the one lit. By AI opens the chat on its starter questions, so the AI explains the work on request. Resume opens `/resume`. It replaced the "read as recruiter · collaborator · client" lenses, which swapped in AI-written wording; those, their `?as=` links and `src/perspectives.json` are gone. The label "three ways in" is a first pick; see the session for others.
 
 ---
 

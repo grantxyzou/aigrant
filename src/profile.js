@@ -15,7 +15,7 @@ export const intro = {
 const bioParagraphs = [
   ['Hey, thanks for stopping by.'],
   ['I recently started to dive deep into interesting concepts. From playing ', { text: 'badminton', href: '/work/bpm' }, ' to the physics of stringing rackets. Listening to music to mixing two tracks in a coherent rhythm.'],
-  ['To me knowledge is exciting and design has taught me everything I need to be curious, recognizing patterns, and authentic. Created this space to share my learning.'],
+  ['To me knowledge is exciting and design has taught me everything I need to be curious, quick to spot patterns, and authentic. Created this space to share my learning.'],
 ]
 
 const plain = (pieces) => pieces.map((piece) => (typeof piece === 'string' ? piece : piece.text)).join('')
@@ -33,8 +33,7 @@ export const bio = {
 // Management and Copilot for Azure), each with a heading and lines. A line is
 // written as pieces: plain text, or { text, href } where the words themselves
 // link to the write-up. A group with `requestDetails` ends in an email link
-// instead. `company` names the whole job: a "read as" lens shows it over its
-// own wording. The plain `description` (what the chat reads) and `viewWork`
+// instead. `company` names the whole job (the chat's knowledge uses it). The plain `description` (what the chat reads) and `viewWork`
 // (the write-ups in page order) are worked out from the groups, so they cannot
 // drift apart.
 const work = [
