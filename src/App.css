@@ -421,6 +421,34 @@ body {
   color: rgba(232, 228, 220, 0.75);
 }
 
+/* The resume's download, the menu's last item on /resume only. It opens out
+   from nothing so the menu grows smoothly rather than jumping. */
+.ways-download {
+  color: rgba(232, 228, 220, 0.75);
+  overflow: hidden;
+  animation: ways-download-in var(--dur-slow, 0.4s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ways-download svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ways-download:hover { color: #c9a84c; }
+/* A comfortable tap on a phone: wider than the icon alone. */
+.ways-toggle .ways-download { padding: 4px 11px; }
+@keyframes ways-download-in {
+  from { max-width: 0; padding-left: 0; padding-right: 0; opacity: 0; }
+  to { max-width: 48px; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ways-download { animation: none; }
+}
+
 .ways-option.active,
 html[data-chat] .ways-ask {
   background: rgba(201, 168, 76, 0.16);
