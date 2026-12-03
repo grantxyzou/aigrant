@@ -1,8 +1,8 @@
 import './Resume.css'
-import { resume, RESUME_PDF } from './resume.js'
+import { resume } from './resume.js'
 
 // The resume as a page. Its print styles (Resume.css) turn the same markup
-// into the one-page light PDF that the Download button serves, so the page and
+// into the one-page light PDF that the menu's download icon serves, so the page and
 // the file cannot say different things.
 //
 // The layout is Grant's own resume format: name and contact across the top,
@@ -46,15 +46,6 @@ export default function Resume({ onNavigate, arriving = false }) {
   return (
     <div className={`resume-page${arriving ? ' resume-arrive' : ''}`}>
       <article className="resume">
-        <nav className="resume-actions" aria-label="Resume">
-          <a className="resume-back" href="/" onClick={(e) => { e.preventDefault(); onNavigate('/') }}>
-            <span aria-hidden="true">←</span> Back
-          </a>
-          <a className="resume-download" href={RESUME_PDF} download="Grant-Zou-Resume.pdf">
-            Download PDF <span aria-hidden="true">↓</span>
-          </a>
-        </nav>
-
         <div className="resume-sheet">
           <header className="resume-header">
             <h1 className="resume-name">{resume.name}</h1>

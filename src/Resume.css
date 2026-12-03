@@ -17,9 +17,8 @@
   font-family: 'IBM Plex Sans', sans-serif;
 }
 
-/* Room at the top for the pinned Home · AI · Resume switch (App.css),
-   so it never sits on the Back and Download PDF row: the switch's top plus
-   its height and a gap. */
+/* Room at the top for the pinned Home · AI · Resume menu (App.css), so it
+   never sits on the name: the menu's top plus its height and a gap. */
 @media screen {
   .resume-page { padding-top: calc(clamp(16px, 3vw, 40px) + 56px); }
 }
@@ -30,39 +29,6 @@
   container-type: inline-size;
   color: var(--r-body);
 }
-
-.resume-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 40px;
-}
-
-.resume-back {
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-}
-.resume-back:hover { color: var(--r-ink); }
-
-.resume-download {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 8px;
-  background: rgba(201, 168, 76, 0.16);
-  color: var(--r-accent);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring);
-}
-.resume-download:hover { background: rgba(201, 168, 76, 0.24); }
-.resume-download:active { transform: scale(0.97); }
 
 /* The sheet. Grant's own resume format: name and contact across the top, work
    in the wide left column, and a narrow right column for about, education,
@@ -216,10 +182,6 @@
   }
 }
 
-@media (max-width: 600px) {
-  .resume-actions { margin-bottom: 28px; }
-}
-
 /* Print, and the PDF made from it: one light page, the content only. */
 @page { size: Letter; margin: 11mm 15mm 9mm; }
 
@@ -231,8 +193,7 @@
   html:has(.resume-page) .chat-input-bar,
   html:has(.resume-page) .chat-overlay,
   html:has(.resume-page) .chat-backdrop,
-  html:has(.resume-page) .ways-toggle,
-  .resume-actions { display: none !important; }
+  html:has(.resume-page) .ways-toggle { display: none !important; }
 
   .resume-page {
     --r-ink: #2b2b2b;

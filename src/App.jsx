@@ -1,14 +1,15 @@
 import './App.css'
 import { useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
-import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt } from 'react-icons/fa'
+import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt, FaRegEnvelope } from 'react-icons/fa'
 import ChatInterface from './ChatInterface'
-import { CONTACT_HREF } from './config'
+import { CONTACT_EMAIL, CONTACT_HREF } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
 import GitHubActivity from './GitHubActivity'
 import VaultFlower from './VaultFlower'
 import Resume from './Resume'
+import { RESUME_PDF } from './resume.js'
 import { caseStudies } from './caseStudies'
 import { projects } from './projects'
 import { intro, bio, experience } from './profile'
@@ -62,6 +63,10 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
 // Pinned top right in the same spot on every page ("the top nav bar on the
 // right should not move"). The page's own item is lit; AI lights up as
 // well while the chat is open (html[data-chat], set by ChatInterface).
+// On the resume, a download icon joins the end (Grant, 2026-12-03: "after
+// clicking on resume the download link show up beside it as part of the
+// nav", option 1 of four mock-ups); it replaced the page's own Back and
+// Download PDF row.
 const WaysIn = ({ onNavigate, active }) => (
   <nav className="ways-toggle" aria-label="Main navigation">
     <a
@@ -81,6 +86,17 @@ const WaysIn = ({ onNavigate, active }) => (
       aria-current={active === 'resume' ? 'page' : undefined}
       onClick={(e) => { e.preventDefault(); onNavigate('/resume') }}
     >Resume</a>
+    {active === 'resume' && (
+      <a
+        className="ways-option ways-download"
+        href={RESUME_PDF}
+        download="Grant-Zou-Resume.pdf"
+        aria-label="Download resume (PDF)"
+        title="Download PDF"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></svg>
+      </a>
+    )}
   </nav>
 )
 
@@ -124,7 +140,10 @@ const saveScrollMemory = (memory) => {
 // The bio card's links, under "How to reach me": an icon and the handle each,
 // one per row, in Grant's order (canvas, 2026-12-02). GitHub comes last so its
 // year of contributions can sit right under it.
+// Email first: it is the one a recruiter wants (a review, 2026-12-03: the
+// site had no standalone email link).
 const SOCIALS = [
+  { label: CONTACT_EMAIL, href: CONTACT_HREF, name: 'Email', Icon: FaRegEnvelope },
   { label: 'granitez', href: 'https://instagram.com/granitez', name: 'Instagram', Icon: FaInstagram },
   { label: 'grantxyzou', href: 'https://www.linkedin.com/in/grantxyzou', name: 'LinkedIn', Icon: FaLinkedinIn },
   { label: 'Resume', href: '/resume', name: 'Resume', Icon: FaRegFileAlt },
@@ -136,6 +155,7 @@ const SocialLinks = ({ onNavigate }) => (
     <p id="reach-me" className="social-title">How to reach me</p>
     {SOCIALS.map(({ label, href, name, Icon }) => {
       const external = href.startsWith('http')
+      const mail = href.startsWith('mailto:')
       return (
         <a
           key={name}
@@ -144,7 +164,7 @@ const SocialLinks = ({ onNavigate }) => (
           aria-label={label === name ? undefined : `${name}: ${label}`}
           {...(external
             ? { target: '_blank', rel: 'noopener noreferrer' }
-            : { onClick: (e) => { e.preventDefault(); onNavigate(href) } })}
+            : mail ? {} : { onClick: (e) => { e.preventDefault(); onNavigate(href) } })}
         >
           <Icon className="social-chip-icon" aria-hidden="true" />
           <span className="social-chip-label">{label}</span>
