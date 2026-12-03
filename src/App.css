@@ -375,7 +375,7 @@ body {
   display: flex;
 }
 
-/* Ways in: Grant · Ask AI · Resume, top right on every page */
+/* Navigation: Home · AI · Resume, top right on every page */
 
 .ways-option {
   display: inline-flex;
@@ -1222,8 +1222,10 @@ a.dotted-link {
 
 /* Mobile Responsive Styles */
 @media (max-width: 768px) {
+  /* Room between the name and the bio card (Grant, 2026-12-03: "this part
+     looks tight" at 12px). */
   .header-container {
-    padding-bottom: 12px;
+    padding-bottom: 28px;
   }
   
   .header-inner {

@@ -49,10 +49,7 @@ const add = (id, text) => {
 add(intro.source, `Homepage introduction (written by Grant, first person): ${intro.text}`)
 add(bio.source, `Homepage bio (written by Grant, first person): ${bio.text}`)
 for (const e of experience) {
-  add(e.source, [
-    `${e.company}, ${e.period} (written by Grant, first person): ${e.description}`,
-    e.requestDetails ? `More details on ${e.requestDetails} are available from Grant on request.` : null,
-  ].filter(Boolean).join(' '))
+  add(e.source, `${e.company}, ${e.period} (written by Grant, first person): ${e.description}`)
 }
 
 for (const [slug, cs] of Object.entries(caseStudies)) {

@@ -32,8 +32,7 @@ export const bio = {
 // A job is one or more groups (Microsoft has three: Azure Storage, Cost
 // Management and Copilot for Azure), each with a heading and lines. A line is
 // written as pieces: plain text, or { text, href } where the words themselves
-// link to the write-up. A group with `requestDetails` ends in an email link
-// instead. `company` names the whole job (the chat's knowledge uses it). The plain `description` (what the chat reads) and `viewWork`
+// link to the write-up. `company` names the whole job (the chat's knowledge uses it). The plain `description` (what the chat reads) and `viewWork`
 // (the write-ups in page order) are worked out from the groups, so they cannot
 // drift apart.
 const work = [
@@ -55,7 +54,13 @@ const work = [
           [{ text: 'Cost Management', href: '/work/microsoft-cost-management' }, ': I led design, including the first Copilot cost skill.'],
         ],
       },
-      { name: 'Microsoft · Copilot for Azure', lines: [], requestDetails: 'Copilot for Azure' },
+      {
+        // Grant, 2026-12-03: a simplified version of the resume's line.
+        name: 'Microsoft · Copilot for Azure',
+        lines: [
+          ['I was one of five designers who unified Copilot patterns across Azure and aligned them with Microsoft Fluent.'],
+        ],
+      },
     ],
   },
   {
@@ -89,6 +94,5 @@ export const experience = work.map((job) => ({
     .filter((g) => g.lines.length)
     .map((g) => [job.groups.length > 1 ? `${g.name}:` : null, ...g.lines.map(plain)].filter(Boolean).join('\n'))
     .join('\n'),
-  requestDetails: job.groups.map((g) => g.requestDetails).filter(Boolean).join(', ') || null,
   viewWork: job.groups.flatMap((g) => g.lines.flat()).filter((piece) => typeof piece !== 'string').map((piece) => piece.href),
 }))
