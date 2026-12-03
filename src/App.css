@@ -375,7 +375,7 @@ body {
   display: flex;
 }
 
-/* Ways in: Grant · Ask AI · Resume, top right on every page */
+/* Navigation: Home · AI · Resume, top right on every page */
 
 .ways-option {
   display: inline-flex;

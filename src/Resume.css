@@ -17,7 +17,7 @@
   font-family: 'IBM Plex Sans', sans-serif;
 }
 
-/* Room at the top for the pinned Grant · Ask AI · Resume switch (App.css),
+/* Room at the top for the pinned Home · AI · Resume switch (App.css),
    so it never sits on the Back and Download PDF row: the switch's top plus
    its height and a gap. */
 @media screen {

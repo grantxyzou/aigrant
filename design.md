@@ -14,7 +14,7 @@ Reference for colors, typography, components, and interaction patterns.
 | Muted text | `rgba(255,255,255,0.55–0.80)` | Secondary labels, metadata |
 | Accent orange | `#e8724a` | Interactive elements, CTAs |
 | Accent blue | `#5b8fff` | Links (replaced by mustard for tags) |
-| Mustard yellow | `#c9a84c` | Links, the contact buttons, the active "way in" (Grant · Ask AI · Resume) |
+| Mustard yellow | `#c9a84c` | Links, the contact buttons, the active navigation item (Home · AI · Resume) |
 | Court green | `#52a850` | Badminton dotted underline |
 | Divider | `#3B3B3C` | Hairline rules between sections. Never an outline around a container (see Surfaces) |
 | Overlay bg | `rgba(255,255,255,0.07–0.08)` | Glass/frost surfaces |
@@ -54,7 +54,7 @@ The tokens are in `:root` in `src/App.css`. They are deliberately light (Grant, 
 
 ```
 NAV (sticky) ──────────────────────────────────────
- Grant Zou · a(i) product designer       [Grant · Ask AI · Resume]
+ Grant Zou · a(i) product designer       [Home · AI · Resume]
 
 ┌─── SIDEBAR (fixed/scrolls) ──┬─── MAIN (scrolls) ────────┐
 │ Bio text                      │ About blurb               │
@@ -126,7 +126,7 @@ Wraps any inline text with:
 | Tooltip links | Dotted underline + frost glass tooltip | ✅ Live |
 | Tag rendering | Mustard pills from `exp.tags[]` array | ✅ Live |
 | View work link | Renders from `exp.viewWork` URL | ✅ Wired (no URLs yet) |
-| Ways in | Grant · Ask AI · Resume, on every page | ✅ Live |
+| Navigation | Home · AI · Resume, on every page | ✅ Live |
 | Work entry hover | Subtle left border accent | ⬜ Not built |
 | Page entrance stagger | intro → bio → work entries, 60ms apart | ✅ Live |
 | Link arrow hover | Arrow leans 4px toward where it goes | ✅ Live |
@@ -188,9 +188,9 @@ The projects section (it was "AI fun times"): each project is one line in Grant'
 
 ---
 
-## Ways in
+## Navigation
 
-**Grant · Ask AI · Resume**, pinned top right in the same spot on every page (Grant, 2026-12-02: "Grant, Ask AI, Resume", "keep this persistent", "should not move in position"): level with the top of the name on Home, in the bio card's glass, and it never moves as you scroll or change pages. The page's own item is lit (Grant on Home and the write-ups, Resume on `/resume`); Ask AI opens the chat and lights up beside it while the chat is open (`html[data-chat]`, set by the chat). The resume leaves room at its top so the switch never sits on Back and Download PDF, and print leaves the switch out of the PDF. It replaced the "read as recruiter · collaborator · client" lenses; those, their `?as=` links and `src/perspectives.json` are gone. The AI-written story pages keep their own layout.
+**Home · AI · Resume**, pinned top right in the same spot on every page (Grant, 2026-12-02: "keep this persistent", "should not move in position"; 2026-12-03: "Home, AI, Resume", renamed from Grant · Ask AI · Resume): level with the top of the name on Home, in the bio card's glass, and it never moves as you scroll or change pages. The page's own item is lit (Home on Home and the write-ups, Resume on `/resume`); AI opens the chat and lights up beside it while the chat is open (`html[data-chat]`, set by the chat). The resume leaves room at its top so the switch never sits on Back and Download PDF, and print leaves the switch out of the PDF. It replaced the "read as recruiter · collaborator · client" lenses; those, their `?as=` links and `src/perspectives.json` are gone. The AI-written story pages keep their own layout.
 
 ---
 

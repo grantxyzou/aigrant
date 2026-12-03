@@ -56,25 +56,25 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
   </span>
 )
 
-// Three ways into the work, on every page (Grant, 2026-12-02: "Grant, Ask
-// AI, Resume" ... "keep this persistent"): his own words (Home and the write-ups),
-// the AI guide (the chat opens on its starter questions), or the resume.
+// The site's navigation, on every page (Grant, 2026-12-02: "keep this
+// persistent"; 2026-12-03: "Home, AI, Resume"): Home (and the write-ups), the
+// AI guide (the chat opens on its starter questions), or the resume.
 // Pinned top right in the same spot on every page ("the top nav bar on the
-// right should not move"). The page's own item is lit; Ask AI lights up as
+// right should not move"). The page's own item is lit; AI lights up as
 // well while the chat is open (html[data-chat], set by ChatInterface).
 const WaysIn = ({ onNavigate, active }) => (
-  <nav className="ways-toggle" aria-label="Ways in">
+  <nav className="ways-toggle" aria-label="Main navigation">
     <a
       href="/"
-      className={`ways-option${active === 'grant' ? ' active' : ''}`}
-      aria-current={active === 'grant' ? 'page' : undefined}
+      className={`ways-option${active === 'home' ? ' active' : ''}`}
+      aria-current={active === 'home' ? 'page' : undefined}
       onClick={(e) => {
         e.preventDefault()
         if (window.location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
         else onNavigate('/')
       }}
-    >Grant</a>
-    <button type="button" className="ways-option ways-ask" onClick={openGuide}>Ask AI</button>
+    >Home</a>
+    <button type="button" className="ways-option ways-ask" aria-label="Ask AI" onClick={openGuide}>AI</button>
     <a
       href="/resume"
       className={`ways-option${active === 'resume' ? ' active' : ''}`}
@@ -365,7 +365,7 @@ export default function App(){
     return (
       <>
         <div className={`bg-aurora mood-${caseStudies[caseSlug].mood || 'dawn'}`} aria-hidden="true" />
-        <WaysIn onNavigate={navigate} active="grant" />
+        <WaysIn onNavigate={navigate} active="home" />
         <CaseStudy
           data={caseStudies[caseSlug]}
           arriving={arriving}
@@ -445,7 +445,7 @@ export default function App(){
           </div>
         </div>
       </header>
-      <WaysIn onNavigate={navigate} active="grant" />
+      <WaysIn onNavigate={navigate} active="home" />
 
       {/* Scrollable Content */}
       <div className={`responsive-container${arriving ? ' arrive' : ''}`}>

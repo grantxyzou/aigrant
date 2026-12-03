@@ -49,7 +49,7 @@ export default function ChatInterface({ onNavigate } = {}) {
     wasDocked.current = isDocked
   }, [isDocked])
 
-  // Open in any form: the page lights up "Ask AI" in the top-right switch.
+  // Open in any form: the page lights up "AI" in the top-right switch.
   useEffect(() => {
     const root = document.documentElement
     if (isOverlayOpen) root.dataset.chat = 'open'
