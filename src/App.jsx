@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt } from 'react-icons/fa'
 import ChatInterface from './ChatInterface'
-import { CONTACT_EMAIL, CONTACT_HREF } from './config'
+import { CONTACT_HREF } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
 import GitHubActivity from './GitHubActivity'
@@ -488,7 +488,6 @@ export default function App(){
               <div className="section-title rise" style={{ '--i': 2 }}>Work experience</div>
               <div className="experience-list">
                 {experience.map((exp, i) => {
-                  const mailto = (what) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Request: ${what} details`)}`
                   return (
                   <div key={i} className="experience-item experience-row rise" style={{ '--i': 3 + i }}>
                     {/* When, on the left: a column of dates the eye runs down. */}
@@ -533,13 +532,6 @@ export default function App(){
                                   </span>
                                 )
                               })}
-                            </div>
-                          )}
-                          {group.requestDetails && (
-                            <div className="experience-links">
-                              <a className="experience-view-work" href={mailto(group.requestDetails)}>
-                                {group.requestDetails}: details on request <span className="ew-read" aria-hidden="true">→</span>
-                              </a>
                             </div>
                           )}
                         </div>
