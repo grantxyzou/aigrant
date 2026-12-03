@@ -168,7 +168,7 @@ The homepage speaks as Grant, in the first person: the intro, the bio card, each
 
 ## The bio card's links
 
-Under "How to reach me", one link per row, each an icon and the handle (Instagram granitez, LinkedIn grantxyzou, Resume, GitHub grantxyzou), in that order, from Grant's canvas (2026-12-02). GitHub comes last because its year of contributions sits right under it, small, filling the card's width (it was a section of its own in the main column). On a desktop window shorter than 820px the four links sit two by two so the card fits under the header, and on any window the card never climbs over the name: it scrolls inside itself instead.
+Under "How to reach me", one link per row, each an icon and the handle (email grantxyzou@gmail.com, Instagram granitez, LinkedIn grantxyzou, Resume, GitHub grantxyzou), in that order, from Grant's canvas (2026-12-02); the email came first on 2026-12-03, after a review found the site had no standalone email link. GitHub comes last because its year of contributions sits right under it, small, filling the card's width (it was a section of its own in the main column). On a desktop window shorter than 820px the email takes its own row and the other four links sit two by two so the card fits under the header, and on any window the card never climbs over the name: it scrolls inside itself instead.
 
 ## Play + experiment
 

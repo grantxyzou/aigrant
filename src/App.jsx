@@ -1,9 +1,9 @@
 import './App.css'
 import { useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
-import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt } from 'react-icons/fa'
+import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt, FaRegEnvelope } from 'react-icons/fa'
 import ChatInterface from './ChatInterface'
-import { CONTACT_HREF } from './config'
+import { CONTACT_EMAIL, CONTACT_HREF } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
 import GitHubActivity from './GitHubActivity'
@@ -140,7 +140,10 @@ const saveScrollMemory = (memory) => {
 // The bio card's links, under "How to reach me": an icon and the handle each,
 // one per row, in Grant's order (canvas, 2026-12-02). GitHub comes last so its
 // year of contributions can sit right under it.
+// Email first: it is the one a recruiter wants (a review, 2026-12-03: the
+// site had no standalone email link).
 const SOCIALS = [
+  { label: CONTACT_EMAIL, href: CONTACT_HREF, name: 'Email', Icon: FaRegEnvelope },
   { label: 'granitez', href: 'https://instagram.com/granitez', name: 'Instagram', Icon: FaInstagram },
   { label: 'grantxyzou', href: 'https://www.linkedin.com/in/grantxyzou', name: 'LinkedIn', Icon: FaLinkedinIn },
   { label: 'Resume', href: '/resume', name: 'Resume', Icon: FaRegFileAlt },
@@ -152,6 +155,7 @@ const SocialLinks = ({ onNavigate }) => (
     <p id="reach-me" className="social-title">How to reach me</p>
     {SOCIALS.map(({ label, href, name, Icon }) => {
       const external = href.startsWith('http')
+      const mail = href.startsWith('mailto:')
       return (
         <a
           key={name}
@@ -160,7 +164,7 @@ const SocialLinks = ({ onNavigate }) => (
           aria-label={label === name ? undefined : `${name}: ${label}`}
           {...(external
             ? { target: '_blank', rel: 'noopener noreferrer' }
-            : { onClick: (e) => { e.preventDefault(); onNavigate(href) } })}
+            : mail ? {} : { onClick: (e) => { e.preventDefault(); onNavigate(href) } })}
         >
           <Icon className="social-chip-icon" aria-hidden="true" />
           <span className="social-chip-label">{label}</span>
