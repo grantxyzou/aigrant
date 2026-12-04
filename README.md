@@ -26,7 +26,7 @@ Live: [grantzou.com](https://grantzou.com)
 | Vercel project `aigrant` | Hosts the site and runs `/api/*`. Settings → Environment Variables holds the keys |
 | Anthropic API | Claude Opus 5.5 for the chat and the story canvas — key in `ANTHROPIC_API_KEY` |
 | Vercel Web Analytics | Page views on every page (mounted in `src/main.jsx`). Vercel → aigrant → Analytics |
-| Upstash for Redis (Vercel → aigrant → Storage) | The questions asked in the chat, with their answers, and the clicks out of the site. Read on the private `/insights` page. See "What visitors ask and click" below |
+| Upstash for Redis (Vercel → aigrant → Storage) | Visits (pages, time on each, where from, roughly where), the questions asked in the chat with their answers, and the clicks out of the site. Read on the private `/insights` page. See "What visitors do" below |
 
 The Azure Static Web App, its Front Door (`portfolio-fd-prod`) and the Azure OpenAI resource were deleted on 2026-12-01, once grantzou.com served from Vercel and `npm run eval:chat` passed there.
 
@@ -132,15 +132,22 @@ aigrant/
 
 ---
 
-## What visitors ask and click
+## What visitors do
 
-Page views are Vercel Web Analytics'. What it can't see is kept in Upstash Redis (`api/_lib/store.js`) and read on **`/insights`**, a private page behind the `INSIGHTS_KEY` passcode, linked from nowhere and marked noindex.
+Vercel Web Analytics still counts page views (and is the only count before this existed). Everything below is kept in Upstash Redis (`api/_lib/store.js`) and read on **`/insights`**, a private page behind the `INSIGHTS_KEY` passcode, linked from nowhere and marked noindex. It covers the last 30 days.
 
-- **Questions**: every question asked in the chat, with the answer it got, the page it was asked on, how it was asked (typed, a suggested prompt, or a button on the page), whether it was a follow-up, the visitor's country, and whether the built-in (non-AI) answer was used. The newest 2,000 are kept. The chat says so in its header: "Grant reads the questions".
-- **Clicks** (`src/track.js` → `POST /api/track`): every link out of the site (by domain, e.g. `motioncraft-bpm.com`), the email link and the resume PDF, counted per day for a year. One listener in `src/main.jsx` covers every page.
-- **Never kept**: IP addresses. An email address or phone number typed into a question is replaced with `[email]` / `[number]` before it is saved.
-- **Grant's own**: opening `/insights` marks that browser as Grant's. Its clicks aren't counted and its questions are kept but marked "you" and left out of the counts. Questions asked on a preview build are marked with its name and not counted either.
-- Every write is best-effort with a 1.5-second limit: if the database is slow or missing, the chat answers anyway.
+- **Visits** (`src/track.js` → `POST /api/visit`). A visit is one browser tab. It records:
+  - each page opened, with the time it was on screen (time in a background tab doesn't count) and how far down it was read
+  - where the visit came from: the linking site, or a `utm_source` / `ref` tag in the link
+  - roughly where the visitor is: the city, region and country Vercel reads from the address (`x-vercel-ip-*` headers)
+  - phone, tablet or desktop, and whether this browser has been here before
+
+  From these, `/insights` shows the average visit, time and read depth per page, first and last pages, the moves between pages, sources, places, and the last 100 visits step by step, including the questions asked and links clicked along the way. Kept four months, newest 5,000.
+- **Questions**: every chat question with the answer it got, the page, how it was asked (typed, a suggested prompt, or a button on the page), the follow-up number, the country, and whether the built-in answer was used. The newest 2,000 are kept. The chat header says "Grant reads the questions".
+- **Clicks** (`POST /api/track`): every link out of the site (by domain), the email link and the resume PDF, counted per day for a year.
+- **Never kept**: IP addresses, and cookies (none are set). The visit id lives in `sessionStorage` and ends with the tab. An email address or phone number typed into a question is saved as `[email]` / `[number]`. Search engines and link previews are skipped. The homepage footer says what is counted.
+- **Grant's own**: opening `/insights` marks that browser as Grant's. Its visits and clicks aren't sent, and its questions are kept but marked "you" and left out of the counts. Preview builds don't record visits or clicks, and their questions are marked with the build's name.
+- Every write is best-effort with a 1.5-second limit: if the database is slow or missing, the site works as before.
 
 ---
 

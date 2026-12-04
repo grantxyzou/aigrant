@@ -60,6 +60,8 @@ async function handle(request) {
         country: request.headers.get('x-vercel-ip-country') || null,
         // Grant's own browser (src/track.js): kept, marked, left out of counts.
         self: body?.self === true,
+        // The visit it belongs to (src/track.js), so it shows in that journey.
+        visit: typeof body?.visit === 'string' ? body.visit : null,
     };
 
     const answer = async (text, fallback = false) => {

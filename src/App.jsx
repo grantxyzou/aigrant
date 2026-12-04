@@ -630,6 +630,8 @@ export default function App(){
                   {typewriterText || fullText}
                   {typewriterText && <span className={`cursor ${isTyping ? 'blinking' : 'steady'}`}>|</span>}
                 </div>
+                {/* Said plainly, because the site does count (src/track.js). */}
+                <p className="footer-note">No cookies. Grant sees which pages are read, for how long, roughly where from, and what the AI is asked.</p>
               </div>
             </div>
           </div>

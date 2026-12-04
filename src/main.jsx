@@ -2,10 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import App from './App.jsx'
-import { trackLinkClicks } from './track.js'
+import { startTracking } from './track.js'
 
-// Clicks out of the site (src/track.js); page views are <Analytics />.
-trackLinkClicks()
+// Visits, time on each page and clicks out, for /insights (src/track.js).
+// <Analytics /> below is Vercel's own count, kept as a cross-check.
+startTracking()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

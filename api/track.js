@@ -25,7 +25,7 @@ async function handle(request) {
     const name = typeof body?.name === 'string' ? body.name.toLowerCase() : '';
     if (!NAME.test(name)) return { status: 400, headers, jsonBody: { error: 'Unknown event.' } };
 
-    await countEvent(name);
+    await countEvent(name, typeof body?.visit === 'string' ? body.visit : null);
     return { status: 204, headers };
 }
 

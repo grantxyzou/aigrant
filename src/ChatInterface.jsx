@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { API_URL, CONTACT_EMAIL, CONTACT_HREF, STORIES_ENABLED } from './config'
 import { caseStudies } from './caseStudies'
 import { ASK_EVENT, OPEN_EVENT } from './askGuide'
-import { isGrant } from './track.js'
+import { isGrant, visitId } from './track.js'
 
 // The widths where the page has a left column (the bio card sits on the side,
 // not on top). Must match the "Docked chat" block in App.css and the block at
@@ -258,6 +258,7 @@ export default function ChatInterface({ onNavigate } = {}) {
           page: window.location.pathname,
           via,
           ...(isGrant() && { self: true }),
+          visit: visitId(),
         })
       })
 
