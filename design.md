@@ -107,6 +107,7 @@ Wraps any inline text with:
 - Suggested prompts popup (sparkle icon)
 - Markdown parsing: bold, bullet lists, numbered lists
 - Liquid glass chat overlay with typing indicator
+- No "AI story" button under answers: AI stories are switched off (Grant, 2026-12-04, `STORIES_ENABLED` in `src/config.js`)
 
 ### Sticky Header
 - Scrolled state: triggered at `scrollY > 50`
@@ -190,7 +191,7 @@ The projects section (it was "AI fun times"): each project is one line in Grant'
 
 ## Navigation
 
-**Home · AI · Resume**, pinned top right in the same spot on every page (Grant, 2026-12-02: "keep this persistent", "should not move in position"; 2026-12-03: "Home, AI, Resume", renamed from Grant · Ask AI · Resume): level with the top of the name on Home, in the bio card's glass, and it never moves as you scroll or change pages. The page's own item is lit (Home on Home and the write-ups, Resume on `/resume`); AI opens the chat and lights up beside it while the chat is open (`html[data-chat]`, set by the chat). On `/resume` a download icon opens out at the end of the menu (Home · AI · Resume · ↓; Grant, 2026-12-03, option 1 of four mock-ups), replacing the page's old Back and Download PDF row; the menu grows to the left there. The resume leaves room at its top so the menu never sits on the name, and print leaves the switch out of the PDF. It replaced the "read as recruiter · collaborator · client" lenses; those, their `?as=` links and `src/perspectives.json` are gone. The AI-written story pages keep their own layout.
+**Home · AI · Resume**, pinned top right in the same spot on every page (Grant, 2026-12-02: "keep this persistent", "should not move in position"; 2026-12-03: "Home, AI, Resume", renamed from Grant · Ask AI · Resume): level with the top of the name on Home, in the bio card's glass, and it never moves as you scroll or change pages. The page's own item is lit (Home on Home and the write-ups, Resume on `/resume`); AI opens the chat and lights up beside it while the chat is open (`html[data-chat]`, set by the chat). On `/resume` a download icon opens out at the end of the menu (Home · AI · Resume · ↓; Grant, 2026-12-03, option 1 of four mock-ups), replacing the page's old Back and Download PDF row; the menu grows to the left there. The resume leaves room at its top so the menu never sits on the name, and print leaves the switch out of the PDF. It replaced the "read as recruiter · collaborator · client" lenses; those, their `?as=` links and `src/perspectives.json` are gone. The AI-written story pages (switched off since 2026-12-04, below) keep their own layout.
 
 ---
 

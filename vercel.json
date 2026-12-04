@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "redirects": [
-    { "source": "/bpm", "destination": "/work/bpm", "permanent": false }
+    { "source": "/bpm", "destination": "/work/bpm", "permanent": false },
+    { "source": "/story/:slug", "destination": "/work/:slug", "permanent": false }
   ],
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }

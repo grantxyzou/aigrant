@@ -4,6 +4,9 @@ import { claude, MODEL, FALLBACKS, textOf, AnthropicClient } from './_lib/claude
 // scripts/export-knowledge.mjs. They are the only thing a story may be
 // written from, so a story can never say more than the page it came from.
 import caseStudies from './_lib/caseStudies.generated.js';
+// The site's one switch for stories (src/config.js). Off, nothing is written
+// and no model is called.
+import { STORIES_ENABLED } from '../src/config.js';
 
 // Microsoft work is shareable only as published. The source is already limited
 // to the published page; this adds the rule to the prompt as well.
@@ -96,6 +99,9 @@ function normalizeSections(raw, slug, cs) {
 async function handle(request) {
     const headers = getCorsHeaders(request);
     if (request.method === 'OPTIONS') return { status: 204, headers };
+    if (!STORIES_ENABLED) {
+        return { status: 404, headers, jsonBody: { success: false, error: 'Stories are turned off.' } };
+    }
 
     const clientIp = getClientIp(request)
         || (process.env.NODE_ENV !== 'production' ? '127.0.0.1' : null);

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { API_URL, CONTACT_EMAIL, CONTACT_HREF } from './config'
+import { API_URL, CONTACT_EMAIL, CONTACT_HREF, STORIES_ENABLED } from './config'
 import { caseStudies } from './caseStudies'
 import { ASK_EVENT, OPEN_EVENT } from './askGuide'
 
@@ -305,8 +305,9 @@ export default function ChatInterface({ onNavigate } = {}) {
 
   // "(AI EXPERIMENT) … Case Study": an answer that cites a case study can
   // become a story about it, written for the question that was asked
-  // (StoryCanvas, /story/<slug>).
+  // (StoryCanvas, /story/<slug>). Hidden while stories are off (config.js).
   const storyFor = (message, index) => {
+    if (!STORIES_ENABLED) return null
     const slug = message.sources
       ?.map((s) => s.href?.match(/^\/work\/([^#/?]+)/)?.[1])
       .find((s) => s && caseStudies[s])
