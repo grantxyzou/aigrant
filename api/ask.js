@@ -2,6 +2,7 @@ import { fewShotExamples } from './_lib/examples.js';
 import { knowledgePrompt } from './_lib/knowledge.js';
 import { sourcesPrompt, resolveCitations } from './_lib/sources.js';
 import { claude, MODEL, FALLBACKS, textOf, AnthropicClient } from './_lib/claude.js';
+import { logQuestion } from './_lib/store.js';
 import { checkRateLimit, getClientIp, getCorsHeaders, sanitizeMessages, MAX_MESSAGE_LENGTH, toResponse } from './_lib/http.js';
 
 async function handle(request) {
@@ -50,8 +51,20 @@ async function handle(request) {
     const conversationMessages = sanitized?.length ? sanitized : null;
     const userQuestion = (conversationMessages?.at(-1)?.content || 'Hello').slice(0, MAX_MESSAGE_LENGTH);
 
-    const answer = (text) => {
+    // Kept with the answer so Grant can read what visitors ask (api/_lib/store.js).
+    const asked = {
+        question: userQuestion,
+        page: typeof body?.page === 'string' && /^\/[a-z0-9/-]{0,80}$/i.test(body.page) ? body.page : null,
+        via: ['typed', 'prompt', 'page'].includes(body?.via) ? body.via : null,
+        turn: conversationMessages?.filter((m) => m.role === 'user').length || 1,
+        country: request.headers.get('x-vercel-ip-country') || null,
+        // Grant's own browser (src/track.js): kept, marked, left out of counts.
+        self: body?.self === true,
+    };
+
+    const answer = async (text, fallback = false) => {
         const cited = resolveCitations(text);
+        await logQuestion({ ...asked, answer: cited.text, sources: cited.sources, fallback });
         return {
             status: 200,
             headers,
@@ -61,7 +74,7 @@ async function handle(request) {
 
     if (!claude) {
         console.log('ANTHROPIC_API_KEY not set, using fallback');
-        return answer(generateFallbackResponse(userQuestion));
+        return answer(generateFallbackResponse(userQuestion), true);
     }
 
     try {
@@ -134,21 +147,21 @@ ${knowledgePrompt}`;
         // it can show the text arriving, as Claude's own apps do. Anything else
         // (scripts/eval-chat.mjs, curl) gets the finished answer as JSON.
         if ((request.headers.get('accept') || '').includes(NDJSON)) {
-            return streamAnswer(params, userQuestion, headers);
+            return streamAnswer(params, asked, headers);
         }
 
         const response = await claude.beta.messages.create(params);
         const text = textOf(response);
         if (!text) {
             console.log('No usable answer, stop reason:', response.stop_reason);
-            return answer(generateFallbackResponse(userQuestion));
+            return answer(generateFallbackResponse(userQuestion), true);
         }
         return answer(text);
 
     } catch (error) {
         // Typed SDK errors carry the HTTP status; anything else is a bug here.
         console.error('Claude error:', error instanceof AnthropicClient.APIError ? error.status : '', error.message);
-        return answer(generateFallbackResponse(userQuestion));
+        return answer(generateFallbackResponse(userQuestion), true);
     }
 }
 
@@ -161,7 +174,8 @@ ${knowledgePrompt}`;
 // still ends in one complete answer (the non-AI one, when it has to be).
 const NDJSON = 'application/x-ndjson';
 
-function streamAnswer(params, userQuestion, headers) {
+function streamAnswer(params, asked, headers) {
+    const userQuestion = asked.question;
     const encoder = new TextEncoder();
     const body = new ReadableStream({
         async start(controller) {
@@ -181,6 +195,8 @@ function streamAnswer(params, userQuestion, headers) {
             }
             const cited = resolveCitations(final || generateFallbackResponse(userQuestion));
             send({ type: 'done', success: true, response: cited.text, sources: cited.sources, question: userQuestion });
+            // After the answer is sent, so the visitor never waits on it.
+            await logQuestion({ ...asked, answer: cited.text, sources: cited.sources, fallback: !final });
             controller.close();
         },
     });

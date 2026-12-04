@@ -2,6 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import App from './App.jsx'
+import { trackLinkClicks } from './track.js'
+
+// Clicks out of the site (src/track.js); page views are <Analytics />.
+trackLinkClicks()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

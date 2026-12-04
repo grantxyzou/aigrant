@@ -26,6 +26,7 @@ Live: [grantzou.com](https://grantzou.com)
 | Vercel project `aigrant` | Hosts the site and runs `/api/*`. Settings → Environment Variables holds the keys |
 | Anthropic API | Claude Opus 5.5 for the chat and the story canvas — key in `ANTHROPIC_API_KEY` |
 | Vercel Web Analytics | Page views on every page (mounted in `src/main.jsx`). Vercel → aigrant → Analytics |
+| Upstash for Redis (Vercel → aigrant → Storage) | The questions asked in the chat, with their answers, and the clicks out of the site. Read on the private `/insights` page. See "What visitors ask and click" below |
 
 The Azure Static Web App, its Front Door (`portfolio-fd-prod`) and the Azure OpenAI resource were deleted on 2026-12-01, once grantzou.com served from Vercel and `npm run eval:chat` passed there.
 
@@ -50,6 +51,8 @@ npm run resume:pdf    # Remake public/Grant-Zou-Resume.pdf from the /resume page
 | `ANTHROPIC_API_KEY` | Yes | Turns on Claude. Without it the chat answers from its built-in replies and the story page shows the case study itself, saying so |
 | `CLAUDE_MODEL` | No | Swaps the model without a code change, e.g. `claude-haiku-5-5`. Run `npm run eval:chat` after any swap |
 | `BPM_REPORTS_KEY` | No | Minted on BPM's Metrics page; turns on the live numbers strip on `/work/bpm` (via `/api/bpm-stats`). Without it the strip stays hidden and the case study keeps its dated figures |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | No | Set by Vercel when the Upstash database is connected (Storage). Without them nothing is kept and the chat works as before. `UPSTASH_REDIS_REST_URL` / `_TOKEN` also work |
+| `INSIGHTS_KEY` | No | The passcode for `/insights`, chosen by Grant. Without it the page says so and shows nothing |
 | `ALLOWED_ORIGINS` | No | Comma-separated origins allowed to call the API cross-site (default grantzou.com and www) |
 
 **The AI** is Claude Opus 5.5, called from `api/_lib/claude.js`, the one place the API talks to Claude.
@@ -126,6 +129,18 @@ aigrant/
 ```json
 { "success": true, "response": "...", "question": "..." }
 ```
+
+---
+
+## What visitors ask and click
+
+Page views are Vercel Web Analytics'. What it can't see is kept in Upstash Redis (`api/_lib/store.js`) and read on **`/insights`**, a private page behind the `INSIGHTS_KEY` passcode, linked from nowhere and marked noindex.
+
+- **Questions**: every question asked in the chat, with the answer it got, the page it was asked on, how it was asked (typed, a suggested prompt, or a button on the page), whether it was a follow-up, the visitor's country, and whether the built-in (non-AI) answer was used. The newest 2,000 are kept. The chat says so in its header: "Grant reads the questions".
+- **Clicks** (`src/track.js` → `POST /api/track`): every link out of the site (by domain, e.g. `motioncraft-bpm.com`), the email link and the resume PDF, counted per day for a year. One listener in `src/main.jsx` covers every page.
+- **Never kept**: IP addresses. An email address or phone number typed into a question is replaced with `[email]` / `[number]` before it is saved.
+- **Grant's own**: opening `/insights` marks that browser as Grant's. Its clicks aren't counted and its questions are kept but marked "you" and left out of the counts. Questions asked on a preview build are marked with its name and not counted either.
+- Every write is best-effort with a 1.5-second limit: if the database is slow or missing, the chat answers anyway.
 
 ---
 
