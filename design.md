@@ -106,7 +106,8 @@ Wraps any inline text with:
 - Full conversation history sent to `/api/ask` on each message
 - Suggested prompts popup (sparkle icon)
 - Markdown parsing: bold, bullet lists, numbered lists
-- Liquid glass chat overlay with typing indicator
+- Liquid glass chat overlay with typing indicator until the first words arrive
+- Answers write themselves in, like Claude's own apps (Grant, 2026-12-04: "the motion and text compilation should behave like Claude"): the text appears at a steady pace however the network delivers it, the question just asked moves to the top of the conversation with its answer written below, and the sources and "Get in touch" fade in once the answer is done. Asked for less motion, text appears as it arrives and nothing fades
 - No "AI story" button under answers: AI stories are switched off (Grant, 2026-12-04, `STORIES_ENABLED` in `src/config.js`)
 
 ### Sticky Header
