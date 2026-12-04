@@ -110,6 +110,10 @@ aigrant/
 { "messages": [{ "role": "user", "content": "..." }, ...] }
 ```
 
+**Streaming:** the chat sends `Accept: application/x-ndjson` and gets the answer as it is written, one JSON object per line: `{"type":"text","text":"…"}` pieces in order, then one `{"type":"done", …}` with the same fields as the JSON reply below. `done` is the answer of record: the page swaps in its resolved citations and sources, and a stream that fails or is refused part-way still ends with one complete (non-AI) answer. Without that header (`npm run eval:chat`, curl) the reply is plain JSON, as before.
+
+**Off-topic questions** get a friendly one-line joke pointing the visitor to their own AI assistant, then one question about Grant's work (Grant, 2026-12-04). The "Ask Grant directly" link appears only under an answer that itself sends the reader to Grant's email, never under those jokes.
+
 **Citations:** answers cite their sources inline as `[[id]]`. `api/_lib/sources.js` is the list of ids the server accepts (anything else is dropped), each pointing at a case-study section (`/work/<slug>#<section id>`). The response carries `sources: [{ id, label, href }]` in the order they're first cited, and `npm run build` fails if a source points at a section that no longer exists (`scripts/check-sources.mjs`).
 
 **What it knows:** only what the site publishes, plus `api/_lib/facts.json`. `npm run build` first runs `scripts/export-knowledge.mjs`, which files every case-study section under the citation id whose anchor it sits below, and the homepage text (`src/profile.js`) under its own id, into `api/_lib/knowledge.generated.js`; the prompt carries that block. There is no hand-written copy of a fact to drift: change a page and the chat changes with the next build. A fact with no page goes in `api/_lib/facts.json`, and only once Grant has confirmed it.

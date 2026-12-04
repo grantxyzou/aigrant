@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { API_URL, CONTACT_EMAIL, CONTACT_HREF, STORIES_ENABLED } from './config'
 import { caseStudies } from './caseStudies'
 import { ASK_EVENT, OPEN_EVENT } from './askGuide'
@@ -7,6 +7,28 @@ import { ASK_EVENT, OPEN_EVENT } from './askGuide'
 // not on top). Must match the "Docked chat" block in App.css and the block at
 // the end of CaseStudy.css.
 const DOCK_QUERY = '(min-width: 769px)'
+
+// While an answer is still being written, hide what would flash and then
+// change: a citation or **bold** whose closing marks haven't arrived, and a
+// list line that is only its bullet so far.
+const tidyPartial = (text) => {
+  let t = text.replace(/\[\[[^\]]*\]?$/, '').replace(/\[$/, '')
+  if ((t.match(/\*\*/g) || []).length % 2) {
+    const i = t.lastIndexOf('**')
+    t = t.slice(0, i) + t.slice(i + 2)
+  }
+  return t.replace(/\n[ \t]*(?:[-•]|\d+[.)]?)[ \t]*$/, '')
+}
+
+// The sources an answer cites so far, numbered in the order they first appear
+// (as the server numbers them once the answer is done).
+const citedSoFar = (text) => {
+  const ids = []
+  for (const [, inner] of text.matchAll(/\[\[([^\]]+)\]\]/g)) {
+    inner.split(',').map((id) => id.trim()).forEach((id) => { if (id && !ids.includes(id)) ids.push(id) })
+  }
+  return ids.map((id) => ({ id, label: '', href: null }))
+}
 
 // Two presentations of one chat:
 //  - docked (any page, whenever there is a left column): a bar at the bottom
@@ -22,6 +44,12 @@ export default function ChatInterface({ onNavigate } = {}) {
   const [isOverlayOpen, setIsOverlayOpen] = useState(false)
   const [showPrompts, setShowPrompts] = useState(false)
   const messagesEndRef = useRef(null)
+  const messagesRef = useRef(null)
+  // The answer being written: what has arrived (target), how much of it is
+  // on screen (shown), and the conversation it belongs to (cleared = new one).
+  const reveal = useRef({ target: '', shown: 0, ended: false, raf: 0, onDrained: null })
+  const conversation = useRef(0)
+  const scrollToQuestion = useRef(false)
   const inputRef = useRef(null)
   const promptsRef = useRef(null)
   const sheetRef = useRef(null)
@@ -100,12 +128,38 @@ export default function ChatInterface({ onNavigate } = {}) {
   // Where every answer points next
   const contact = { label: 'Get in touch', href: CONTACT_HREF }
 
-  // Auto-scroll to bottom when messages change
-  useEffect(() => {
-    if (isOverlayOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-    }
+  // Like Claude's own apps: the question just asked moves to the top of the
+  // conversation and its answer is written in below it, so the reader starts
+  // at the answer's first line instead of chasing its last. The space at the
+  // end (messagesEndRef) keeps a short answer's question able to reach the top.
+  const fitTail = () => {
+    const box = messagesRef.current
+    const end = messagesEndRef.current
+    const asked = box?.querySelectorAll('.message.user')
+    const last = asked?.[asked.length - 1]
+    if (!box || !end) return null
+    if (!last) { end.style.height = '0px'; return null }
+    const below = end.getBoundingClientRect().top - last.getBoundingClientRect().top
+    end.style.height = `${Math.max(0, box.clientHeight - below - 64)}px`
+    return last
+  }
+  useLayoutEffect(() => {
+    if (!isOverlayOpen) return
+    const last = fitTail()
+    if (!last || !scrollToQuestion.current) return
+    scrollToQuestion.current = false
+    const box = messagesRef.current
+    const top = box.scrollTop + last.getBoundingClientRect().top - box.getBoundingClientRect().top - 24
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    box.scrollTo({ top, behavior: still ? 'auto' : 'smooth' })
   }, [messages, isLoading, isOverlayOpen])
+
+  // Reopening the chat returns to the latest question.
+  useEffect(() => {
+    if (isOverlayOpen) scrollToQuestion.current = true
+  }, [isOverlayOpen])
+
+  useEffect(() => () => cancelAnimationFrame(reveal.current.raf), [])
 
   // Lock body scroll while the sheet is open. The docked card sits beside the
   // page, which stays scrollable.
@@ -183,14 +237,26 @@ export default function ChatInterface({ onNavigate } = {}) {
     if (!fromPage) setInputValue('')
     setIsLoading(true)
     setIsOverlayOpen(true)
+    scrollToQuestion.current = true
+    const mine = conversation.current
 
     try {
       const response = await fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // The answer as it is written (one JSON object per line), or, from a
+        // server without the model, the finished answer as JSON.
+        headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson, application/json' },
         // Answers go back with their [[id]] markers so the model keeps citing.
         body: JSON.stringify({ messages: updatedMessages.map(({ role, content }) => ({ role, content })) })
       })
+
+      if ((response.headers.get('content-type') || '').includes('application/x-ndjson')) {
+        const done = await readStream(response, mine)
+        if (conversation.current !== mine) return
+        if (!done?.success) throw new Error('The answer stopped before it finished')
+        finishAnswer(done)
+        return
+      }
 
       const data = await response.json()
 
@@ -209,15 +275,81 @@ export default function ChatInterface({ onNavigate } = {}) {
         throw new Error(data.error || 'API error')
       }
     } catch (error) {
+      if (conversation.current !== mine) return
       console.error('Chat error:', error)
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        plain: true,
-        content: `The AI guide can't be reached right now. You can email Grant at ${CONTACT_EMAIL}.`
-      }])
+      cancelAnimationFrame(reveal.current.raf)
+      const failed = { role: 'assistant', plain: true, content: `The AI guide can't be reached right now. You can email Grant at ${CONTACT_EMAIL}.` }
+      // A half-written answer is replaced, not left hanging.
+      setMessages(prev => prev.at(-1)?.streaming ? [...prev.slice(0, -1), failed] : [...prev, failed])
     } finally {
-      setIsLoading(false)
+      if (conversation.current === mine) setIsLoading(false)
     }
+  }
+
+  // The answer being written replaces the last message (or becomes it).
+  const setWriting = (content) => setMessages(prev => (
+    prev.at(-1)?.streaming
+      ? [...prev.slice(0, -1), { ...prev.at(-1), content }]
+      : [...prev, { role: 'assistant', content, streaming: true }]
+  ))
+
+  // Text appears at a steady pace, like Claude's own apps, rather than in the
+  // bursts the network delivers it in: each frame shows a share of what has
+  // arrived but isn't on screen yet, so it never falls far behind. Asked for
+  // less motion, it shows each piece as it lands.
+  const tick = () => {
+    const r = reveal.current
+    const backlog = r.target.length - r.shown
+    if (backlog > 0) {
+      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      r.shown = still ? r.target.length : Math.min(r.target.length, r.shown + Math.max(2, Math.ceil(backlog / 12)))
+      setWriting(r.target.slice(0, r.shown))
+    }
+    if (r.shown < r.target.length || !r.ended) {
+      r.raf = requestAnimationFrame(tick)
+    } else {
+      r.raf = 0
+      r.onDrained?.()
+    }
+  }
+
+  // Reads the streamed answer; resolves with its "done" line once everything
+  // that arrived has been shown.
+  const readStream = async (response, mine) => {
+    const r = reveal.current
+    cancelAnimationFrame(r.raf)
+    Object.assign(r, { target: '', shown: 0, ended: false, onDrained: null, raf: requestAnimationFrame(tick) })
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    let done = null
+    for (;;) {
+      const { value, done: finished } = await reader.read()
+      if (conversation.current !== mine) { reader.cancel().catch(() => {}); cancelAnimationFrame(r.raf); return null }
+      buffer += decoder.decode(value || new Uint8Array(), { stream: !finished })
+      const lines = buffer.split('\n')
+      buffer = lines.pop()
+      for (const line of lines) {
+        if (!line.trim()) continue
+        const event = JSON.parse(line)
+        if (event.type === 'text') r.target += event.text
+        if (event.type === 'done') done = event
+      }
+      if (finished) break
+    }
+    await new Promise((resolve) => {
+      r.ended = true
+      r.onDrained = resolve
+      if (!r.raf) resolve()
+    })
+    return done
+  }
+
+  // The finished answer, as the server resolved it, takes the place of the
+  // text written so far: citations become links and the sources are listed.
+  const finishAnswer = (done) => {
+    const answer = { role: 'assistant', content: done.response, sources: done.sources || [] }
+    setMessages(prev => prev.at(-1)?.streaming ? [...prev.slice(0, -1), answer] : [...prev, answer])
   }
 
   // Questions handed over by the page (askGuide.js). The listener is set once
@@ -247,6 +379,10 @@ export default function ChatInterface({ onNavigate } = {}) {
   }
 
   const clearAndClose = () => {
+    // Any answer still being written belongs to the conversation just cleared.
+    conversation.current++
+    cancelAnimationFrame(reveal.current.raf)
+    setIsLoading(false)
     setMessages([])
     setIsOverlayOpen(false)
   }
@@ -500,7 +636,7 @@ export default function ChatInterface({ onNavigate } = {}) {
           </button>
         </div>
 
-        <div className="chat-overlay-messages">
+        <div className="chat-overlay-messages" ref={messagesRef}>
           {/* Nothing asked yet (the docked card opens before a question): offer
               the questions people usually start with. */}
           {messages.length === 0 && !isLoading && (
@@ -516,9 +652,13 @@ export default function ChatInterface({ onNavigate } = {}) {
           {messages.map((message, index) => (
             <div key={index} className={`message ${message.role}`}>
               <div className="message-content">
-                {message.role === 'assistant' ? formatMessage(message.content, message.sources) : message.content}
+                {message.role === 'assistant'
+                  ? (message.streaming
+                    ? formatMessage(tidyPartial(message.content), citedSoFar(message.content))
+                    : formatMessage(message.content, message.sources))
+                  : message.content}
               </div>
-              {message.role === 'assistant' && !message.plain && (
+              {message.role === 'assistant' && !message.plain && !message.streaming && (
                 message.sources?.length > 0 ? (
                   <ol className="message-sources" aria-label="Sources">
                     {message.sources.map((s, n) => (
@@ -541,8 +681,10 @@ export default function ChatInterface({ onNavigate } = {}) {
                       )
                     })()}
                   </ol>
-                ) : (
-                  // Nothing on the site backs this answer: hand the question to Grant.
+                ) : message.content.includes(CONTACT_EMAIL) && (
+                  // Nothing on the site backs this answer and it sends the
+                  // reader to Grant (salary, visas…): offer the email. Not for
+                  // a joke turning down an off-topic question.
                   <div className="message-unsourced">
                     Not covered on this site ·{' '}
                     <a
@@ -555,7 +697,7 @@ export default function ChatInterface({ onNavigate } = {}) {
             </div>
           ))}
 
-          {isLoading && (
+          {isLoading && !messages.at(-1)?.streaming && (
             <div className="message assistant loading">
               <div className="message-content">
                 <span className="typing-indicator">
@@ -567,13 +709,13 @@ export default function ChatInterface({ onNavigate } = {}) {
             </div>
           )}
 
-          <div ref={messagesEndRef} />
+          <div ref={messagesEndRef} className="chat-tail" aria-hidden="true" />
         </div>
 
         {/* Never a dead end: a way to reach Grant once the chat has answered.
             No list of case studies here (Grant, 2026-12-02: "Do not recommend
             these"); the answers already link to the pages they cite. */}
-        {messages.some(m => m.role === 'assistant') && (
+        {messages.some(m => m.role === 'assistant' && !m.streaming) && (
           <div className="chat-forward">
             <div className="chat-forward-links">
               <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label} →</a>
