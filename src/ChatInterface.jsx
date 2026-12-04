@@ -294,15 +294,20 @@ export default function ChatInterface({ onNavigate } = {}) {
   ))
 
   // Text appears at a steady pace, like Claude's own apps, rather than in the
-  // bursts the network delivers it in: each frame shows a share of what has
-  // arrived but isn't on screen yet, so it never falls far behind. Asked for
-  // less motion, it shows each piece as it lands.
-  const tick = () => {
+  // bursts the network delivers it in. The pace is set by the clock, not by
+  // frames, so a slow phone keeps up too: what has arrived but isn't on screen
+  // yet halves about every 0.1s, and never moves slower than ~150 characters a
+  // second, so the answer finishes within a moment of its last piece arriving.
+  // Asked for less motion, it shows each piece as it lands.
+  const tick = (now) => {
     const r = reveal.current
+    const dt = Math.min(250, now - (r.last ?? now))
+    r.last = now
     const backlog = r.target.length - r.shown
     if (backlog > 0) {
       const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      r.shown = still ? r.target.length : Math.min(r.target.length, r.shown + Math.max(2, Math.ceil(backlog / 12)))
+      const step = Math.ceil(Math.max(backlog * (1 - Math.exp(-dt / 140)), dt * 0.15, 1))
+      r.shown = still ? r.target.length : Math.min(r.target.length, r.shown + step)
       setWriting(r.target.slice(0, r.shown))
     }
     if (r.shown < r.target.length || !r.ended) {
@@ -318,7 +323,7 @@ export default function ChatInterface({ onNavigate } = {}) {
   const readStream = async (response, mine) => {
     const r = reveal.current
     cancelAnimationFrame(r.raf)
-    Object.assign(r, { target: '', shown: 0, ended: false, onDrained: null, raf: requestAnimationFrame(tick) })
+    Object.assign(r, { target: '', shown: 0, ended: false, onDrained: null, last: undefined, raf: requestAnimationFrame(tick) })
     const reader = response.body.getReader()
     const decoder = new TextDecoder()
     let buffer = ''
