@@ -425,3 +425,106 @@
     padding-bottom: 96px; /* no bar along the bottom here */
   }
 }
+
+/* The product's own site (BPM) ---------------------------------------------
+   One card, all of it a link: the phone plays the app's sign-up loop, the
+   copy is the site's own headline. BPM's green (its site's --accent) tints
+   the card so it reads as the product, not as more of this page. Fill only,
+   no outline. On hover the phone rises a little and the arrow leans out. */
+.cs-site {
+  --bpm-green: #4ade80;
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 22px 18px 18px;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(74, 222, 128, 0.16), transparent 60%),
+    rgba(255, 255, 255, 0.04);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.25s ease;
+}
+.cs-site:hover { background-color: rgba(255, 255, 255, 0.07); }
+.cs-site:focus-visible { outline: 2px solid var(--bpm-green); outline-offset: 3px; }
+
+.cs-site-phone {
+  display: block;
+  width: 116px;
+  padding: 5px;
+  border-radius: 24px;
+  background: #0b0b0b;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: rotate(-3deg);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cs-site:hover .cs-site-phone { transform: rotate(-1deg) translateY(-4px); }
+.cs-site-phone video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 390 / 844;
+  border-radius: 19px;
+  background: #100f0f;
+  object-fit: cover;
+  object-position: top;
+}
+
+.cs-site-copy { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cs-site-kicker {
+  color: var(--bpm-green);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cs-site-headline {
+  color: var(--gz-ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.cs-site-cta {
+  margin-top: 4px;
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--bpm-green);
+  color: #052e16;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cs-site-arrow { display: inline-block; transition: transform 0.25s ease; }
+.cs-site:hover .cs-site-arrow { transform: translate(2px, -2px); }
+.cs-site-domain {
+  color: rgba(255, 255, 255, 0.45);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+
+/* On a phone the summary is a screen long, so the card moves above it and is
+   seen on arrival, right under the title. */
+@media (max-width: 600px) {
+  .cs-hero:has(.cs-site) { display: flex; flex-direction: column; }
+  .cs-hero:has(.cs-site) > * { order: 2; }
+  .cs-hero:has(.cs-site) > .cs-title,
+  .cs-hero:has(.cs-site) > .cs-subtitle { order: 0; }
+  .cs-hero > .cs-site { order: 1; }
+}
+
+@media (max-width: 480px) {
+  .cs-site { gap: 16px; padding: 14px 16px 14px 14px; }
+  .cs-site-phone { width: 92px; border-radius: 20px; padding: 4px; }
+  .cs-site-phone video { border-radius: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-site-phone,
+  .cs-site-arrow { transition: none; }
+  .cs-site:hover .cs-site-phone { transform: rotate(-3deg); }
+  .cs-site:hover .cs-site-arrow { transform: none; }
+}

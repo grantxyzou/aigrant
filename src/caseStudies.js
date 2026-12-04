@@ -245,6 +245,22 @@ export const caseStudies = {
       { label: 'Timeline', value: '2026 – ongoing, used every week' },
     ],
     tags: ['0→1 Product', 'Product Strategy', 'AI-native Workflow', 'Design Systems', 'Consumer App'],
+    // The product's own site, at the top of the page (Grant, 2026-12-04:
+    // "create a visual to get people click on it and link to Motioncraft-bpm").
+    // The loop, its poster and the headline are the marketing site's own
+    // (bpm-marketing: public/media/hero-loop.*, the home page's h1).
+    site: {
+      href: 'https://www.motioncraft-bpm.com',
+      domain: 'motioncraft-bpm.com',
+      kicker: 'See it live',
+      headline: 'Your weekly session, without the group‑chat admin.',
+      cta: 'Visit the BPM site',
+      poster: '/work/bpm/hero-poster.webp',
+      sources: [
+        { src: '/work/bpm/hero-loop.webm', type: 'video/webm' },
+        { src: '/work/bpm/hero-loop.mp4', type: 'video/mp4' },
+      ],
+    },
     sections: [
       {
         id: 'problem',
