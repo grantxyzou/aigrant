@@ -1,5 +1,5 @@
 import './CaseStudy.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BPM_STATS_URL } from './config'
 
 // Presentational case-study page. Framework-portable (no Vite/Next specifics),
@@ -116,6 +116,47 @@ function Section({ block, onCite }) {
   )
 }
 
+// The product's own site, as one card that is all link: a phone playing the
+// app's sign-up loop beside the site's headline. The loop is muted and plays
+// on its own (as the site's hero does); asked for less motion, it stays on
+// its first frame.
+function SiteCard({ site }) {
+  const video = useRef(null)
+  useEffect(() => {
+    const v = video.current
+    if (!v) return
+    v.muted = true // React does not set the attribute, and phones only autoplay muted video
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    const apply = () => (still?.matches ? v.pause() : v.play().catch(() => {}))
+    apply()
+    still?.addEventListener('change', apply)
+    return () => still?.removeEventListener('change', apply)
+  }, [])
+  return (
+    <a
+      className="cs-site"
+      href={site.href}
+      target="_blank"
+      rel="noopener"
+      aria-label={`${site.cta}: ${site.domain} (opens in a new tab)`}
+    >
+      <span className="cs-site-phone" aria-hidden="true">
+        <video ref={video} poster={site.poster} muted loop playsInline autoPlay preload="metadata">
+          {site.sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
+        </video>
+      </span>
+      <span className="cs-site-copy">
+        <span className="cs-site-kicker">{site.kicker}</span>
+        <span className="cs-site-headline">{site.headline}</span>
+        <span className="cs-site-cta">
+          {site.cta} <span className="cs-site-arrow" aria-hidden="true">↗</span>
+        </span>
+        <span className="cs-site-domain">{site.domain}</span>
+      </span>
+    </a>
+  )
+}
+
 export default function CaseStudy({ data, onBack, onCite, onNavigate, next, contactHref, arriving = false, manageScroll = true }) {
   // Restore scroll to top when a case study opens.
   // Open at the top, or at the section a link named (/work/<slug>#<id>):
@@ -145,6 +186,7 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, next, cont
           {data.subtitle && <p className="cs-subtitle">{data.subtitle}</p>}
           {data.notice}
           {data.summary && <p className="cs-summary">{data.summary}</p>}
+          {data.site && <SiteCard site={data.site} />}
 
           {data.meta && (
             <dl className="cs-meta">
