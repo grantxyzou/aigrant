@@ -137,6 +137,8 @@ aigrant/
 
 ## API: `/api/story`
 
+**Switched off since 2026-12-04** (Grant: "The feature is not mature enough"). `STORIES_ENABLED` in `src/config.js` is `false`, so the chat shows no story button, `/story/<slug>` redirects to `/work/<slug>` (`vercel.json`), and this endpoint answers 404 without calling Claude. To bring stories back, set it to `true` and delete that redirect. What follows describes the feature when it is on.
+
 **POST** `{ "project": "<case study slug>", "question": "..." }` → a story written for the question from that one case study, shown at `/story/<slug>?q=...` (the chat's "Go deeper" link opens it).
 
 - The only source is the published case study, exported by `scripts/export-knowledge.mjs` to `api/_lib/caseStudies.generated.js` as the first step of `npm run build`. Re-run it (or the build) after editing a case study.

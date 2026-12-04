@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt, FaRegEnvelope } from 'react-icons/fa'
 import ChatInterface from './ChatInterface'
-import { CONTACT_EMAIL, CONTACT_HREF } from './config'
+import { CONTACT_EMAIL, CONTACT_HREF, STORIES_ENABLED } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
 import GitHubActivity from './GitHubActivity'
@@ -109,7 +109,9 @@ const matchRoute = (pathname) => {
   const [, section, slug, ...rest] = path.split('/')
   if (!rest.length && caseStudies[slug]) {
     if (section === 'work') return { kind: 'case', slug }
-    if (section === 'story') return { kind: 'story', slug }
+    // Stories off (config.js): an old story link opens the case study itself.
+    // On the live site vercel.json also moves the address to /work/<slug>.
+    if (section === 'story') return STORIES_ENABLED ? { kind: 'story', slug } : { kind: 'case', slug }
   }
   return { kind: 'notfound' }
 }
