@@ -1,5 +1,5 @@
 import './App.css'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { flushSync } from 'react-dom'
 import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt, FaRegEnvelope } from 'react-icons/fa'
 import ChatInterface from './ChatInterface'
@@ -14,6 +14,9 @@ import { caseStudies } from './caseStudies'
 import { projects } from './projects'
 import { intro, bio, experience } from './profile'
 import { askGuide, openGuide } from './askGuide'
+
+// Grant's private page, loaded only when opened, so visitors never download it.
+const Insights = lazy(() => import('./Insights'))
 
 // The bio's badminton link opens the BPM case study, the same page the BPM
 // project links to. The app itself is invite-only, so a visitor who followed a
@@ -106,6 +109,7 @@ const matchRoute = (pathname) => {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/' || path === '/index.html') return { kind: 'home' }
   if (path === '/resume') return { kind: 'resume' }
+  if (path === '/insights') return { kind: 'insights' }
   const [, section, slug, ...rest] = path.split('/')
   if (!rest.length && caseStudies[slug]) {
     if (section === 'work') return { kind: 'case', slug }
@@ -276,10 +280,12 @@ export default function App(){
       : route.kind === 'story' ? `${cs.navLabel || cs.title}, a story · Grant Zou`
       : route.kind === 'resume' ? 'Resume · Grant Zou'
       : route.kind === 'notfound' ? 'Page not found · Grant Zou'
+      : route.kind === 'insights' ? 'Insights · Grant Zou'
       : SITE_TITLE
-    // A missing page should not be indexed as if it were the homepage.
+    // A missing page should not be indexed as if it were the homepage, nor
+    // the private one at all.
     let robots = document.querySelector('meta[name="robots"]')
-    if (route.kind === 'notfound') {
+    if (route.kind === 'notfound' || route.kind === 'insights') {
       if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.appendChild(robots) }
       robots.content = 'noindex'
     } else if (robots) robots.remove()
@@ -416,6 +422,15 @@ export default function App(){
         <WaysIn onNavigate={navigate} active="resume" />
         <Resume onNavigate={navigate} arriving={arriving} />
         <ChatInterface key="ask" onNavigate={navigate} />
+      </>
+    )
+  }
+
+  if (route.kind === 'insights') {
+    return (
+      <>
+        <div className="bg-aurora mood-dawn" aria-hidden="true" />
+        <Suspense fallback={null}><Insights /></Suspense>
       </>
     )
   }
@@ -615,6 +630,8 @@ export default function App(){
                   {typewriterText || fullText}
                   {typewriterText && <span className={`cursor ${isTyping ? 'blinking' : 'steady'}`}>|</span>}
                 </div>
+                {/* Said plainly, because the site does count (src/track.js). */}
+                <p className="footer-note">No cookies. Grant sees which pages are read, for how long, roughly where from, and what the AI is asked.</p>
               </div>
             </div>
           </div>
