@@ -645,8 +645,9 @@ export default function ChatInterface({ onNavigate } = {}) {
             </svg>
           </button>
           <div className="chat-title-wrapper">
-            <span className="chat-title">Ask about Grant's work</span>
-            <span className="chat-disclaimer">An AI guide (Claude) · answers only from this site · numbers link to the source · Grant reads the questions</span>
+            <span className="chat-title">Ask AI (experiment)</span>
+            {/* The model the answers come from: MODEL in api/_lib/claude.js. */}
+            <span className="chat-disclaimer">Claude Opus 5.5 • for entertainment only</span>
           </div>
           <button className="clear-button" onClick={clearAndClose} aria-label="Clear chat">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
