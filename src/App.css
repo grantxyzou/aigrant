@@ -401,7 +401,11 @@ body {
 }
 
 .ways-toggle {
-  display: flex;
+  /* Three equal slots, so the short "AI" gets the same pill as Home and
+     Resume (Grant, 2026-12-06: "AI is short, but visually should be the
+     same"). The resume's download is outside the grid (absolute). */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   align-items: center;
   gap: 2px;
   border-radius: 20px;
@@ -419,6 +423,11 @@ body {
 
 @media (max-width: 768px) {
   .ways-toggle .ways-option { min-height: 40px; padding: 4px 7px; font-size: 11px; letter-spacing: 0; }
+}
+/* Below 360px (the first iPhone SE) three equal slots would run into the
+   name, so each slot takes only its own width again. */
+@media (max-width: 359px) {
+  .ways-toggle { grid-template-columns: repeat(3, auto); }
 }
 
 .ways-option:hover {
