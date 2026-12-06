@@ -402,11 +402,11 @@ body {
 }
 
 .ways-toggle {
-  /* Three equal slots, so the short "AI" gets the same pill as Home and
-     Resume (Grant, 2026-12-06: "AI is short, but visually should be the
-     same"). The resume's download is outside the grid (absolute). */
+  /* Two equal slots, so Home and Resume get the same size pill (Grant,
+     2026-12-06: "visually should be the same"). The resume's download is
+     outside the grid (absolute). */
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   align-items: center;
   gap: 2px;
   border-radius: 20px;
@@ -444,24 +444,36 @@ body {
 }
 /* The download's circle: tucked small inside the pill's left end, and on the
    resume it springs out, stays joined by a neck for a moment, pinches off and
-   settles just left of the menu. */
-.ways-goo-bud {
+   settles just left of the menu. The slot is where it lands (9px out: far
+   enough that the goo lets go), a square as tall as the menu, so the circle's
+   percentages are of the menu's height.
+   Everything that moves under a goo layer moves by position and size, never
+   `transform`: Safari moves a transformed shape on its own layer without
+   redrawing the filter, so the goo froze mid-move on an iPhone. */
+.ways-goo-slot {
   position: absolute;
   top: 0;
   bottom: 0;
-  right: calc(100% + 9px); /* 9px: far enough that the goo lets go */
+  right: calc(100% + 9px);
   aspect-ratio: 1;
+}
+.ways-goo-bud {
+  position: absolute;
+  top: 22.5%;
+  left: calc(100% + 9px + 22.5%);
+  width: 55%;
+  height: 55%;
   border-radius: 50%;
   background: #1b1a19;
-  transform: translateX(calc(100% + 9px)) scale(0.55);
-  transition: transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1);
+  transition-property: top, left, width, height;
+  transition-duration: 0.62s;
+  transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
-.ways-at-resume .ways-goo-bud { transform: none; }
+.ways-at-resume .ways-goo-bud { top: 0; left: 0; width: 100%; height: 100%; }
 
-/* The lit highlights, one per slot, drawn solid and faded as a layer so they
-   can melt together. The page's highlight slides between Home and Resume with
-   a short trail; AI's buds out of it while the chat is open and merges back
-   when it closes. --pi is the page's slot: 0 for Home, 2 for Resume. */
+/* The lit highlight, drawn solid and faded as a layer so it can melt. It
+   slides between Home and Resume with a short trail that stretches behind it
+   and catches up. --pi is the page's slot: 0 for Home, 1 for Resume. */
 .ways-hl {
   position: absolute;
   inset: 3px;
@@ -471,24 +483,28 @@ body {
   clip-path: inset(0 round 17px);
 }
 .ways-at-home { --pi: 0; }
-.ways-at-resume { --pi: 2; }
+.ways-at-resume { --pi: 1; }
 .ways-hl-blob {
+  /* --x: which slot the blob sits on; --s: its size, 1 = the whole slot
+     less 2px each side, shrunk about its centre. */
+  --x: var(--pi);
+  --s: 1;
   position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: calc((100% - 4px) / 3 - 4px);
+  top: calc((1 - var(--s)) * 50%);
+  height: calc(var(--s) * 100%);
+  left: calc(var(--x) * ((100% - 2px) / 2 + 2px) + 2px + ((100% - 2px) / 2 - 4px) * (1 - var(--s)) / 2);
+  width: calc(((100% - 2px) / 2 - 4px) * var(--s));
   border-radius: 16px;
   background: #c9a84c;
-  transform: translateX(calc(var(--pi) * (100% + 6px) + 2px));
-  transition: transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1);
+  transition-property: top, left, width, height;
+  transition-duration: 0.62s;
+  transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 .ways-hl-trail {
-  transform: translateX(calc(var(--pi) * (100% + 6px) + 2px)) scale(0.7);
-  transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.5, 1);
+  --s: 0.7;
+  transition-duration: 0.8s;
+  transition-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1);
 }
-.ways-hl-ai { transform: translateX(calc(var(--pi) * (100% + 6px) + 2px)) scale(0.5); }
-html[data-chat] .ways-hl-ai { transform: translateX(calc(100% + 8px)); }
 @media (prefers-reduced-motion: reduce) {
   .ways-goo-bud,
   .ways-hl-blob { transition: none; }
@@ -496,16 +512,6 @@ html[data-chat] .ways-hl-ai { transform: translateX(calc(100% + 8px)); }
 
 @media (max-width: 768px) {
   .ways-toggle .ways-option { min-height: 40px; padding: 4px 7px; font-size: 11px; letter-spacing: 0; }
-}
-/* Below 360px (the first iPhone SE) three equal slots would run into the
-   name, so each slot takes only its own width again. */
-@media (max-width: 359px) {
-  .ways-toggle { grid-template-columns: repeat(3, auto); }
-  /* Unequal slots: the drawn highlights assume equal ones, so each item
-     lights its own background instead. */
-  .ways-hl { display: none; }
-  .ways-toggle .ways-option.active,
-  html[data-chat] .ways-toggle .ways-ask { background: rgba(201, 168, 76, 0.16); }
 }
 
 .ways-option:hover {
@@ -546,8 +552,7 @@ html[data-chat] .ways-hl-ai { transform: translateX(calc(100% + 8px)); }
   .ways-toggle .ways-download { animation: none; }
 }
 
-.ways-option.active,
-html[data-chat] .ways-ask {
+.ways-option.active {
   color: #c9a84c;
 }
 
