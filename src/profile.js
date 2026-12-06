@@ -15,7 +15,7 @@ export const intro = {
 const bioParagraphs = [
   ['Hey, thanks for stopping by.'],
   ['I recently started to dive deep into interesting concepts. From playing ', { text: 'badminton', href: '/work/bpm' }, ' to the physics of stringing rackets. Listening to music to mixing two tracks in a coherent rhythm.'],
-  ['To me knowledge is exciting and design has taught me everything I need to be curious, quick to spot patterns, and authentic. Created this space to share my learning.'],
+  ['To me knowledge is exciting and design has taught me everything I need to be curious, quick to spot patterns, and authentic.'],
 ]
 
 const plain = (pieces) => pieces.map((piece) => (typeof piece === 'string' ? piece : piece.text)).join('')
