@@ -1500,6 +1500,7 @@ a.dotted-link {
   align-items: flex-start;
   gap: 12px;
   display: inline-flex;
+  flex-wrap: wrap;
 }
 
 .footer-text {
@@ -1510,6 +1511,14 @@ a.dotted-link {
   font-weight: 400;
   line-height: 22.40px;
   word-wrap: break-word;
+}
+
+.footer-note {
+  width: 100%;
+  margin: 8px 0 0;
+  color: rgba(171, 171, 171, 0.6);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 /* Typewriter Effect */

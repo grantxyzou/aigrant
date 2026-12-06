@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { API_URL, CONTACT_EMAIL, CONTACT_HREF, STORIES_ENABLED } from './config'
 import { caseStudies } from './caseStudies'
 import { ASK_EVENT, OPEN_EVENT } from './askGuide'
+import { isGrant, visitId } from './track.js'
 
 // The widths where the page has a left column (the bio card sits on the side,
 // not on top). Must match the "Docked chat" block in App.css and the block at
@@ -198,7 +199,8 @@ export default function ChatInterface({ onNavigate } = {}) {
   // goes into the input to edit or send.
   const handlePromptClick = (prompt) => {
     setShowPrompts(false)
-    if (!isDocked) { sendMessage(prompt); return }
+    if (!isDocked) { sendMessage(prompt, 'prompt'); return }
+    promptInInput.current = prompt
     setInputValue(prompt)
     ;(isOverlayOpen ? cardInputRef : inputRef).current?.focus()
   }
@@ -223,10 +225,14 @@ export default function ChatInterface({ onNavigate } = {}) {
 
   // `asked` is a question handed over by the page (a "Summarize" pill); with
   // none, the question is whatever is typed in the input.
-  const sendMessage = async (asked) => {
+  // `via` says how it was asked (a suggested prompt, the page, or typed), kept
+  // with the question for Grant to read (api/_lib/store.js).
+  const sendMessage = async (asked, via = 'page') => {
     const fromPage = typeof asked === 'string'
     const text = (fromPage ? asked : inputValue).trim()
     if (!text) return
+    if (!fromPage) via = text === promptInInput.current?.trim() ? 'prompt' : 'typed'
+    promptInInput.current = null
     // One answer at a time: a pill pressed mid-answer just shows the chat.
     if (isLoading) { setIsOverlayOpen(true); return }
 
@@ -247,7 +253,13 @@ export default function ChatInterface({ onNavigate } = {}) {
         // server without the model, the finished answer as JSON.
         headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson, application/json' },
         // Answers go back with their [[id]] markers so the model keeps citing.
-        body: JSON.stringify({ messages: updatedMessages.map(({ role, content }) => ({ role, content })) })
+        body: JSON.stringify({
+          messages: updatedMessages.map(({ role, content }) => ({ role, content })),
+          page: window.location.pathname,
+          via,
+          ...(isGrant() && { self: true }),
+          visit: visitId(),
+        })
       })
 
       if ((response.headers.get('content-type') || '').includes('application/x-ndjson')) {
@@ -360,6 +372,9 @@ export default function ChatInterface({ onNavigate } = {}) {
   // Questions handed over by the page (askGuide.js). The listener is set once
   // and always calls the newest sendMessage, which sees the current messages.
   const sendRef = useRef(sendMessage)
+  // A suggested prompt placed in the input to edit (docked), so sending it
+  // unchanged still counts as a prompt.
+  const promptInInput = useRef(null)
   useEffect(() => { sendRef.current = sendMessage })
   useEffect(() => {
     const onAsk = (e) => sendRef.current(e.detail)
@@ -631,7 +646,7 @@ export default function ChatInterface({ onNavigate } = {}) {
           </button>
           <div className="chat-title-wrapper">
             <span className="chat-title">Ask about Grant's work</span>
-            <span className="chat-disclaimer">An AI guide (Claude) · answers only from this site · numbers link to the source</span>
+            <span className="chat-disclaimer">An AI guide (Claude) · answers only from this site · numbers link to the source · Grant reads the questions</span>
           </div>
           <button className="clear-button" onClick={clearAndClose} aria-label="Clear chat">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
