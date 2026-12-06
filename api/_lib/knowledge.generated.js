@@ -2,7 +2,7 @@
 export default {
   "about": {
     "label": "About Grant",
-    "text": "Homepage introduction (written by Grant, first person): I work on cloud infrastructure experiences for Microsoft Azure. Complex systems need clear state. I learn how they work first, then build the bridge between what the system knows and what makes sense to people.\n\nHomepage bio (written by Grant, first person): Hey, thanks for stopping by.\n\nI recently started to dive deep into interesting concepts. From playing badminton to the physics of stringing rackets. Listening to music to mixing two tracks in a coherent rhythm.\n\nTo me knowledge is exciting and design has taught me everything I need to be curious, quick to spot patterns, and authentic. Created this space to share my learning."
+    "text": "Homepage introduction (written by Grant, first person): I work on cloud infrastructure experiences for Microsoft Azure. Complex systems need clear state. I learn how they work first, then build the bridge between what the system knows and what makes sense to people.\n\nHomepage bio (written by Grant, first person): Hey, thanks for stopping by.\n\nI recently started to dive deep into interesting concepts. From playing badminton to the physics of stringing rackets. Listening to music to mixing two tracks in a coherent rhythm.\n\nTo me knowledge is exciting and design has taught me everything I need to be curious, quick to spot patterns, and authentic."
   },
   "work-azure": {
     "label": "Work experience · Microsoft Azure",

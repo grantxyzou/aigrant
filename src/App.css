@@ -395,13 +395,18 @@ body {
   border: none;
   border-radius: 16px;
   padding: 4px 10px;
+  position: relative; /* above the drawn pill and highlights */
   cursor: pointer;
   transition: color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
   white-space: nowrap;
 }
 
 .ways-toggle {
-  display: flex;
+  /* Three equal slots, so the short "AI" gets the same pill as Home and
+     Resume (Grant, 2026-12-06: "AI is short, but visually should be the
+     same"). The resume's download is outside the grid (absolute). */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   align-items: center;
   gap: 2px;
   border-radius: 20px;
@@ -411,26 +416,116 @@ body {
   top: clamp(16px, 3vw, 40px);
   right: max(var(--page-padding), calc((100vw - 1212px) / 2));
   z-index: 120;
-  background: var(--surface-float);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: var(--elev-float);
+}
+
+/* The pill itself is drawn on the goo layer (see WaysIn). The goo needs a
+   solid colour, so the pill is a solid near-black where it used to be
+   frosted glass: on the dark page the two read the same. The layer reaches
+   past the pill on every side, with room on the left for the download's
+   circle, because the filter only paints inside its own box. */
+.ways-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ways-goo {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  bottom: -12px;
+  left: -76px;
+  pointer-events: none;
+  filter: url(#ways-goo) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.18)) drop-shadow(0 12px 32px rgba(0, 0, 0, 0.26));
+}
+.ways-goo-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  left: 76px;
+  border-radius: 20px;
+  background: #1b1a19;
+}
+/* The download's circle: tucked small inside the pill's left end, and on the
+   resume it springs out, stays joined by a neck for a moment, pinches off and
+   settles just left of the menu. */
+.ways-goo-bud {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 9px); /* 9px: far enough that the goo lets go */
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1b1a19;
+  transform: translateX(calc(100% + 9px)) scale(0.55);
+  transition: transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.ways-at-resume .ways-goo-bud { transform: none; }
+
+/* The lit highlights, one per slot, drawn solid and faded as a layer so they
+   can melt together. The page's highlight slides between Home and Resume with
+   a short trail; AI's buds out of it while the chat is open and merges back
+   when it closes. --pi is the page's slot: 0 for Home, 2 for Resume. */
+.ways-hl {
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  opacity: 0.16;
+  filter: url(#ways-hl-goo);
+  clip-path: inset(0 round 17px);
+}
+.ways-at-home { --pi: 0; }
+.ways-at-resume { --pi: 2; }
+.ways-hl-blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: calc((100% - 4px) / 3 - 4px);
+  border-radius: 16px;
+  background: #c9a84c;
+  transform: translateX(calc(var(--pi) * (100% + 6px) + 2px));
+  transition: transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.ways-hl-trail {
+  transform: translateX(calc(var(--pi) * (100% + 6px) + 2px)) scale(0.7);
+  transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.ways-hl-ai { transform: translateX(calc(var(--pi) * (100% + 6px) + 2px)) scale(0.5); }
+html[data-chat] .ways-hl-ai { transform: translateX(calc(100% + 8px)); }
+@media (prefers-reduced-motion: reduce) {
+  .ways-goo-bud,
+  .ways-hl-blob { transition: none; }
 }
 
 @media (max-width: 768px) {
   .ways-toggle .ways-option { min-height: 40px; padding: 4px 7px; font-size: 11px; letter-spacing: 0; }
+}
+/* Below 360px (the first iPhone SE) three equal slots would run into the
+   name, so each slot takes only its own width again. */
+@media (max-width: 359px) {
+  .ways-toggle { grid-template-columns: repeat(3, auto); }
+  /* Unequal slots: the drawn highlights assume equal ones, so each item
+     lights its own background instead. */
+  .ways-hl { display: none; }
+  .ways-toggle .ways-option.active,
+  html[data-chat] .ways-toggle .ways-ask { background: rgba(201, 168, 76, 0.16); }
 }
 
 .ways-option:hover {
   color: rgba(232, 228, 220, 0.75);
 }
 
-/* The resume's download, the menu's last item on /resume only. It opens out
-   from nothing so the menu grows smoothly rather than jumping. */
-.ways-download {
+/* The resume's download, on /resume only. It sits just left of the menu, out
+   of the menu's flow, so Home, AI and Resume stay exactly where they are on
+   every page. Its circle is drawn on the goo layer; the icon fades in once
+   the circle has landed. */
+.ways-toggle .ways-download {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 9px);
+  aspect-ratio: 1; /* a circle as tall as the menu: 31px on desktop, 46px on a phone */
+  padding: 0;
+  border-radius: 50%;
   color: rgba(232, 228, 220, 0.75);
-  overflow: hidden;
-  animation: ways-download-in var(--dur-slow, 0.4s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: ways-download-in 0.25s ease 0.28s both;
 }
 .ways-download svg {
   width: 14px;
@@ -442,20 +537,17 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ways-download:hover { color: #c9a84c; }
-/* A comfortable tap on a phone: wider than the icon alone. */
-.ways-toggle .ways-download { padding: 4px 11px; }
+.ways-toggle .ways-download:hover { color: #c9a84c; }
 @keyframes ways-download-in {
-  from { max-width: 0; padding-left: 0; padding-right: 0; opacity: 0; }
-  to { max-width: 48px; opacity: 1; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ways-download { animation: none; }
+  .ways-toggle .ways-download { animation: none; }
 }
 
 .ways-option.active,
 html[data-chat] .ways-ask {
-  background: rgba(201, 168, 76, 0.16);
   color: #c9a84c;
 }
 
@@ -578,8 +670,7 @@ a.dotted-link {
   transform: translateX(-50%) translateY(0);
 }
 
-/* "How to reach me": one link per row, icon and handle, then the GitHub
-   year right under the GitHub link. */
+/* "How to reach me": one link per row, icon and handle. */
 .social-list {
   display: flex;
   flex-direction: column;
@@ -611,6 +702,67 @@ a.dotted-link {
 .social-chip:hover { color: #fff; }
 .social-chip:hover .social-chip-label { text-decoration: underline; text-underline-offset: 3px; }
 .social-chip:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; border-radius: 4px; }
+
+/* The email, with its copy button right after the address. */
+.social-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.copy-email {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(226, 225, 240, 0.55);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring);
+}
+.copy-email svg { width: 13px; height: 13px; }
+.copy-email:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.copy-email:active { transform: scale(0.94); }
+.copy-email:focus-visible { outline: 2px solid #c9a84c; outline-offset: 1px; }
+.copy-email.copied { color: #c9a84c; }
+
+/* "Copied", in small type just right of the check while it shows. */
+.copy-email-note {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  translate: 2px -50%;
+  color: #c9a84c;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+.copy-email.copied .copy-email-note { opacity: 1; }
+
+/* The footer's links: Instagram and GitHub side by side, the GitHub year
+   under them, as wide as the bio card's column. */
+.footer-links {
+  flex: 0 1 320px;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.footer-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+.footer-links .gh-mini { margin: 0; }
 
 /* Content */
 .content {
@@ -2672,7 +2824,9 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 @media (max-width: 768px) {
   .sidebar { padding-bottom: 24px; }
   .sidebar-card { padding: 20px 20px 8px; }
-  .sidebar-card .social-chip { min-height: 44px; } /* a comfortable tap */
+  .sidebar-card .social-chip,
+  .footer-links .social-chip { min-height: 44px; } /* a comfortable tap */
+  .copy-email { width: 44px; height: 44px; }
 }
 
 /* The chat's empty state: the questions people usually start with. */
@@ -2834,7 +2988,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 }
 
 /* GitHub activity: the contribution calendar, drawn natively and small, in
-   the bio card under the GitHub link. The 53 weeks share the card's width,
+   the footer under the GitHub link. The 53 weeks share the card's width,
    with GitHub's own dark-mode greens for the four levels. */
 .gh-mini {
   --gh-gap: 1px;
@@ -2888,13 +3042,13 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   animation-delay: calc(var(--w) * 8ms);
 }
 
-/* A short desktop window: the four links two by two, so the bio card fits
+/* A short desktop window: the links two by two, so the bio card fits
    under the header without scrolling. */
 @media (min-width: 769px) and (max-height: 820px) {
   .social-list { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 28px; }
-  .social-title, .social-list .gh-mini { grid-column: 1 / -1; }
-  /* The email address is too long to share a row: it gets its own. */
-  .social-list .social-chip[href^="mailto:"] { grid-column: 1 / -1; }
+  .social-title { grid-column: 1 / -1; }
+  /* The email address (and its copy button) is too long to share a row. */
+  .social-list .social-row { grid-column: 1 / -1; }
 }
 
 /* Less motion, for visitors whose device asks for it (it makes some people
