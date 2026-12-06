@@ -444,19 +444,32 @@ body {
 }
 /* The download's circle: tucked small inside the pill's left end, and on the
    resume it springs out, stays joined by a neck for a moment, pinches off and
-   settles just left of the menu. */
-.ways-goo-bud {
+   settles just left of the menu. The slot is where it lands (9px out: far
+   enough that the goo lets go), a square as tall as the menu, so the circle's
+   percentages are of the menu's height.
+   Everything that moves under a goo layer moves by position and size, never
+   `transform`: Safari moves a transformed shape on its own layer without
+   redrawing the filter, so the goo froze mid-move on an iPhone. */
+.ways-goo-slot {
   position: absolute;
   top: 0;
   bottom: 0;
-  right: calc(100% + 9px); /* 9px: far enough that the goo lets go */
+  right: calc(100% + 9px);
   aspect-ratio: 1;
+}
+.ways-goo-bud {
+  position: absolute;
+  top: 22.5%;
+  left: calc(100% + 9px + 22.5%);
+  width: 55%;
+  height: 55%;
   border-radius: 50%;
   background: #1b1a19;
-  transform: translateX(calc(100% + 9px)) scale(0.55);
-  transition: transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1);
+  transition-property: top, left, width, height;
+  transition-duration: 0.62s;
+  transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
-.ways-at-resume .ways-goo-bud { transform: none; }
+.ways-at-resume .ways-goo-bud { top: 0; left: 0; width: 100%; height: 100%; }
 
 /* The lit highlights, one per slot, drawn solid and faded as a layer so they
    can melt together. The page's highlight slides between Home and Resume with
@@ -473,22 +486,28 @@ body {
 .ways-at-home { --pi: 0; }
 .ways-at-resume { --pi: 2; }
 .ways-hl-blob {
+  /* --x: which slot the blob sits on; --s: its size, 1 = the whole slot
+     less 2px each side, shrunk about its centre. */
+  --x: var(--pi);
+  --s: 1;
   position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: calc((100% - 4px) / 3 - 4px);
+  top: calc((1 - var(--s)) * 50%);
+  height: calc(var(--s) * 100%);
+  left: calc(var(--x) * ((100% - 4px) / 3 + 2px) + 2px + ((100% - 4px) / 3 - 4px) * (1 - var(--s)) / 2);
+  width: calc(((100% - 4px) / 3 - 4px) * var(--s));
   border-radius: 16px;
   background: #c9a84c;
-  transform: translateX(calc(var(--pi) * (100% + 6px) + 2px));
-  transition: transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1);
+  transition-property: top, left, width, height;
+  transition-duration: 0.62s;
+  transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 .ways-hl-trail {
-  transform: translateX(calc(var(--pi) * (100% + 6px) + 2px)) scale(0.7);
-  transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.5, 1);
+  --s: 0.7;
+  transition-duration: 0.8s;
+  transition-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1);
 }
-.ways-hl-ai { transform: translateX(calc(var(--pi) * (100% + 6px) + 2px)) scale(0.5); }
-html[data-chat] .ways-hl-ai { transform: translateX(calc(100% + 8px)); }
+.ways-hl-ai { --s: 0.5; }
+html[data-chat] .ways-hl-ai { --x: 1; --s: 1; }
 @media (prefers-reduced-motion: reduce) {
   .ways-goo-bud,
   .ways-hl-blob { transition: none; }

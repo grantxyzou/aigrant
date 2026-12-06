@@ -111,7 +111,7 @@ const WaysIn = ({ onNavigate, active }) => {
         </defs>
       </svg>
       <span className="ways-goo" aria-hidden="true">
-        <span className="ways-goo-pill"><span className="ways-goo-bud" /></span>
+        <span className="ways-goo-pill"><span className="ways-goo-slot"><span className="ways-goo-bud" /></span></span>
       </span>
       <span className="ways-hl" aria-hidden="true">
         <span className="ways-hl-blob ways-hl-trail" />
