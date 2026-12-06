@@ -13,7 +13,7 @@ import { RESUME_PDF } from './resume.js'
 import { caseStudies } from './caseStudies'
 import { projects } from './projects'
 import { intro, bio, experience } from './profile'
-import { askGuide, openGuide } from './askGuide'
+import { askGuide } from './askGuide'
 
 // Grant's private page, loaded only when opened, so visitors never download it.
 const Insights = lazy(() => import('./Insights'))
@@ -61,15 +61,15 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
 )
 
 // The site's navigation, on every page (Grant, 2026-12-02: "keep this
-// persistent"; 2026-12-03: "Home, AI, Resume"): Home (and the write-ups), the
-// AI guide (the chat opens on its starter questions), or the resume.
+// persistent"): Home (and the write-ups) or the resume. The AI item went on
+// 2026-12-06 ("Remove the AI just let the chat bar on the bottom do its
+// thing"): the chat bar is always on screen, so it was a second way in.
 // Pinned top right in the same spot on every page ("the top nav bar on the
-// right should not move"). The page's own item is lit; AI lights up as
-// well while the chat is open (html[data-chat], set by ChatInterface).
+// right should not move"). The page's own item is lit.
 // On the resume, a download icon shows beside it (Grant, 2026-12-03: "after
 // clicking on resume the download link show up beside it as part of the
 // nav", option 1 of four mock-ups); it replaced the page's own Back and
-// Download PDF row. It sits outside the pill, to its left, so Home, AI and
+// Download PDF row. It sits outside the pill, to its left, so Home and
 // Resume never move when it appears (Grant, 2026-12-06: "it is a navigation
 // so the position with or without download should be visually same
 // location"). It comes first in the markup so the tab order matches what
@@ -116,7 +116,6 @@ const WaysIn = ({ onNavigate, active }) => {
       <span className="ways-hl" aria-hidden="true">
         <span className="ways-hl-blob ways-hl-trail" />
         <span className="ways-hl-blob ways-hl-page" />
-        <span className="ways-hl-blob ways-hl-ai" />
       </span>
       {active === 'resume' && (
         <a
@@ -139,7 +138,6 @@ const WaysIn = ({ onNavigate, active }) => {
           else onNavigate('/')
         }}
       >Home</a>
-      <button type="button" className="ways-option ways-ask" aria-label="Ask AI" onClick={openGuide}>AI</button>
       <a
         href="/resume"
         className={`ways-option${active === 'resume' ? ' active' : ''}`}
