@@ -425,11 +425,23 @@ body {
   color: rgba(232, 228, 220, 0.75);
 }
 
-/* The resume's download, the menu's last item on /resume only. It opens out
-   from nothing so the menu grows smoothly rather than jumping. */
-.ways-download {
+/* The resume's download, on /resume only. It is its own small pill just left
+   of the menu, out of the menu's flow, so Home, AI and Resume stay exactly
+   where they are on every page. It matches the menu's height and glass, and
+   fades in sliding a few pixels from the menu. */
+.ways-toggle .ways-download {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 6px);
+  aspect-ratio: 1; /* a circle as tall as the menu: 31px on desktop, 46px on a phone */
+  padding: 0;
+  border-radius: 50%;
   color: rgba(232, 228, 220, 0.75);
-  overflow: hidden;
+  background: var(--surface-float);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--elev-float);
   animation: ways-download-in var(--dur-slow, 0.4s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .ways-download svg {
@@ -442,15 +454,14 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ways-download:hover { color: #c9a84c; }
-/* A comfortable tap on a phone: wider than the icon alone. */
-.ways-toggle .ways-download { padding: 4px 11px; }
+.ways-toggle .ways-download:hover { color: #c9a84c; }
+/* `translate`, not `transform`, so the press-in scale still works. */
 @keyframes ways-download-in {
-  from { max-width: 0; padding-left: 0; padding-right: 0; opacity: 0; }
-  to { max-width: 48px; opacity: 1; }
+  from { opacity: 0; translate: 8px 0; }
+  to { opacity: 1; translate: 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ways-download { animation: none; }
+  .ways-toggle .ways-download { animation: none; }
 }
 
 .ways-option.active,

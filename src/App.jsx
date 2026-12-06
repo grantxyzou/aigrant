@@ -66,12 +66,27 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
 // Pinned top right in the same spot on every page ("the top nav bar on the
 // right should not move"). The page's own item is lit; AI lights up as
 // well while the chat is open (html[data-chat], set by ChatInterface).
-// On the resume, a download icon joins the end (Grant, 2026-12-03: "after
+// On the resume, a download icon shows beside it (Grant, 2026-12-03: "after
 // clicking on resume the download link show up beside it as part of the
 // nav", option 1 of four mock-ups); it replaced the page's own Back and
-// Download PDF row.
+// Download PDF row. It sits outside the pill, to its left, so Home, AI and
+// Resume never move when it appears (Grant, 2026-12-06: "it is a navigation
+// so the position with or without download should be visually same
+// location"). It comes first in the markup so the tab order matches what
+// is seen.
 const WaysIn = ({ onNavigate, active }) => (
   <nav className="ways-toggle" aria-label="Main navigation">
+    {active === 'resume' && (
+      <a
+        className="ways-option ways-download"
+        href={RESUME_PDF}
+        download="Grant-Zou-Resume.pdf"
+        aria-label="Download resume (PDF)"
+        title="Download PDF"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></svg>
+      </a>
+    )}
     <a
       href="/"
       className={`ways-option${active === 'home' ? ' active' : ''}`}
@@ -89,17 +104,6 @@ const WaysIn = ({ onNavigate, active }) => (
       aria-current={active === 'resume' ? 'page' : undefined}
       onClick={(e) => { e.preventDefault(); onNavigate('/resume') }}
     >Resume</a>
-    {active === 'resume' && (
-      <a
-        className="ways-option ways-download"
-        href={RESUME_PDF}
-        download="Grant-Zou-Resume.pdf"
-        aria-label="Download resume (PDF)"
-        title="Download PDF"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></svg>
-      </a>
-    )}
   </nav>
 )
 
