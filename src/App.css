@@ -598,8 +598,7 @@ a.dotted-link {
   transform: translateX(-50%) translateY(0);
 }
 
-/* "How to reach me": one link per row, icon and handle, then the GitHub
-   year right under the GitHub link. */
+/* "How to reach me": one link per row, icon and handle. */
 .social-list {
   display: flex;
   flex-direction: column;
@@ -631,6 +630,67 @@ a.dotted-link {
 .social-chip:hover { color: #fff; }
 .social-chip:hover .social-chip-label { text-decoration: underline; text-underline-offset: 3px; }
 .social-chip:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; border-radius: 4px; }
+
+/* The email, with its copy button right after the address. */
+.social-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.copy-email {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(226, 225, 240, 0.55);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring);
+}
+.copy-email svg { width: 13px; height: 13px; }
+.copy-email:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.copy-email:active { transform: scale(0.94); }
+.copy-email:focus-visible { outline: 2px solid #c9a84c; outline-offset: 1px; }
+.copy-email.copied { color: #c9a84c; }
+
+/* "Copied", in small type just right of the check while it shows. */
+.copy-email-note {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  translate: 2px -50%;
+  color: #c9a84c;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+.copy-email.copied .copy-email-note { opacity: 1; }
+
+/* The footer's links: Instagram and GitHub side by side, the GitHub year
+   under them, as wide as the bio card's column. */
+.footer-links {
+  flex: 0 1 320px;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.footer-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+.footer-links .gh-mini { margin: 0; }
 
 /* Content */
 .content {
@@ -2692,7 +2752,9 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 @media (max-width: 768px) {
   .sidebar { padding-bottom: 24px; }
   .sidebar-card { padding: 20px 20px 8px; }
-  .sidebar-card .social-chip { min-height: 44px; } /* a comfortable tap */
+  .sidebar-card .social-chip,
+  .footer-links .social-chip { min-height: 44px; } /* a comfortable tap */
+  .copy-email { width: 44px; height: 44px; }
 }
 
 /* The chat's empty state: the questions people usually start with. */
@@ -2854,7 +2916,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 }
 
 /* GitHub activity: the contribution calendar, drawn natively and small, in
-   the bio card under the GitHub link. The 53 weeks share the card's width,
+   the footer under the GitHub link. The 53 weeks share the card's width,
    with GitHub's own dark-mode greens for the four levels. */
 .gh-mini {
   --gh-gap: 1px;
@@ -2908,13 +2970,13 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   animation-delay: calc(var(--w) * 8ms);
 }
 
-/* A short desktop window: the four links two by two, so the bio card fits
+/* A short desktop window: the links two by two, so the bio card fits
    under the header without scrolling. */
 @media (min-width: 769px) and (max-height: 820px) {
   .social-list { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 28px; }
-  .social-title, .social-list .gh-mini { grid-column: 1 / -1; }
-  /* The email address is too long to share a row: it gets its own. */
-  .social-list .social-chip[href^="mailto:"] { grid-column: 1 / -1; }
+  .social-title { grid-column: 1 / -1; }
+  /* The email address (and its copy button) is too long to share a row. */
+  .social-list .social-row { grid-column: 1 / -1; }
 }
 
 /* Less motion, for visitors whose device asks for it (it makes some people

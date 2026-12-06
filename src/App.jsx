@@ -1,7 +1,7 @@
 import './App.css'
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { flushSync } from 'react-dom'
-import { FaInstagram, FaGithub, FaLinkedinIn, FaRegFileAlt, FaRegEnvelope } from 'react-icons/fa'
+import { FaInstagram, FaGithub, FaLinkedinIn, FaRegEnvelope, FaRegCopy, FaCheck } from 'react-icons/fa'
 import ChatInterface from './ChatInterface'
 import { CONTACT_EMAIL, CONTACT_HREF, STORIES_ENABLED } from './config'
 import CaseStudy from './CaseStudy'
@@ -147,40 +147,95 @@ const saveScrollMemory = (memory) => {
   try { sessionStorage.setItem('scroll-memory', JSON.stringify(memory)) } catch { /* private mode */ }
 }
 
-// The bio card's links, under "How to reach me": an icon and the handle each,
-// one per row, in Grant's order (canvas, 2026-12-02). GitHub comes last so its
-// year of contributions can sit right under it.
-// Email first: it is the one a recruiter wants (a review, 2026-12-03: the
-// site had no standalone email link).
-const SOCIALS = [
-  { label: CONTACT_EMAIL, href: CONTACT_HREF, name: 'Email', Icon: FaRegEnvelope },
-  { label: 'granitez', href: 'https://instagram.com/granitez', name: 'Instagram', Icon: FaInstagram },
+// The bio card's links, under "How to reach me": email, with a button that
+// copies the address (many people, on work laptops especially, have no mail
+// app set up, so a mailto link opens nothing useful), then LinkedIn. Grant,
+// 2026-12-06: "email add a copy icon. Move ig, git, to footer, drop resume"
+// (the resume is in the nav). Instagram and GitHub, with its year of
+// contributions, are in the footer (FooterLinks).
+const REACH = [
   { label: 'grantxyzou', href: 'https://www.linkedin.com/in/grantxyzou', name: 'LinkedIn', Icon: FaLinkedinIn },
-  { label: 'Resume', href: '/resume', name: 'Resume', Icon: FaRegFileAlt },
+]
+const ELSEWHERE = [
+  { label: 'granitez', href: 'https://instagram.com/granitez', name: 'Instagram', Icon: FaInstagram },
   { label: 'grantxyzou', href: 'https://github.com/grantxyzou', name: 'GitHub', Icon: FaGithub },
 ]
 
-const SocialLinks = ({ onNavigate }) => (
+const SocialChip = ({ label, href, name, Icon }) => (
+  <a
+    href={href}
+    className="social-chip"
+    aria-label={`${name}: ${label}`}
+    {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+  >
+    <Icon className="social-chip-icon" aria-hidden="true" />
+    <span className="social-chip-label">{label}</span>
+  </a>
+)
+
+// Puts the address on the clipboard. The older execCommand route covers
+// browsers (and non-https previews) without the async clipboard.
+const copyText = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    const area = document.createElement('textarea')
+    area.value = text
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    let ok = false
+    try { ok = document.execCommand('copy') } catch { ok = false }
+    area.remove()
+    return ok
+  }
+}
+
+const CopyEmail = () => {
+  const [copied, setCopied] = useState(false)
+  const timer = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const copy = async () => {
+    if (!(await copyText(CONTACT_EMAIL))) return
+    setCopied(true)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setCopied(false), 1800)
+  }
+  return (
+    <button
+      type="button"
+      className={`copy-email${copied ? ' copied' : ''}`}
+      onClick={copy}
+      aria-label={copied ? 'Email address copied' : 'Copy email address'}
+      title={copied ? 'Copied' : 'Copy email'}
+    >
+      {copied ? <FaCheck aria-hidden="true" /> : <FaRegCopy aria-hidden="true" />}
+      <span className="copy-email-note" aria-live="polite">{copied ? 'Copied' : ''}</span>
+    </button>
+  )
+}
+
+const SocialLinks = () => (
   <nav className="social-list" aria-labelledby="reach-me">
     <p id="reach-me" className="social-title">How to reach me</p>
-    {SOCIALS.map(({ label, href, name, Icon }) => {
-      const external = href.startsWith('http')
-      const mail = href.startsWith('mailto:')
-      return (
-        <a
-          key={name}
-          href={href}
-          className="social-chip"
-          aria-label={label === name ? undefined : `${name}: ${label}`}
-          {...(external
-            ? { target: '_blank', rel: 'noopener noreferrer' }
-            : mail ? {} : { onClick: (e) => { e.preventDefault(); onNavigate(href) } })}
-        >
-          <Icon className="social-chip-icon" aria-hidden="true" />
-          <span className="social-chip-label">{label}</span>
-        </a>
-      )
-    })}
+    <div className="social-row">
+      <SocialChip label={CONTACT_EMAIL} href={CONTACT_HREF} name="Email" Icon={FaRegEnvelope} />
+      <CopyEmail />
+    </div>
+    {REACH.map((link) => <SocialChip key={link.name} {...link} />)}
+  </nav>
+)
+
+// The footer's links: Instagram and GitHub, with GitHub's year of
+// contributions under them.
+const FooterLinks = () => (
+  <nav className="footer-links" aria-label="Elsewhere">
+    <div className="footer-links-row">
+      {ELSEWHERE.map((link) => <SocialChip key={link.name} {...link} />)}
+    </div>
     <GitHubActivity />
   </nav>
 )
@@ -510,7 +565,7 @@ export default function App(){
               ))}
             </div>
           </div>
-          <SocialLinks onNavigate={navigate} />
+          <SocialLinks />
           </div>
         </div>
 
@@ -635,6 +690,7 @@ export default function App(){
                   {typewriterText && <span className={`cursor ${isTyping ? 'blinking' : 'steady'}`}>|</span>}
                 </div>
               </div>
+              <FooterLinks />
             </div>
           </div>
         </div>
