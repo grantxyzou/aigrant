@@ -74,38 +74,81 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
 // so the position with or without download should be visually same
 // location"). It comes first in the markup so the tab order matches what
 // is seen.
-const WaysIn = ({ onNavigate, active }) => (
-  <nav className="ways-toggle" aria-label="Main navigation">
-    {active === 'resume' && (
+// The page the nav last showed. Each page mounts its own nav, so the new one
+// starts from here and then moves: the highlight slides over and the
+// download buds out instead of just appearing.
+let lastWay = null
+
+const WaysIn = ({ onNavigate, active }) => {
+  const [shown, setShown] = useState(lastWay ?? active)
+  useEffect(() => {
+    lastWay = active
+    if (shown === active) return undefined
+    let inner
+    const outer = requestAnimationFrame(() => { inner = requestAnimationFrame(() => setShown(active)) })
+    return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner) }
+  }, [active, shown])
+
+  return (
+    <nav className={`ways-toggle ways-at-${shown}`} aria-label="Main navigation">
+      {/* Goo (Grant, 2026-12-06: "grow out like dynamic island"): the pill and
+          the download's circle are drawn on one layer that is blurred and
+          sharpened again, so where they touch they melt into one shape. The
+          lit highlights get the same treatment on their own layer. The real
+          buttons sit on top. */}
+      <svg className="ways-defs" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="ways-goo">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b" />
+            <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g" />
+            <feComposite in="SourceGraphic" in2="g" operator="atop" />
+          </filter>
+          <filter id="ways-hl-goo">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b" />
+            <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g" />
+            <feComposite in="SourceGraphic" in2="g" operator="atop" />
+          </filter>
+        </defs>
+      </svg>
+      <span className="ways-goo" aria-hidden="true">
+        <span className="ways-goo-pill"><span className="ways-goo-bud" /></span>
+      </span>
+      <span className="ways-hl" aria-hidden="true">
+        <span className="ways-hl-blob ways-hl-trail" />
+        <span className="ways-hl-blob ways-hl-page" />
+        <span className="ways-hl-blob ways-hl-ai" />
+      </span>
+      {active === 'resume' && (
+        <a
+          className="ways-option ways-download"
+          href={RESUME_PDF}
+          download="Grant-Zou-Resume.pdf"
+          aria-label="Download resume (PDF)"
+          title="Download PDF"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></svg>
+        </a>
+      )}
       <a
-        className="ways-option ways-download"
-        href={RESUME_PDF}
-        download="Grant-Zou-Resume.pdf"
-        aria-label="Download resume (PDF)"
-        title="Download PDF"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></svg>
-      </a>
-    )}
-    <a
-      href="/"
-      className={`ways-option${active === 'home' ? ' active' : ''}`}
-      aria-current={active === 'home' ? 'page' : undefined}
-      onClick={(e) => {
-        e.preventDefault()
-        if (window.location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
-        else onNavigate('/')
-      }}
-    >Home</a>
-    <button type="button" className="ways-option ways-ask" aria-label="Ask AI" onClick={openGuide}>AI</button>
-    <a
-      href="/resume"
-      className={`ways-option${active === 'resume' ? ' active' : ''}`}
-      aria-current={active === 'resume' ? 'page' : undefined}
-      onClick={(e) => { e.preventDefault(); onNavigate('/resume') }}
-    >Resume</a>
-  </nav>
-)
+        href="/"
+        className={`ways-option${active === 'home' ? ' active' : ''}`}
+        aria-current={active === 'home' ? 'page' : undefined}
+        onClick={(e) => {
+          e.preventDefault()
+          if (window.location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
+          else onNavigate('/')
+        }}
+      >Home</a>
+      <button type="button" className="ways-option ways-ask" aria-label="Ask AI" onClick={openGuide}>AI</button>
+      <a
+        href="/resume"
+        className={`ways-option${active === 'resume' ? ' active' : ''}`}
+        aria-current={active === 'resume' ? 'page' : undefined}
+        onClick={(e) => { e.preventDefault(); onNavigate('/resume') }}
+      >Resume</a>
+    </nav>
+  )
+}
 
 // Which page a path is. Anything unknown is "notfound", so a mistyped address
 // says so instead of silently showing the homepage.

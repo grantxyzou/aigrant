@@ -395,6 +395,7 @@ body {
   border: none;
   border-radius: 16px;
   padding: 4px 10px;
+  position: relative; /* above the drawn pill and highlights */
   cursor: pointer;
   transition: color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
   white-space: nowrap;
@@ -415,10 +416,82 @@ body {
   top: clamp(16px, 3vw, 40px);
   right: max(var(--page-padding), calc((100vw - 1212px) / 2));
   z-index: 120;
-  background: var(--surface-float);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: var(--elev-float);
+}
+
+/* The pill itself is drawn on the goo layer (see WaysIn). The goo needs a
+   solid colour, so the pill is a solid near-black where it used to be
+   frosted glass: on the dark page the two read the same. The layer reaches
+   past the pill on every side, with room on the left for the download's
+   circle, because the filter only paints inside its own box. */
+.ways-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ways-goo {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  bottom: -12px;
+  left: -76px;
+  pointer-events: none;
+  filter: url(#ways-goo) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.18)) drop-shadow(0 12px 32px rgba(0, 0, 0, 0.26));
+}
+.ways-goo-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  left: 76px;
+  border-radius: 20px;
+  background: #1b1a19;
+}
+/* The download's circle: tucked small inside the pill's left end, and on the
+   resume it springs out, stays joined by a neck for a moment, pinches off and
+   settles just left of the menu. */
+.ways-goo-bud {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 9px); /* 9px: far enough that the goo lets go */
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1b1a19;
+  transform: translateX(calc(100% + 9px)) scale(0.55);
+  transition: transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.ways-at-resume .ways-goo-bud { transform: none; }
+
+/* The lit highlights, one per slot, drawn solid and faded as a layer so they
+   can melt together. The page's highlight slides between Home and Resume with
+   a short trail; AI's buds out of it while the chat is open and merges back
+   when it closes. --pi is the page's slot: 0 for Home, 2 for Resume. */
+.ways-hl {
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  opacity: 0.16;
+  filter: url(#ways-hl-goo);
+  clip-path: inset(0 round 17px);
+}
+.ways-at-home { --pi: 0; }
+.ways-at-resume { --pi: 2; }
+.ways-hl-blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: calc((100% - 4px) / 3 - 4px);
+  border-radius: 16px;
+  background: #c9a84c;
+  transform: translateX(calc(var(--pi) * (100% + 6px) + 2px));
+  transition: transform 0.62s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.ways-hl-trail {
+  transform: translateX(calc(var(--pi) * (100% + 6px) + 2px)) scale(0.7);
+  transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.ways-hl-ai { transform: translateX(calc(var(--pi) * (100% + 6px) + 2px)) scale(0.5); }
+html[data-chat] .ways-hl-ai { transform: translateX(calc(100% + 8px)); }
+@media (prefers-reduced-motion: reduce) {
+  .ways-goo-bud,
+  .ways-hl-blob { transition: none; }
 }
 
 @media (max-width: 768px) {
@@ -428,30 +501,31 @@ body {
    name, so each slot takes only its own width again. */
 @media (max-width: 359px) {
   .ways-toggle { grid-template-columns: repeat(3, auto); }
+  /* Unequal slots: the drawn highlights assume equal ones, so each item
+     lights its own background instead. */
+  .ways-hl { display: none; }
+  .ways-toggle .ways-option.active,
+  html[data-chat] .ways-toggle .ways-ask { background: rgba(201, 168, 76, 0.16); }
 }
 
 .ways-option:hover {
   color: rgba(232, 228, 220, 0.75);
 }
 
-/* The resume's download, on /resume only. It is its own small pill just left
-   of the menu, out of the menu's flow, so Home, AI and Resume stay exactly
-   where they are on every page. It matches the menu's height and glass, and
-   fades in sliding a few pixels from the menu. */
+/* The resume's download, on /resume only. It sits just left of the menu, out
+   of the menu's flow, so Home, AI and Resume stay exactly where they are on
+   every page. Its circle is drawn on the goo layer; the icon fades in once
+   the circle has landed. */
 .ways-toggle .ways-download {
   position: absolute;
   top: 0;
   bottom: 0;
-  right: calc(100% + 6px);
+  right: calc(100% + 9px);
   aspect-ratio: 1; /* a circle as tall as the menu: 31px on desktop, 46px on a phone */
   padding: 0;
   border-radius: 50%;
   color: rgba(232, 228, 220, 0.75);
-  background: var(--surface-float);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: var(--elev-float);
-  animation: ways-download-in var(--dur-slow, 0.4s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: ways-download-in 0.25s ease 0.28s both;
 }
 .ways-download svg {
   width: 14px;
@@ -464,10 +538,9 @@ body {
   stroke-linejoin: round;
 }
 .ways-toggle .ways-download:hover { color: #c9a84c; }
-/* `translate`, not `transform`, so the press-in scale still works. */
 @keyframes ways-download-in {
-  from { opacity: 0; translate: 8px 0; }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ways-toggle .ways-download { animation: none; }
@@ -475,7 +548,6 @@ body {
 
 .ways-option.active,
 html[data-chat] .ways-ask {
-  background: rgba(201, 168, 76, 0.16);
   color: #c9a84c;
 }
 
