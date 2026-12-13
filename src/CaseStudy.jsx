@@ -1,6 +1,8 @@
 import './CaseStudy.css'
 import { useEffect, useRef, useState } from 'react'
 import { BPM_STATS_URL } from './config'
+import CaseVisual from './CaseVisuals'
+import { highlightParts } from './highlights'
 
 // Presentational case-study page. Framework-portable (no Vite/Next specifics),
 // so it survives the eventual Next.js migration — only the routing shim changes.
@@ -64,8 +66,29 @@ function Cites({ cites, onCite }) {
   )
 }
 
+// The page's top in three plain lines (Problem, Reframe, Outcome), in the
+// body's own type, no card. **bold** and _italic_ in the text become b and i.
+function Highlights({ items }) {
+  return (
+    <dl className="cs-highlights" id="highlights">
+      {items.map((h) => (
+        <div key={h.term} className="cs-highlight">
+          <dt>{h.term}</dt>
+          <dd>
+            {highlightParts(h.text).map((part, i) => (
+              part.bold ? <b key={i}>{part.text}</b> : part.italic ? <i key={i}>{part.text}</i> : part.text
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 function Section({ block, onCite }) {
   if (block.liveStats === 'bpm') return <BpmLiveStats />
+
+  if (block.visual) return <CaseVisual name={block.visual} caption={block.figure} />
 
   if (block.callout) {
     return (
@@ -81,7 +104,7 @@ function Section({ block, onCite }) {
 
   if (block.figure && block.images) {
     return (
-      <figure className={`cs-figure-shots${block.wide ? ' cs-figure-wide' : ''}${block.pair ? ' cs-figure-pair' : ''}`}>
+      <figure className={`cs-figure-shots${block.wide ? ' cs-figure-wide' : ''}${block.pair ? ' cs-figure-pair' : ''}${block.flat ? ' cs-figure-flat' : ''}`}>
         <div className="cs-shots-row">
           {block.images.map((img) => (
             <img key={img.src} src={img.src} alt={img.alt} className="cs-shot" loading="lazy" />
@@ -185,7 +208,7 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, next, cont
           <h1 className="cs-title">{data.title}</h1>
           {data.subtitle && <p className="cs-subtitle">{data.subtitle}</p>}
           {data.notice}
-          {data.summary && <p className="cs-summary">{data.summary}</p>}
+          {data.highlights && <Highlights items={data.highlights} />}
           {data.site && <SiteCard site={data.site} />}
 
           {data.meta && (

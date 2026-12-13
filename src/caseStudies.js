@@ -11,6 +11,12 @@
 //   { callout: { label, body: [paragraphs] } }  highlighted block (the "proud of" moments)
 //   { figure: 'caption' }                       image placeholder
 //   { figure: 'caption', images: [{ src, alt }] }  real screenshots, side by side
+//     (wide: one at the column's width; pair: two side by side; flat: no shadow)
+//   { visual: 'name', figure: 'caption' }       a live picture from CaseVisuals.jsx
+//
+// The top of each page is `highlights` (Grant's proposal board, 2026-12): a
+// few { term, text } lines, usually Problem, Reframe and Outcome, in place of
+// the old one-paragraph summary. **bold** and _italic_ mark emphasis.
 
 export const caseStudies = {
   'advertising-analytics': {
@@ -19,9 +25,12 @@ export const caseStudies = {
     mood: 'hearth',
     navLabel: 'Advertising Analytics',
     title: 'Advertising Analytics',
-    subtitle: 'Helping Amazon sellers monitor performance and discover insights',
-    summary:
-      "Jungle Scout's first net-new feature for the Orange consumer product since 2021 — a PPC analytics experience built from the ground up on customer research.",
+    subtitle: 'Ad analytics for Amazon sellers using Jungle Scout’s consumer product, Orange.',
+    highlights: [
+      { term: 'Problem', text: 'Sellers could see how their ads performed but couldn’t tell what to change. The brief already implied a solution before we knew which decisions sellers needed help making.' },
+      { term: 'Reframe', text: 'I rewrote the brief around one seller question: _Do I need to change my ad strategy?_ **216 sellers** ranked **7 needs**. Their rankings and the data we could use narrowed the first version to **3 themes**.' },
+      { term: 'Outcome', text: 'Advertising Analytics shipped in **Q1 2022**, Orange’s **first new feature since 2021**.' },
+    ],
     meta: [
       { label: 'Role', value: 'Design owner · Researcher · Workshop facilitator' },
       { label: 'Company', value: 'Jungle Scout (Orange)' },
@@ -29,6 +38,11 @@ export const caseStudies = {
     ],
     tags: ['Analytics UX', 'Data Visualization', 'User Research', 'E-commerce', 'B2C SaaS'],
     sections: [
+      {
+        // Redrawn from Grant's interview deck so it can move. Sample figures.
+        visual: 'profit-waterfall',
+        figure: 'The company profit chart answers the seller’s question: it walks from sales through every cost, ad spend included, to net profit, so the effect of ads on profit is one picture. Sample data.',
+      },
       {
         id: 'setup',
         heading: 'The setup',
@@ -113,44 +127,50 @@ export const caseStudies = {
     mood: 'tide',
     navLabel: 'Azure Storage Mover',
     title: 'Azure Storage Mover',
-    subtitle: 'Product designer owning the end-to-end data migration flows: turning 11+ data types into a scalable pattern',
-    summary:
-      'The problem was experience, not capability. The funnel research found that most Copilot migration-advisor sessions didn’t finish. I redesigned the flow around one four-step model: prerequisites, source, target, run.',
+    subtitle: 'Move files and objects into Azure Storage from on-premises systems, other clouds, or another Azure tenant.',
+    highlights: [
+      { term: 'Problem', text: 'Customers could migrate their data, but most Copilot migration-advisor sessions ended before customers finished the flow.' },
+      { term: 'Reframe', text: 'I organized **11+ data types** around the same **four steps**: check prerequisites, choose a source, choose a target, run the migration.' },
+      { term: 'Outcome', text: 'The redesigned flow reached general availability on **October 27, 2026**. Google Cloud Storage, OCI, and additional S3 sources used the same pattern in preview without a new design cycle.' },
+    ],
     meta: [
       { label: 'Role', value: 'Product designer, owning the end-to-end data migration flows' },
       { label: 'Product', value: 'Azure Storage Mover' },
     ],
     tags: ['Enterprise UX', 'Agentic Design', 'Cloud Infrastructure', 'Systems Design', 'Copilot / AI'],
     // Only Grant's vetted content (2026-12-02: "I don't want to show content
-    // that's not vetted. Capture the Mover highlight and my impact then show
-    // the UI"): the summary above is the highlight, then the outcome, then
-    // the screens. The earlier problem, approach, decisions and validation
-    // sections were removed for that reason; don't bring them back unvetted.
+    // that's not vetted"). Since 2026-12-13 the page follows his proposal
+    // board: the highlights above carry the outcome, then the screens and
+    // slides. Don't bring back unvetted sections.
     sections: [
       {
-        id: 'outcome',
-        heading: 'The outcome',
-        body: [
-          'The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. New source types, including Google Cloud Storage, OCI and more S3 sources, then launched in preview on the same pattern, without a separate design or build cycle.',
+        // The portal frame is Grant's screenshot (2026-12-02); card 1 too,
+        // cards 2 to 5 are from his Figma file.
+        visual: 'get-started',
+        figure: 'Get started in the Azure portal: the whole migration path, one step card at a time: the prerequisite first, then source, target, project and migration job.',
+      },
+      { id: 'one-pattern', heading: 'How one pattern covers 11+ sources' },
+      {
+        // Grant's slide. The two rows for sources not yet announced are
+        // blurred in the image itself, not with CSS.
+        figure: 'One matrix decides every flow. Each source type is a row, and its columns say which components that flow needs.',
+        wide: true,
+        flat: true,
+        images: [
+          { src: '/work/storage-mover/source-matrix.webp', alt: 'Source type matrix: each source type is a row, with its protocol and whether it needs an appliance, private or public access, a multicloud connector or Key Vault. The last two rows are blurred.' },
         ],
       },
       {
-        // Grant's own screenshot (2026-12-02), cropped to the portal; the
-        // signed-in account in the header is covered.
-        figure: 'Get started in the Azure portal: the whole migration path in one row, with the prerequisite first and the steps to meet it inline.',
+        // The newer portal shell from Grant's file, with each prerequisite card in turn.
+        visual: 'prerequisites',
+        figure: 'The prerequisite card changes with the source: an appliance for on-premises shares, Key Vault for SMB or S3 credentials, a multicloud connector for AWS, and private network access when the source must stay off the public internet.',
+      },
+      {
+        // Grant's slide, with its working notes taken out.
+        figure: 'Most components reuse screens Azure already has; only a few panes are new.',
         wide: true,
         images: [
-          { src: '/work/storage-mover/get-started.webp', alt: 'Azure Storage Mover’s Get started page. A row of steps reads On-premises appliance, Source, Target, Project, Migration job; the first step, Register a Storage Mover appliance, is marked Prerequisite and expanded with numbered deploy instructions and a Download VM disk image button.' },
-        ],
-      },
-      {
-        // Two more of Grant's screenshots (2026-12-02), side by side, cropped
-        // to the plan panel; their empty lower half fades into the page.
-        figure: 'The same pattern for two other migration types: multicloud from S3-compatible storage (in preview), whose prerequisite is its credentials in Key Vault, and Azure to Azure across tenants.',
-        pair: true,
-        images: [
-          { src: '/work/storage-mover/multicloud-s3.webp', alt: 'Plan your multicloud migration: steps Key vault, Private networking, Source, Target, Project, Migration job. The first, Store S3 (HMAC) credentials in Azure Key Vault, is marked Prerequisite, with numbered steps to create a key vault and add the access key secrets.' },
-          { src: '/work/storage-mover/cross-tenant.webp', alt: 'Plan your Azure to Azure migration: steps Prerequisite, Source, RBAC, Project, Migration job. A Cross-tenant migration card lists what must be true before you start and how to get the partner storage account’s resource ID.' },
+          { src: '/work/storage-mover/components.webp', alt: 'Each component’s screens in the Azure portal: the appliance picker, private connections, the multicloud connector settings and the Key Vault fields with their picker.' },
         ],
       },
     ],
@@ -162,14 +182,25 @@ export const caseStudies = {
     mood: 'tide',
     navLabel: 'Azure Files',
     title: 'Azure Files',
-    subtitle: 'Making the file share its own Azure resource',
-    summary:
-      'A file share used to live inside a storage account, next to Blob Storage. I designed the share as its own top-level Azure resource, with performance and security set per share, faster provisioning, and Provisioned v2 SSD billing.',
+    subtitle: 'Managed file shares in Azure.',
+    highlights: [
+      { term: 'Problem', text: 'To create a share, customers first had to understand storage accounts. Shares in the same account competed for performance and shared billing and security settings.' },
+      { term: 'Reframe', text: 'Customers came to create a share, not an account. I designed the share as its own top-level Azure resource.' },
+      { term: 'Outcome', text: 'Customers can set performance and security per share, with Provisioned v2 SSD billing. In a Microsoft demo, provisioning **200 shares** took **about 50 seconds**, compared with **about 12 minutes** using the classic flow.' },
+    ],
     meta: [
       { label: 'Role', value: 'Product designer' },
       { label: 'Product', value: 'Azure Files' },
     ],
     sections: [
+      {
+        figure: 'Before and after in one picture: a classic share lives inside a storage account; the new share is its own Azure resource.',
+        wide: true,
+        flat: true,
+        images: [
+          { src: '/work/azure-files/share-resource.webp', alt: 'Classic file share inside a storage account (Microsoft.Storage), beside a file share (preview) as its own Azure resource (Microsoft.FileShares)' },
+        ],
+      },
       {
         id: 'problem',
         heading: 'The problem',
@@ -201,15 +232,21 @@ export const caseStudies = {
     mood: 'tide',
     navLabel: 'Microsoft Cost Management',
     title: 'Microsoft Cost Management',
-    subtitle: 'Product design lead, from 2022 until I joined the Storage team',
-    summary:
-      'I led product design for Microsoft Cost Management and owned design across its cloud cost experiences, including the first version of the cost skill for Copilot in Azure.',
+    subtitle: 'Azure’s tool for understanding and managing cloud spend.',
+    highlights: [
+      { term: 'My work', text: 'I designed the **first version** of the cost skill for Copilot in Azure. In parallel, I was **one of five designers** who brought Azure’s Copilot interaction patterns together and aligned them with Microsoft’s Fluent design system.' },
+    ],
     meta: [
       { label: 'Role', value: 'Product design lead' },
       { label: 'Product', value: 'Microsoft Cost Management' },
       { label: 'Timeline', value: '2022 until I joined the Storage team' },
     ],
     sections: [
+      {
+        // Shapes only: no screens or words from the deck.
+        visual: 'copilot-parti',
+        figure: 'Early Copilot in Azure, drawn as shapes: the assistant starts as an entry point on the page, becomes a card that floats over it and can be moved, and settles as a sidecar docked beside the work.',
+      },
       {
         id: 'scope',
         heading: 'What I owned',
@@ -235,9 +272,12 @@ export const caseStudies = {
     mood: 'dawn',
     navLabel: 'BPM',
     title: 'BPM — a badminton club, run by an app I own end to end',
-    subtitle: 'What I do when I am the designer, the PM and the person who answers the group chat',
-    summary:
-      'BPM started as a fix for my own Thursday night badminton: sign-ups in a chat thread, a waitlist in my head, and money in a spreadsheet. It is now a web app, with iOS and Android versions in beta testing, covering sign-ups, waitlists, cost splitting, stringing, stats and multi-club support. I own every decision in it, and I don’t write code: AI coding agents build it from my written plans.',
+    subtitle: 'An app I built to run my weekly badminton club.',
+    highlights: [
+      { term: 'Problem', text: 'Sign-ups lived in a group chat, payments in a spreadsheet, and the waitlist in my head.' },
+      { term: 'Reframe', text: 'I designed Home around **three questions**: When and where are we playing? Am I in? What do I owe? Everything else could wait.' },
+      { term: 'Outcome', text: 'The club uses the web app every week, with iOS and Android in beta. AI agents write the code from my plans; **about 7,500 automated tests** guard changes across **about 720 merged pull requests**.' },
+    ],
     meta: [
       { label: 'Role', value: 'Founder · product designer · product owner' },
       { label: 'Platforms', value: 'Web app · iOS and Android in beta testing · English and 简体中文' },

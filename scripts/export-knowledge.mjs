@@ -15,6 +15,7 @@
 //    hand-written copy of any fact.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { caseStudies } from '../src/caseStudies.js'
+import { highlightLines } from '../src/highlights.js'
 import { intro, aboutText, about } from '../src/profile.js'
 import { resume } from '../src/resume.js'
 
@@ -33,9 +34,13 @@ for (const [slug, cs] of Object.entries(caseStudies)) {
   stories[slug] = {
     title: cs.title,
     navLabel: cs.navLabel || cs.title,
-    sections: cs.sections
-      .filter((b) => b.id && hasText(b))
-      .map((b) => ({ id: b.id, label: b.heading || b.callout.label, text: blockText(b) })),
+    // The highlights come first, as a section the page anchors at #highlights.
+    sections: [
+      ...(cs.highlights ? [{ id: 'highlights', label: 'Highlights', text: highlightLines(cs).join('\n') }] : []),
+      ...cs.sections
+        .filter((b) => b.id && hasText(b))
+        .map((b) => ({ id: b.id, label: b.heading || b.callout.label, text: blockText(b) })),
+    ],
   }
 }
 
@@ -65,7 +70,7 @@ for (const [slug, cs] of Object.entries(caseStudies)) {
   let current = anchors[0].id
   add(current, [
     `Case study "${cs.title}": ${cs.subtitle} (written by Grant, first person)`,
-    cs.summary,
+    ...highlightLines(cs),
     ...(cs.meta || []).map((m) => `${m.label}: ${m.value}`),
   ].join('\n'))
   for (const b of cs.sections) {

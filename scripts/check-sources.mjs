@@ -27,7 +27,8 @@ for (const [id, { href }] of Object.entries(SOURCES)) {
   const slug = url.pathname.replace(/^\/work\//, '').replace(/\/$/, '')
   const cs = caseStudies[slug]
   if (!url.pathname.startsWith('/work/') || !cs) { problems.push(`${id}: no case study at ${url.pathname}`); continue }
-  if (anchor && !cs.sections.some((b) => b.id === anchor)) problems.push(`${id}: ${slug} has no section #${anchor}`)
+  const atHighlights = anchor === 'highlights' && cs.highlights?.length // the page's top, rendered by CaseStudy.jsx
+  if (anchor && !atHighlights && !cs.sections.some((b) => b.id === anchor)) problems.push(`${id}: ${slug} has no section #${anchor}`)
 }
 
 const ask = readFileSync(new URL('../api/ask.js', import.meta.url), 'utf8')

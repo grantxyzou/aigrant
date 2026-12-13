@@ -32,8 +32,8 @@ export const SOURCES = {
         href: '/#work',
     },
     'storage-mover': {
-        label: 'Azure Storage Mover · The outcome',
-        href: '/work/azure-storage-mover-s3#outcome',
+        label: 'Azure Storage Mover · Highlights',
+        href: '/work/azure-storage-mover-s3#highlights',
     },
     'azure-files': {
         label: 'Azure Files · The problem',

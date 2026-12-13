@@ -154,15 +154,28 @@
   line-height: 1.4;
 }
 
-.cs-summary {
-  margin: 24px 0 0;
-  padding-left: 16px;
-  border-left: 2px solid var(--cs-accent);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 16px;
+/* Highlights: Problem, Reframe, Outcome in three plain lines, the body's own
+   type, no card (Grant's proposal board, 2026-12). The term sits in a narrow
+   column beside its line; on a phone it sits above it. */
+.cs-highlights {
+  margin: 28px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 400;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.cs-highlight {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 16px;
+}
+.cs-highlights dt { font-weight: 600; color: var(--gz-ink); }
+.cs-highlights dd { margin: 0; color: rgba(255, 255, 255, 0.8); }
+.cs-highlights b { font-weight: 600; color: var(--gz-ink); }
+@media (max-width: 480px) {
+  .cs-highlight { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
 }
 
 /* Meta -------------------------------------------------------------------- */
@@ -340,6 +353,9 @@
 @media (max-width: 560px) {
   .cs-figure-pair .cs-shots-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* A slide that brings its own shape (the matrix's rounded table): no shadow. */
+.cs-figure-flat .cs-shot { box-shadow: none; border-radius: 0; }
 
 .cs-figure-shots .cs-figure-caption {
   display: block;

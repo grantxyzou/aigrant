@@ -5,6 +5,11 @@ export default {
     "navLabel": "Advertising Analytics",
     "sections": [
       {
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "Problem: Sellers could see how their ads performed but couldn’t tell what to change. The brief already implied a solution before we knew which decisions sellers needed help making.\nReframe: I rewrote the brief around one seller question: Do I need to change my ad strategy? 216 sellers ranked 7 needs. Their rankings and the data we could use narrowed the first version to 3 themes.\nOutcome: Advertising Analytics shipped in Q1 2022, Orange’s first new feature since 2021."
+      },
+      {
         "id": "setup",
         "label": "The setup",
         "text": "In early 2021, Jungle Scout shifted design resources toward Cobalt, its enterprise tool for large brands and agencies. Orange — the consumer product that Amazon sellers actually use day to day — fell behind on feature innovation as a result.\nI was given the chance to move to the Orange team. Leaving a team I’d grown to love was hard, but after talking it through with my manager I saw it as a real growth opportunity: a chance to bring my design-process and collaboration experience — plus my own background as an Amazon seller — to a product that badly needed it.\nAdvertising Analytics became the first net-new feature Orange had shipped since 2021, and I owned it end to end: customer interviews, synthesis, brainstorming workshops, and a clean spec handoff to engineering."
@@ -46,9 +51,9 @@ export default {
     "navLabel": "Azure Storage Mover",
     "sections": [
       {
-        "id": "outcome",
-        "label": "The outcome",
-        "text": "The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. New source types, including Google Cloud Storage, OCI and more S3 sources, then launched in preview on the same pattern, without a separate design or build cycle."
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "Problem: Customers could migrate their data, but most Copilot migration-advisor sessions ended before customers finished the flow.\nReframe: I organized 11+ data types around the same four steps: check prerequisites, choose a source, choose a target, run the migration.\nOutcome: The redesigned flow reached general availability on October 27, 2026. Google Cloud Storage, OCI, and additional S3 sources used the same pattern in preview without a new design cycle."
       }
     ]
   },
@@ -56,6 +61,11 @@ export default {
     "title": "Azure Files",
     "navLabel": "Azure Files",
     "sections": [
+      {
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "Problem: To create a share, customers first had to understand storage accounts. Shares in the same account competed for performance and shared billing and security settings.\nReframe: Customers came to create a share, not an account. I designed the share as its own top-level Azure resource.\nOutcome: Customers can set performance and security per share, with Provisioned v2 SSD billing. In a Microsoft demo, provisioning 200 shares took about 50 seconds, compared with about 12 minutes using the classic flow."
+      },
       {
         "id": "problem",
         "label": "The problem",
@@ -73,6 +83,11 @@ export default {
     "navLabel": "Microsoft Cost Management",
     "sections": [
       {
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "My work: I designed the first version of the cost skill for Copilot in Azure. In parallel, I was one of five designers who brought Azure’s Copilot interaction patterns together and aligned them with Microsoft’s Fluent design system."
+      },
+      {
         "id": "scope",
         "label": "What I owned",
         "text": "During this time I owned design across the cloud cost experiences. Two examples:\n- FinOps Foundation: promoting a cloud framework to standardize cloud operations.\n- The first version of the cost skill for Copilot in Azure."
@@ -88,6 +103,11 @@ export default {
     "title": "BPM — a badminton club, run by an app I own end to end",
     "navLabel": "BPM",
     "sections": [
+      {
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "Problem: Sign-ups lived in a group chat, payments in a spreadsheet, and the waitlist in my head.\nReframe: I designed Home around three questions: When and where are we playing? Am I in? What do I owe? Everything else could wait.\nOutcome: The club uses the web app every week, with iOS and Android in beta. AI agents write the code from my plans; about 7,500 automated tests guard changes across about 720 merged pull requests."
+      },
       {
         "id": "problem",
         "label": "The problem",

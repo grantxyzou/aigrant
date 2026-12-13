@@ -11,6 +11,7 @@ import About from './About'
 import { resume, RESUME_PDF } from './resume.js'
 import { caseStudies } from './caseStudies'
 import { SocialChip, CopyEmail, OutArrow } from './links'
+import { highlightLines } from './highlights'
 
 // Grant's private page, loaded only when opened, so visitors never download it.
 const Insights = lazy(() => import('./Insights'))
@@ -23,7 +24,7 @@ const readMinutes = (cs) => {
   if (!cs) return 1
   let words = 0
   const add = (t) => { if (typeof t === 'string') words += t.trim().split(/\s+/).filter(Boolean).length }
-  add(cs.subtitle); add(cs.summary)
+  add(cs.subtitle); highlightLines(cs).forEach(add)
   cs.sections?.forEach((b) => {
     b.body?.forEach(add)
     b.list?.forEach(add)
