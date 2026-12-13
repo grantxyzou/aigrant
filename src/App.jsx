@@ -1,26 +1,19 @@
 import './App.css'
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { flushSync } from 'react-dom'
-import { FaInstagram, FaGithub, FaLinkedinIn, FaRegEnvelope, FaRegCopy, FaCheck } from 'react-icons/fa'
+import { FaLinkedinIn, FaRegEnvelope } from 'react-icons/fa'
 import ChatInterface from './ChatInterface'
 import { CONTACT_EMAIL, CONTACT_HREF, STORIES_ENABLED } from './config'
 import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
-import GitHubActivity from './GitHubActivity'
-import VaultFlower from './VaultFlower'
 import Resume from './Resume'
-import { RESUME_PDF } from './resume.js'
+import About from './About'
+import { resume, RESUME_PDF } from './resume.js'
 import { caseStudies } from './caseStudies'
-import { projects } from './projects'
-import { intro, bio, experience } from './profile'
-import { askGuide } from './askGuide'
+import { SocialChip, CopyEmail, OutArrow } from './links'
 
 // Grant's private page, loaded only when opened, so visitors never download it.
 const Insights = lazy(() => import('./Insights'))
-
-// The bio's badminton link opens the BPM case study, the same page the BPM
-// project links to. The app itself is invite-only, so a visitor who followed a
-// link to it would only reach a sign-in screen.
 
 // Any published case study can become a story; the story API writes only from
 // the published page, so a story never says more than the case study does.
@@ -41,36 +34,19 @@ const readMinutes = (cs) => {
 }
 
 
-const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) => (
-  <span className="tooltip-link-wrapper">
-    {href ? (
-      <a
-        href={href}
-        className={`dotted-link${linkClass ? ` ${linkClass}` : ''}`}
-        onClick={onClick}
-        target={external ? '_blank' : undefined}
-        rel={external ? 'noopener noreferrer' : undefined}
-      >
-        {children}
-      </a>
-    ) : (
-      <span className={`dotted-link${linkClass ? ` ${linkClass}` : ''}`}>{children}</span>
-    )}
-    <span className="tooltip-glass" aria-hidden="true">{tooltip}</span>
-  </span>
-)
-
 // The site's navigation, on every page (Grant, 2026-12-02: "keep this
-// persistent"): Home (and the write-ups) or the resume. The AI item went on
+// persistent"): Home (the resume, and the write-ups) or About. Until
+// 2026-12-13 it was Home and Resume; then Home became the resume and the
+// resume's old place became About (Grant: "Home becomes the resume"). The AI item went on
 // 2026-12-06 ("Remove the AI just let the chat bar on the bottom do its
 // thing"): the chat bar is always on screen, so it was a second way in.
 // Pinned top right in the same spot on every page ("the top nav bar on the
 // right should not move"). The page's own item is lit.
-// On the resume, a download icon shows beside it (Grant, 2026-12-03: "after
-// clicking on resume the download link show up beside it as part of the
-// nav", option 1 of four mock-ups); it replaced the page's own Back and
-// Download PDF row. It sits outside the pill, to its left, so Home and
-// Resume never move when it appears (Grant, 2026-12-06: "it is a navigation
+// On the resume, now Home, a download icon shows beside it (Grant,
+// 2026-12-03: "after clicking on resume the download link show up beside it
+// as part of the nav", option 1 of four mock-ups); it replaced the page's own
+// Back and Download PDF row. It sits outside the pill, to its left, so Home
+// and About never move when it appears (Grant, 2026-12-06: "it is a navigation
 // so the position with or without download should be visually same
 // location"). It comes first in the markup so the tab order matches what
 // is seen.
@@ -79,15 +55,16 @@ const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) 
 // download buds out instead of just appearing.
 let lastWay = null
 
-const WaysIn = ({ onNavigate, active }) => {
-  const [shown, setShown] = useState(lastWay ?? active)
+const WaysIn = ({ onNavigate, active, download = false }) => {
+  const way = `${active}${download ? ' ways-with-pdf' : ''}`
+  const [shown, setShown] = useState(lastWay ?? way)
   useEffect(() => {
-    lastWay = active
-    if (shown === active) return undefined
+    lastWay = way
+    if (shown === way) return undefined
     let inner
-    const outer = requestAnimationFrame(() => { inner = requestAnimationFrame(() => setShown(active)) })
+    const outer = requestAnimationFrame(() => { inner = requestAnimationFrame(() => setShown(way)) })
     return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner) }
-  }, [active, shown])
+  }, [way, shown])
 
   return (
     <nav className={`ways-toggle ways-at-${shown}`} aria-label="Main navigation">
@@ -117,7 +94,7 @@ const WaysIn = ({ onNavigate, active }) => {
         <span className="ways-hl-blob ways-hl-trail" />
         <span className="ways-hl-blob ways-hl-page" />
       </span>
-      {active === 'resume' && (
+      {download && (
         <a
           className="ways-option ways-download"
           href={RESUME_PDF}
@@ -139,11 +116,11 @@ const WaysIn = ({ onNavigate, active }) => {
         }}
       >Home</a>
       <a
-        href="/resume"
-        className={`ways-option${active === 'resume' ? ' active' : ''}`}
-        aria-current={active === 'resume' ? 'page' : undefined}
-        onClick={(e) => { e.preventDefault(); onNavigate('/resume') }}
-      >Resume</a>
+        href="/about"
+        className={`ways-option${active === 'about' ? ' active' : ''}`}
+        aria-current={active === 'about' ? 'page' : undefined}
+        onClick={(e) => { e.preventDefault(); onNavigate('/about') }}
+      >About</a>
     </nav>
   )
 }
@@ -153,7 +130,10 @@ const WaysIn = ({ onNavigate, active }) => {
 const matchRoute = (pathname) => {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/' || path === '/index.html') return { kind: 'home' }
-  if (path === '/resume') return { kind: 'resume' }
+  if (path === '/about') return { kind: 'about' }
+  // The resume's old address: Home is the resume now (vercel.json also
+  // redirects it on the live site).
+  if (path === '/resume') return { kind: 'home' }
   if (path === '/insights') return { kind: 'insights' }
   const [, section, slug, ...rest] = path.split('/')
   if (!rest.length && caseStudies[slug]) {
@@ -165,11 +145,12 @@ const matchRoute = (pathname) => {
   return { kind: 'notfound' }
 }
 
-// Case studies in the order the homepage lists them; "next" walks this list.
-const CASE_ORDER = [
-  ...experience.flatMap((e) => e.viewWork.map((href) => href.replace('/work/', ''))),
-  ...projects.map((p) => p.caseStudy),
-].filter((slug) => slug && caseStudies[slug])
+// Case studies in the order Home (the resume) links them; "next" walks this list.
+const CASE_ORDER = [...resume.experience, ...resume.projects]
+  .flatMap((entry) => entry.paragraphs.flat())
+  .filter((piece) => typeof piece !== 'string')
+  .map((piece) => new URL(piece.href).pathname.replace('/work/', ''))
+  .filter((slug, n, all) => caseStudies[slug] && all.indexOf(slug) === n)
 
 const SITE_TITLE = 'Grant Zou · Product designer'
 
@@ -188,77 +169,10 @@ const saveScrollMemory = (memory) => {
   try { sessionStorage.setItem('scroll-memory', JSON.stringify(memory)) } catch { /* private mode */ }
 }
 
-// The bio card's links, under "How to reach me": email, with a button that
-// copies the address (many people, on work laptops especially, have no mail
-// app set up, so a mailto link opens nothing useful), then LinkedIn. Grant,
-// 2026-12-06: "email add a copy icon. Move ig, git, to footer, drop resume"
-// (the resume is in the nav). Instagram and GitHub, with its year of
-// contributions, are in the footer (FooterLinks).
-const REACH = [
-  { label: 'grantxyzou', href: 'https://www.linkedin.com/in/grantxyzou', name: 'LinkedIn', Icon: FaLinkedinIn },
-]
-const ELSEWHERE = [
-  { label: 'granitez', href: 'https://instagram.com/granitez', name: 'Instagram', Icon: FaInstagram },
-  { label: 'grantxyzou', href: 'https://github.com/grantxyzou', name: 'GitHub', Icon: FaGithub },
-]
-
-const SocialChip = ({ label, href, name, Icon }) => (
-  <a
-    href={href}
-    className="social-chip"
-    aria-label={`${name}: ${label}`}
-    {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-  >
-    <Icon className="social-chip-icon" aria-hidden="true" />
-    <span className="social-chip-label">{label}</span>
-  </a>
-)
-
-// Puts the address on the clipboard. The older execCommand route covers
-// browsers (and non-https previews) without the async clipboard.
-const copyText = async (text) => {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    const area = document.createElement('textarea')
-    area.value = text
-    area.setAttribute('readonly', '')
-    area.style.position = 'fixed'
-    area.style.opacity = '0'
-    document.body.appendChild(area)
-    area.select()
-    let ok = false
-    try { ok = document.execCommand('copy') } catch { ok = false }
-    area.remove()
-    return ok
-  }
-}
-
-const CopyEmail = () => {
-  const [copied, setCopied] = useState(false)
-  const timer = useRef(null)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const copy = async () => {
-    if (!(await copyText(CONTACT_EMAIL))) return
-    setCopied(true)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setCopied(false), 1800)
-  }
-  return (
-    <button
-      type="button"
-      className={`copy-email${copied ? ' copied' : ''}`}
-      onClick={copy}
-      aria-label={copied ? 'Email address copied' : 'Copy email address'}
-      title={copied ? 'Copied' : 'Copy email'}
-    >
-      {copied ? <FaCheck aria-hidden="true" /> : <FaRegCopy aria-hidden="true" />}
-      <span className="copy-email-note" aria-live="polite">{copied ? 'Copied' : ''}</span>
-    </button>
-  )
-}
-
+// "How to reach me", on Home's left: the email, with a button at the row's end
+// that copies it, then LinkedIn, with an arrow at its end that says it leaves
+// the site (Grant's canvas, 2026-12-13: "This looks out of place. How do we
+// anchor it?"). Instagram and GitHub are on About, under "Elsewhere".
 const SocialLinks = () => (
   <nav className="social-list" aria-labelledby="reach-me">
     <p id="reach-me" className="social-title">How to reach me</p>
@@ -266,37 +180,39 @@ const SocialLinks = () => (
       <SocialChip label={CONTACT_EMAIL} href={CONTACT_HREF} name="Email" Icon={FaRegEnvelope} />
       <CopyEmail />
     </div>
-    {REACH.map((link) => <SocialChip key={link.name} {...link} />)}
+    <SocialChip label="grantxyzou" href="https://www.linkedin.com/in/grantxyzou" name="LinkedIn" Icon={FaLinkedinIn} trailing={<OutArrow />} />
   </nav>
 )
 
-// The footer's links: Instagram and GitHub, with GitHub's year of
-// contributions under them.
-const FooterLinks = () => (
-  <nav className="footer-links" aria-label="Elsewhere">
-    <div className="footer-links-row">
-      {ELSEWHERE.map((link) => <SocialChip key={link.name} {...link} />)}
+// Grant's name, top left on Home and About. It reads "a product designer";
+// a semibold "ai" fades in over the "a" as the page scrolls (App's effect).
+const SiteHeader = ({ scrolled }) => (
+  <header className={`header-sticky ${scrolled ? 'scrolled' : ''}`}>
+    <div className="header-container">
+      <div className="header-inner">
+        <div className="header-left">
+          <div>
+            <span className="header-name">Grant Zou</span>
+          </div>
+          <div className="header-title">
+            <div className="header-ai">
+              <span className="header-a" aria-hidden="true">a</span>
+              <span className="header-ai-full">ai</span>
+            </div>
+            <div className="header-designer">product designer</div>
+          </div>
+        </div>
+      </div>
     </div>
-    <GitHubActivity />
-  </nav>
+  </header>
 )
-
-// A piece of written copy: plain text, or { text, href } linking to a page on
-// this site (handled in place, like every other link here).
-const Pieces = ({ pieces, onNavigate, renderLink }) => pieces.map((piece, k) => (
-  typeof piece === 'string' ? piece : (renderLink ? renderLink(piece, k) : (
-    <a key={k} href={piece.href} onClick={(e) => { e.preventDefault(); onNavigate(piece.href) }}>{piece.text}</a>
-  ))
-))
 
 export default function App(){
-  const [typewriterText, setTypewriterText] = useState('')
-  const [isTyping, setIsTyping] = useState(false)
-  const [hasAnimated, setHasAnimated] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
-  const footerRef = useRef(null)
 
   // Lightweight path-based routing for /work/<slug> case studies (no router dep).
+  // The resume's old address shows Home under Home's own address.
+  if (pathKey(window.location.pathname) === '/resume') window.history.replaceState(null, '', '/' + window.location.hash)
   const [path, setPath] = useState(window.location.pathname)
   // True until the reader first moves between pages: only the first page they
   // land on plays the arrival animation.
@@ -370,15 +286,13 @@ export default function App(){
     showPage(url.pathname, { direction, hash, instant })
   }
 
-  const fullText = "Vibe-coded to document my design process and experiments, share how I think about complex systems, and learn."
-
   // Each page names itself in the browser tab, history and bookmarks.
   const route = matchRoute(path)
   useEffect(() => {
     const cs = route.slug && caseStudies[route.slug]
     document.title = route.kind === 'case' ? `${cs.navLabel || cs.title} · Grant Zou`
       : route.kind === 'story' ? `${cs.navLabel || cs.title}, a story · Grant Zou`
-      : route.kind === 'resume' ? 'Resume · Grant Zou'
+      : route.kind === 'about' ? 'About · Grant Zou'
       : route.kind === 'notfound' ? 'Page not found · Grant Zou'
       : route.kind === 'insights' ? 'Insights · Grant Zou'
       : SITE_TITLE
@@ -393,36 +307,16 @@ export default function App(){
 
 
 
-  const startTypewriter = () => {
-    if (hasAnimated) return
-
-    setHasAnimated(true)
-    if (prefersReducedMotion()) { setTypewriterText(fullText); return }
-    setIsTyping(true)
-    let index = 0
-    setTypewriterText('')
-
-    const typeInterval = setInterval(() => {
-      if (index < fullText.length) {
-        setTypewriterText(fullText.slice(0, index + 1))
-        index++
-      } else {
-        clearInterval(typeInterval)
-        setIsTyping(false)
-      }
-    }, 50)
-  }
-
   useEffect(() => {
     // The header reads "a product designer" at the top of the page. A
     // semibold "ai" fades in over the plain "a" with the scroll and is fully
-    // there by the projects (BPM), where the AI work is. The slot is always
+    // there by the project (BPM), where the AI work is; on About, by the end. The slot is always
     // the width of the semibold "ai", so the line never changes width; only
     // opacity moves (--ai, read by .header-a and .header-ai-full).
     const revealAi = () => {
       const slot = document.querySelector('.header-ai')
       if (!slot) return
-      const projectsSection = document.querySelector('.projects-section')
+      const projectsSection = document.querySelector('#project')
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight
       const atProjects = projectsSection
         ? projectsSection.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.55
@@ -442,34 +336,17 @@ export default function App(){
     window.addEventListener('resize', revealAi)
     revealAi()
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            startTypewriter()
-          }
-        })
-      },
-      { threshold: 0.1 }
-    )
-
-    if (footerRef.current) {
-      observer.observe(footerRef.current)
-    }
-
-    const fallbackTimer = setTimeout(() => {
-      if (!hasAnimated) {
-        startTypewriter()
-      }
-    }, 2000)
-
     return () => {
       window.removeEventListener('scroll', handleScroll)
       window.removeEventListener('resize', revealAi)
-      observer.disconnect()
-      clearTimeout(fallbackTimer)
     }
   }, [])
+
+  // A new page starts at its top, so the "ai" starts over with it.
+  useEffect(() => {
+    document.querySelector('.header-ai')?.style.setProperty('--ai', '0')
+    window.dispatchEvent(new Event('scroll'))
+  }, [route.kind])
 
   // Story canvas route — AI composes a live, grounded deep-dive in a split view.
   const storySlug = route.kind === 'story' ? route.slug : null
@@ -515,12 +392,13 @@ export default function App(){
     )
   }
 
-  if (route.kind === 'resume') {
+  if (route.kind === 'about') {
     return (
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
-        <WaysIn onNavigate={navigate} active="resume" />
-        <Resume onNavigate={navigate} arriving={arriving} />
+        <SiteHeader scrolled={isScrolled} />
+        <WaysIn onNavigate={navigate} active="about" />
+        <About onNavigate={navigate} arriving={arriving} />
         <ChatInterface key="ask" onNavigate={navigate} />
       </>
     )
@@ -558,187 +436,24 @@ export default function App(){
     )
   }
 
+  // Home is the resume (Grant, 2026-12-13): the header and "How to reach me"
+  // on the left, the resume beside them, the PDF's download beside the menu.
   return (
     <>
-      {/* Fixed weather background */}
       <div className="bg-aurora mood-dawn" aria-hidden="true" />
-
-      {/* Sticky Header */}
-      <header className={`header-sticky ${isScrolled ? 'scrolled' : ''}`}>
-        <div className="header-container">
-          <div className="header-inner">
-            <div className="header-left">
-              <div>
-                <span className="header-name">Grant Zou</span>
-              </div>
-              <div className="header-title">
-                <div className="header-ai">
-                  <span className="header-a" aria-hidden="true">a</span>
-                  <span className="header-ai-full">ai</span>
-                </div>
-                <div className="header-designer">product designer</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-      <WaysIn onNavigate={navigate} active="home" />
-
-      {/* Scrollable Content */}
-      <div className={`responsive-container${arriving ? ' arrive' : ''}`}>
-
-        {/* Sidebar */}
-        <div className="sidebar">
-          {/* The bio and links are one glass card: floating over the page on
-              wide screens, the first thing in the page's flow on a phone. */}
-          <div className="sidebar-card rise" style={{ '--i': 1 }}>
-          <div className="sidebar-bio">
-            <div className="bio-text">
-              {bio.paragraphs.map((para, n) => (
-                <p key={n}>
-                  <Pieces
-                    pieces={para}
-                    renderLink={(piece, k) => (
-                      <TooltipLink key={k} href={piece.href} tooltip="BPM case study" linkClass="dotted-link-court" onClick={(e) => { e.preventDefault(); navigate(piece.href) }}>{piece.text}</TooltipLink>
-                    )}
-                  />
-                </p>
-              ))}
-            </div>
-          </div>
+      <SiteHeader scrolled={isScrolled} />
+      <WaysIn onNavigate={navigate} active="home" download />
+      <Resume onNavigate={navigate} arriving={arriving} />
+      {/* The card floats at the bottom of the left column on wide screens,
+          over the chat bar; on a phone it closes the page. */}
+      <aside className={`sidebar home-reach${arriving ? ' arrive' : ''}`}>
+        <div className="sidebar-card rise" style={{ '--i': 1 }}>
           <SocialLinks />
-          </div>
         </div>
+      </aside>
 
-        {/* Main Content */}
-        <div className="main-container">
-          <div className="content">
-            {/* About Section */}
-            <div className="section about-section rise" style={{ '--i': 0 }}>
-              <div className="section-content">
-                <div className="about-text">{intro.text}</div>
-              </div>
-            </div>
-
-            {/* Experience Section */}
-            <div className="section experience-section" id="work">
-              <div className="section-title rise" style={{ '--i': 2 }}>Work experience</div>
-              <div className="experience-list">
-                {experience.map((exp, i) => {
-                  return (
-                  <div key={i} className="experience-item experience-row rise" style={{ '--i': 3 + i }}>
-                    {/* When, on the left: a column of dates the eye runs down. */}
-                    <div className="experience-period">{exp.period}</div>
-                    <div className="experience-content">
-                      {exp.groups.map((group) => (
-                        // Grant's own lines, one group per product area: the
-                        // product's name is the link to its write-up, and a pill
-                        // beside it asks the chat for the short version.
-                        <div key={group.name} className="exp-group">
-                          <div className="experience-company">{group.name}</div>
-                          {group.lines.length > 0 && (
-                            <div className="experience-description">
-                              {group.lines.map((line, n) => {
-                                const linked = line.find((piece) => typeof piece !== 'string')
-                                const cs = linked && caseStudies[linked.href.replace('/work/', '')]
-                                return (
-                                  <span key={n} className="exp-line">
-                                    <Pieces
-                                      pieces={line}
-                                      renderLink={(piece, k) => (
-                                        <a
-                                          key={k}
-                                          href={piece.href}
-                                          className="exp-link"
-                                          title={cs ? `${cs.title} · ${readMinutes(cs)} min read` : undefined}
-                                          onClick={(e) => { e.preventDefault(); navigate(piece.href) }}
-                                        >{piece.text}</a>
-                                      )}
-                                    />
-                                    {cs && (
-                                      <button
-                                        type="button"
-                                        className="exp-ask"
-                                        aria-label={`Summarize ${cs.title} in the chat`}
-                                        onClick={() => askGuide(`Summarize the highlights of ${cs.title} in three short points.`)}
-                                      >
-                                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l2.2 6.6a2 2 0 0 0 1.2 1.2L22 12l-6.6 2.2a2 2 0 0 0-1.2 1.2L12 22l-2.2-6.6a2 2 0 0 0-1.2-1.2L2 12l6.6-2.2a2 2 0 0 0 1.2-1.2z" /></svg>
-                                        <span className="exp-ask-label">Summarize</span>
-                                      </button>
-                                    )}
-                                  </span>
-                                )
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* "Play + experiment" (Grant's name for it, 2026-12-02; it was "AI
-                fun times"): things made outside client work, between the work
-                experience and the footer. */}
-            <div className="section projects-section rise" style={{ '--i': 3 + experience.length }}>
-              <div className="section-title">Play + experiment</div>
-              {projects.map((p) => {
-                const cs = p.caseStudy && caseStudies[p.caseStudy]
-                return (
-                  <div key={p.slug} className="project">
-                    <p className="project-line">{p.description}</p>
-                    {cs && (
-                      <a
-                        href={`/work/${p.caseStudy}`}
-                        className="experience-view-work"
-                        onClick={(e) => { e.preventDefault(); navigate(`/work/${p.caseStudy}`) }}
-                      >
-                        {p.linkLabel || cs.navLabel || cs.title}{' '}
-                        <span className="ew-read">({readMinutes(cs)} min read)</span>
-                      </a>
-                    )}
-                    {p.comingSoon && (
-                      <span className="experience-view-work project-soon">
-                        {p.comingSoon} <span className="ew-read">(Coming soon)</span>
-                      </span>
-                    )}
-                    {p.shots && cs && (
-                      <a
-                        href={`/work/${p.caseStudy}`}
-                        className="project-shots"
-                        aria-label={`${cs.title} screens. Open the case study`}
-                        onClick={(e) => { e.preventDefault(); navigate(`/work/${p.caseStudy}`) }}
-                      >
-                        {p.shots.map((shot) => (
-                          <img key={shot.src} src={shot.src} alt={shot.alt} className="project-shot" loading="lazy" width="585" height="1266" />
-                        ))}
-                      </a>
-                    )}
-                    {p.visual === 'vault-flower' && <VaultFlower />}
-                  </div>
-                )
-              })}
-            </div>
-
-            {/* Footer */}
-            <div className="footer" ref={footerRef}>
-              <div className="footer-content">
-                <div className="footer-text typewriter">
-                  {typewriterText || fullText}
-                  {typewriterText && <span className={`cursor ${isTyping ? 'blinking' : 'steady'}`}>|</span>}
-                </div>
-              </div>
-              <FooterLinks />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Ask — always available, seeded per active role. It docks under the
-          bio card whenever the bio is on the side (see ChatInterface). */}
+      {/* Ask — always available. It docks under the reach card whenever
+          there is a left column (see ChatInterface). */}
       <ChatInterface key="ask" onNavigate={navigate} />
     </>
   )

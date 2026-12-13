@@ -198,22 +198,6 @@ body {
 }
 
 /* Animations and Effects */
-/* Responsive Container */
-.responsive-container {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  width: 100%;
-  max-width: 1212px; /* 368px sidebar + 20px gap + 824px content */
-  margin: 0 auto;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: flex-start;
-  display: flex;
-  padding: 0 var(--page-padding) 60px var(--page-padding);
-  background: transparent;
-  gap: 20px;
-}
 
 /* Sticky Header Wrapper */
 .header-sticky {
@@ -379,7 +363,7 @@ body {
   display: flex;
 }
 
-/* Navigation: Home · AI · Resume, top right on every page */
+/* Navigation: Home · About, top right on every page */
 
 .ways-option {
   display: inline-flex;
@@ -390,7 +374,7 @@ body {
   font-weight: 400;
   letter-spacing: 0.04em;
   color: rgba(232, 228, 220, 0.45);
-  text-decoration: none; /* Resume is a link */
+  text-decoration: none; /* each item is a link */
   background: transparent;
   border: none;
   border-radius: 16px;
@@ -402,7 +386,7 @@ body {
 }
 
 .ways-toggle {
-  /* Two equal slots, so Home and Resume get the same size pill (Grant,
+  /* Two equal slots, so Home and About get the same size pill (Grant,
      2026-12-06: "visually should be the same"). The resume's download is
      outside the grid (absolute). */
   display: grid;
@@ -469,11 +453,11 @@ body {
   transition-duration: 0.62s;
   transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
-.ways-at-resume .ways-goo-bud { top: 0; left: 0; width: 100%; height: 100%; }
+.ways-with-pdf .ways-goo-bud { top: 0; left: 0; width: 100%; height: 100%; }
 
 /* The lit highlight, drawn solid and faded as a layer so it can melt. It
-   slides between Home and Resume with a short trail that stretches behind it
-   and catches up. --pi is the page's slot: 0 for Home, 1 for Resume. */
+   slides between Home and About with a short trail that stretches behind it
+   and catches up. --pi is the page's slot: 0 for Home, 1 for About. */
 .ways-hl {
   position: absolute;
   inset: 3px;
@@ -483,7 +467,7 @@ body {
   clip-path: inset(0 round 17px);
 }
 .ways-at-home { --pi: 0; }
-.ways-at-resume { --pi: 1; }
+.ways-at-about { --pi: 1; }
 .ways-hl-blob {
   /* --x: which slot the blob sits on; --s: its size, 1 = the whole slot
      less 2px each side, shrunk about its centre. */
@@ -518,9 +502,9 @@ body {
   color: rgba(232, 228, 220, 0.75);
 }
 
-/* The resume's download, on /resume only. It sits just left of the menu, out
-   of the menu's flow, so Home, AI and Resume stay exactly where they are on
-   every page. Its circle is drawn on the goo layer; the icon fades in once
+/* The resume's download, on Home only (Home is the resume). It sits just left
+   of the menu, out of the menu's flow, so Home and About stay exactly where
+   they are on every page. Its circle is drawn on the goo layer; the icon fades in once
    the circle has landed. */
 .ways-toggle .ways-download {
   position: absolute;
@@ -572,45 +556,6 @@ body {
   flex-shrink: 0;
   z-index: 50;
 }
-
-/* Main Container - Takes remaining space */
-.main-container {
-  flex: 1;
-  max-width: 824px;
-  margin-left: 388px; /* 368px sidebar + 20px gap */
-  position: relative;
-}
-
-/* at-bottom class no longer needed */
-.sidebar.at-bottom {
-  /* Not used */
-}
-
-.sidebar-bio {
-  width: 100%;
-  padding: 20px 40px 20px 6px;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  gap: 24px;
-  display: flex;
-}
-
-.bio-text {
-  width: 100%;
-  flex: 1 1 0;
-  max-width: 420px;
-  color: rgba(232, 228, 220, 0.55);
-  color: rgba(255, 255, 255, 0.80);
-  font-size: 16px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 400;
-  line-height: 22.40px;
-  word-wrap: break-word;
-}
-
-.bio-text p { margin: 0; }
-.bio-text p + p { margin-top: 1em; }
 
 /* Tooltip link — dotted underline + liquid glass frost tooltip */
 .tooltip-link-wrapper {
@@ -675,11 +620,12 @@ a.dotted-link {
   transform: translateX(-50%) translateY(0);
 }
 
-/* "How to reach me": one link per row, icon and handle. */
+/* "How to reach me": one link per row, icon and handle, with the row's action
+   at its far end (the email's copy button, LinkedIn's arrow out). */
 .social-list {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .social-title {
@@ -708,12 +654,43 @@ a.dotted-link {
 .social-chip:hover .social-chip-label { text-decoration: underline; text-underline-offset: 3px; }
 .social-chip:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; border-radius: 4px; }
 
-/* The email, with its copy button right after the address. */
+/* The email, with its copy button at the row's end. */
 .social-row {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 10px;
 }
+.social-list .social-chip { display: flex; flex: 1; min-width: 0; gap: 10px; }
+.social-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* A row's end: a small round button the same size as the copy button. */
+.social-chip-end,
+.social-list .copy-email {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 225, 240, 0.6);
+}
+.social-chip-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+.social-chip-end svg,
+.about-links svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.social-chip:hover .social-chip-end { color: #fff; background: rgba(255, 255, 255, 0.1); }
 
 .copy-email {
   position: relative;
@@ -736,12 +713,12 @@ a.dotted-link {
 .copy-email:focus-visible { outline: 2px solid #c9a84c; outline-offset: 1px; }
 .copy-email.copied { color: #c9a84c; }
 
-/* "Copied", in small type just right of the check while it shows. */
+/* "Copied", in small type just above the check while it shows. */
 .copy-email-note {
   position: absolute;
-  left: 100%;
-  top: 50%;
-  translate: 2px -50%;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% -4px;
   color: #c9a84c;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
@@ -752,22 +729,6 @@ a.dotted-link {
   transition: opacity var(--dur-fast) ease;
 }
 .copy-email.copied .copy-email-note { opacity: 1; }
-
-/* The footer's links: Instagram and GitHub side by side, the GitHub year
-   under them, as wide as the bio card's column. */
-.footer-links {
-  flex: 0 1 320px;
-  min-width: 240px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.footer-links-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-}
-.footer-links .gh-mini { margin: 0; }
 
 /* Content */
 .content {
@@ -791,158 +752,13 @@ a.dotted-link {
   display: flex;
 }
 
-.about-section {
-  padding: 58px 0;
-  border-top: none;
-}
-
-/* Work experience is a list to scan, not to read: one tight row per job,
-   the dates in a column on the left, a hairline between rows. */
-.experience-section {
-  border-top: 1px #3B3B3C solid;
-  gap: 14px;
-  padding-top: 20px;
-}
-
-.experience-section .experience-list { gap: 0; }
-
-.experience-item.experience-row {
-  display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
-  column-gap: 24px;
-  align-items: baseline;
-  padding: 18px 0;
-}
-
-.experience-row + .experience-row { border-top: 1px #3B3B3C solid; }
-
-.experience-row .experience-content { gap: 0; }
-
-.experience-row .experience-period {
-  color: rgba(255, 255, 255, 0.5);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 13px;
-  line-height: 24px;
-  white-space: nowrap;
-}
-
-.experience-row .experience-company {
-  color: white;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 24px;
-}
-
-.experience-row .experience-description {
-  margin-top: 4px;
-  font-size: 15.5px;
-  line-height: 23px;
-}
-
-/* A job's links share one line. */
-.experience-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 20px;
-  margin-top: 8px;
-}
-
-.experience-links .experience-view-work { margin-top: 0; }
-
-/* A line of a job's description. The product's name is the link to its
-   write-up, so the sentence is the thing you click. */
-.exp-line { display: block; }
-
-/* Microsoft has three groups in its one row (Azure Storage, Cost Management,
-   Copilot for Azure), each with its own heading. */
-.exp-group + .exp-group { margin-top: 18px; }
-
-.exp-link {
-  color: #c9a84c;
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: rgba(201, 168, 76, 0.45);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  transition: color var(--dur-fast) ease, text-decoration-color var(--dur-fast) ease;
-}
-
-.exp-link:hover { color: #dcc06a; text-decoration-color: #dcc06a; }
-.exp-link:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; border-radius: 2px; }
-
-/* "Summarize": hands the question to the chat card, which writes the short
-   version and links back to the write-up. */
-.exp-ask {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 10px;
-  padding: 3px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(201, 168, 76, 0.16);
-  color: #c9a84c;
-  font: 500 12px/17px 'IBM Plex Sans', sans-serif;
-  vertical-align: 1px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    opacity var(--dur-fast) ease,
-    background-color var(--dur-fast) ease,
-    transform var(--dur-fast) var(--ease-spring);
-}
-
-.exp-ask svg { width: 12px; height: 12px; flex: none; fill: currentColor; }
-.exp-ask:hover { background: rgba(201, 168, 76, 0.26); }
-.exp-ask:active { transform: scale(0.97); }
-.exp-ask:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
-
 /* With a mouse: the pill waits in the empty margin under the dates, level
    with its line. At the end of the line it would need a row of its own on
    wide screens, and the text would jump when it showed. Quiet until you are
    on the job, clear on the line you point at. */
-@media (hover: hover) and (pointer: fine) {
-  .exp-line { position: relative; }
-  .exp-ask {
-    position: absolute;
-    top: 0;
-    right: 100%;
-    margin: 0 14px 0 0;
-    opacity: 0;
-  }
-  /* Covers the gap to the text, so the pill does not fade on the way to it. */
-  .exp-ask::after { content: ''; position: absolute; top: 0; bottom: 0; left: 100%; width: 14px; }
-  .experience-row:hover .exp-ask { opacity: 0.45; }
-  .experience-row .exp-line:hover .exp-ask,
-  .experience-row .exp-ask:focus-visible { opacity: 1; }
-}
 
 /* With a finger there is no hover: the spark alone, always there at the end
    of its line, with a finger-sized area around it. */
-@media (hover: none), (pointer: coarse) {
-  .exp-line + .exp-line { margin-top: 6px; }
-  .exp-ask { margin-left: 8px; padding: 5px; vertical-align: -4px; }
-  .exp-ask svg { width: 13px; height: 13px; }
-  .exp-ask::after { content: ''; position: absolute; inset: -7px -11px; }
-  .exp-ask-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-/* "AI fun times" (the projects section) — same section treatment as work experience. Everything
-   inside reuses the .experience-* classes, so no further styling is needed. */
-.projects-section {
-  border-top: 1px #3B3B3C solid;
-  gap: 37px;
-  padding-top: 20px;
-}
 
 /* Type scale (design.md): the intro is the loudest thing on the page, a section
    title is a quiet label, and a company or project name leads its entry. */
@@ -959,118 +775,9 @@ a.dotted-link {
   word-wrap: break-word;
 }
 
-.section-content {
-  width: 100%;
-  justify-content: flex-start;
-  align-items: flex-start;
-  gap: 10px;
-  display: inline-flex;
-}
-
-.about-text {
-  width: 100%;
-  max-width: 824px;
-  color: white;
-  font-size: clamp(21px, 2vw, 28px);
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  word-wrap: break-word;
-}
-
-.blurb-cursor {
-  display: inline-block;
-  color: #8FA2B0;
-  animation: blink 0.8s ease-in-out infinite;
-  margin-left: 2px;
-}
-
 @keyframes blink {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }
-}
-
-
-.experience-list {
-  width: 100%;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  gap: 50px;
-  display: flex;
-}
-
-.experience-item {
-  width: 100%;
-  padding-top: 20px;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 30px;
-  display: flex;
-}
-
-.experience-border {
-  border-top: 1px #3B3B3C solid;
-}
-
-.experience-content {
-  width: 100%;
-  max-width: 824px;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  gap: 12px;
-  display: flex;
-}
-
-.experience-role {
-  width: 100%;
-  color: white;
-  font-size: 18px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 600;
-  line-height: 20.80px;
-  word-wrap: break-word;
-  margin-top: 4px;
-}
-
-.experience-description {
-  width: 100%;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 16px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 400;
-  line-height: 24px;
-  margin-top: 12px;
-  white-space: pre-line;
-}
-
-.experience-view-work {
-  display: inline-block;
-  margin-top: 12px;
-  color: #c9a84c; /* default gold; per-project accent class overrides */
-  font-size: 13px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 500;
-  text-decoration: none;
-  letter-spacing: 0.01em;
-  transition: opacity 0.15s ease;
-}
-
-/* Links are gold all around (Grant, 2026-07-07); classes kept for future use */
-.experience-view-work.accent-azure { color: #c9a84c; }
-.experience-view-work.accent-gold { color: #c9a84c; }
-
-.experience-view-work .ew-read {
-  color: rgba(255, 255, 255, 0.45);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.experience-view-work:hover {
-  opacity: 0.75;
 }
 
 /* Chat forward link: once the chat has answered, a way to reach Grant */
@@ -1348,31 +1055,6 @@ a.dotted-link {
   color: rgba(255, 255, 255, 0.85);
 }
 
-.experience-details {
-  width: 100%;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  gap: 2px;
-  display: flex;
-}
-
-.experience-company,
-.experience-period,
-.experience-location {
-  color: #ABABAB;
-  font-size: 16px;
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 400;
-  line-height: 22.40px;
-  word-wrap: break-word;
-}
-
-/* Social Links Mobile - Bottom */
-.social-links-mobile {
-  display: none;
-}
-
 /* Small mobile devices */
 @media (max-width: 480px) {
   .header-right {
@@ -1386,11 +1068,6 @@ a.dotted-link {
     max-width: 100%; /* Remove max-width constraint on medium screens */
   }
   
-  .responsive-container {
-    max-width: 100%;
-    padding: 0 var(--page-padding) 60px var(--page-padding);
-  }
-  
   .sidebar {
     position: fixed;
     left: var(--page-padding);
@@ -1399,13 +1076,6 @@ a.dotted-link {
     min-width: 280px;
     max-width: 280px;
     flex-shrink: 0;
-  }
-  
-  .main-container {
-    flex: 1;
-    max-width: none;
-    min-width: 0;
-    margin-left: 300px; /* 280px sidebar + 20px gap */
   }
 }
 
@@ -1453,13 +1123,6 @@ a.dotted-link {
     font-size: 15px;
     line-height: 1.4;
   }
-
-  .main-container {
-    flex-direction: column;
-    gap: 0;
-    padding: 0;
-    margin-left: 0; /* Reset margin since sidebar is bottom bar */
-  }
   
   /* Bio block at top on mobile */
   .sidebar {
@@ -1477,32 +1140,10 @@ a.dotted-link {
     order: 0;
   }
 
-  .sidebar .sidebar-bio {
-    display: block;
-    padding: 0 0 16px 0;
-  }
-
-  .responsive-container {
-    flex-direction: column;
-    gap: 0;
-  }
-
   .content {
     width: 100%;
     max-width: 100%;
     padding-bottom: 0;
-  }
-
-  .sidebar-bio {
-    padding: 20px 0 24px 0;
-    gap: 20px;
-  }
-  
-  /* Plain flowing text. As a flex row, each piece of the sentence became its
-     own item and the link ("badminton") dropped onto a line by itself. */
-  .bio-text {
-    font-size: 15px;
-    line-height: 1.45;
   }
 
   /* No tooltips on touch — suppress entirely */
@@ -1520,69 +1161,9 @@ a.dotted-link {
     gap: 24px;
   }
   
-  .experience-section,
-  .projects-section {
-    gap: 24px;
-  }
-
-  .experience-list {
-    padding-right: 0;
-    gap: 32px;
-  }
-  
-  .experience-item {
-    gap: 16px;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  /* The date column would squeeze the text: dates sit above the company. */
-  .experience-item.experience-row {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0;
-    padding: 14px 0;
-  }
-
-  .experience-row .experience-period { line-height: 20px; }
-  
-  .experience-content {
-    min-width: auto;
-    gap: 8px;
-  }
-  
-  .experience-role {
-    font-size: 17px;
-    line-height: 1.3;
-  }
-
-  .experience-period,
-  .experience-location {
-    font-size: 14px;
-    line-height: 19.60px;
-  }
-  
-  .experience-dot {
-    width: 12px;
-    height: 12px;
-    align-self: flex-start;
-    margin-top: 4px;
-  }
-  
   .footer {
     padding-top: 16px;
     gap: 20px;
-  }
-
-  .footer-content {
-    min-width: auto;
-    gap: 0;
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .footer-text {
-    font-size: 14px;
-    line-height: 19.60px;
   }
 
   .cursor {
@@ -1596,34 +1177,8 @@ a.dotted-link {
     padding-bottom: 32px;
   }
   
-  .main-container {
-    gap: 16px;
-  }
-  
   .sidebar {
     max-width: 280px;
-  }
-  
-  .sidebar-bio {
-    padding: 16px 20px 16px 6px;
-  }
-  
-  .bio-text {
-    font-size: 15px;
-    line-height: 21px;
-  }
-  
-  .about-text {
-    font-size: 17px;
-    line-height: 23.80px;
-  }
-  
-  .experience-item {
-    gap: 24px;
-  }
-  
-  .experience-content {
-    max-width: 400px;
   }
 }
 
@@ -1648,41 +1203,11 @@ a.dotted-link {
   align-content: flex-start;
 }
 
-.footer-content {
-  flex: 1 1 0;
-  min-width: 220px;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  align-items: flex-start;
-  gap: 12px;
-  display: inline-flex;
-}
-
-.footer-text {
-  width: 100%;
-  color: #ABABAB;
-  font-size: 16px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-weight: 400;
-  line-height: 22.40px;
-  word-wrap: break-word;
-}
-
-/* Typewriter Effect */
-.typewriter {
-  position: relative;
-}
-
 .cursor {
   color: #ABABAB;
   font-weight: 300;
   font-size: 16px;
   margin-left: 2px;
-}
-
-.cursor.blinking {
-  animation: blink 1s infinite;
 }
 
 .cursor.steady {
@@ -2472,11 +1997,6 @@ a.dotted-link {
 }
 
 /* Add bottom padding to main content so it doesn't get hidden behind input bar */
-/* Room at the end of the page, so the closing line clears the fixed Ask bar
-   (about 120px tall with its fade) instead of sitting right on top of it. */
-.responsive-container {
-  padding-bottom: 176px;
-}
 /* Chat citations — every claim points at the section it came from --------- */
 /* An answer stacks its source list under the bubble, not beside it */
 .chat-overlay-messages .message.assistant { flex-direction: column; align-items: flex-start; }
@@ -2555,42 +2075,9 @@ a.dotted-link {
 .message-ask-grant { color: #c9a84c; text-decoration: none; }
 .message-ask-grant:hover { text-decoration: underline; }
 .message-ask-grant:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
-
-
-/* "Play + experiment": each project is a line in Grant's words, then the
-   link to its write-up, then what it looks like. */
-.projects-section { gap: 0; }
 .project { width: 100%; padding-top: 24px; }
 .project + .project { margin-top: 56px; border-top: 1px solid #3B3B3C; }
-.project-line {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.8);
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-}
-.project .experience-view-work { display: block; margin-top: 16px; }
-.project-soon { cursor: default; }
-.project-soon:hover { opacity: 1; }
 .project .project-shots { margin-top: 24px; }
-
-/* The vault's flower in a raised card, centred. */
-.vault-card {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 642px;
-  margin-top: 24px;
-  padding: 22px 24px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.035);
-  box-shadow: var(--elev-card);
-}
-.vault-flower {
-  max-width: 420px;
-  margin: 0 auto;
-  aspect-ratio: 400 / 430; /* holds the place while the drawing loads */
-}
-.vault-flower svg { display: block; width: 100%; height: auto; }
 
 /* Project screenshots on a homepage card — a strip that links to the case
    study. Each shot shows its top half and fades out, so the strip reads as a
@@ -2630,15 +2117,6 @@ a.dotted-link {
 
 /* Touch screens: every link and button is at least a comfortable tap high. */
 @media (pointer: coarse) {
-  .experience-view-work {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px; /* inline-flex drops the space between the title and "(n min read)" */
-    min-height: 44px;
-    margin-top: 4px;
-  }
-
-  .experience-view-work + .experience-view-work { margin-top: 0; }
 
   .ways-toggle .ways-option { min-height: 36px; }
 }
@@ -2756,8 +2234,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 .ways-option,
 .chat-forward-link,
 .prompt-chip,
-.notfound-links a,
-.experience-view-work {
+.notfound-links a {
   transition:
     transform var(--dur-fast) var(--ease-spring),
     background-color var(--dur-fast) ease,
@@ -2773,19 +2250,16 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 .chat-forward-link:active,
 .prompt-chip:active { transform: scale(0.97); }
 
-.notfound-links a:active,
-.experience-view-work:active { opacity: 0.6; }
+.notfound-links a:active { opacity: 0.6; }
 
 @media (hover: hover) {
   /* The arrow on a link leans toward where it goes. */
-  .experience-view-work .ew-read[aria-hidden="true"],
   .cs-contact span[aria-hidden="true"],
   .cs-next-title span[aria-hidden="true"],
   .notfound-links a span[aria-hidden="true"] {
     display: inline-block;
     transition: transform var(--dur) var(--ease-spring);
   }
-  .experience-view-work:hover .ew-read[aria-hidden="true"],
   .cs-contact:hover span[aria-hidden="true"],
   .cs-next:hover .cs-next-title span[aria-hidden="true"],
   .notfound-links a:hover span[aria-hidden="true"] { transform: translateX(4px); }
@@ -2823,15 +2297,18 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   box-shadow: var(--elev-float);
 }
 
-.sidebar-card .sidebar-bio { padding: 0 0 14px; }
-
-/* Phones: the same card, in the page's flow under the header. */
+/* Phones: the same card, in the page's flow; on Home it closes the page,
+   under the resume, with room below for the Ask bar. */
 @media (max-width: 768px) {
   .sidebar { padding-bottom: 24px; }
+  .sidebar.home-reach { padding: 0 var(--page-padding) 150px; }
   .sidebar-card { padding: 20px 20px 8px; }
   .sidebar-card .social-chip,
-  .footer-links .social-chip { min-height: 44px; } /* a comfortable tap */
+  .about-chip .social-chip { min-height: 44px; } /* a comfortable tap */
   .copy-email { width: 44px; height: 44px; }
+  /* In the card, a row's end stays a small circle: the row is the tap. */
+  .social-list .copy-email,
+  .social-chip-end { width: 36px; height: 36px; }
 }
 
 /* The chat's empty state: the questions people usually start with. */
@@ -2973,9 +2450,6 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   /* Too short a window for both: the bio steps aside while the chat is open. */
   html[data-ask="solo"] .sidebar-card { opacity: 0; pointer-events: none; transform: translateY(-16px); }
 
-  /* No bar along the bottom here, so the page needs less room at its end. */
-  .responsive-container { padding-bottom: 96px; }
-
   /* The narrower left column (up to 1280px): the placeholder has to fit on
      one line in the bar and in the card's text box. */
   @media (max-width: 1280px) {
@@ -3047,14 +2521,6 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   animation-delay: calc(var(--w) * 8ms);
 }
 
-/* A short desktop window: the links two by two, so the bio card fits
-   under the header without scrolling. */
-@media (min-width: 769px) and (max-height: 820px) {
-  .social-list { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 28px; }
-  .social-title { grid-column: 1 / -1; }
-  /* The email address (and its copy button) is too long to share a row. */
-  .social-list .social-row { grid-column: 1 / -1; }
-}
 
 /* Less motion, for visitors whose device asks for it (it makes some people
    dizzy or sick). Nothing loops, nothing travels: pages and states change

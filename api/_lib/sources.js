@@ -17,7 +17,11 @@
 export const SOURCES = {
     about: {
         label: 'About Grant',
-        href: '/',
+        href: '/#about',
+    },
+    'about-me': {
+        label: 'About me',
+        href: '/about',
     },
     'work-azure': {
         label: 'Work experience · Microsoft Azure',

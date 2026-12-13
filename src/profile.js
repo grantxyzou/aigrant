@@ -1,98 +1,80 @@
-// What the homepage says about Grant: the intro, the sidebar bio and the work
-// history. The page renders it, and scripts/export-knowledge.mjs hands the same
-// words to the Ask chat, so the chat can never say something the page doesn't.
+// What the site says about Grant in his own words, outside the resume: the
+// introduction on Home (under "About me") and the About page. The pages render
+// it, and scripts/export-knowledge.mjs hands the same words to the Ask chat, so
+// the chat can never say something the pages don't.
 //
 // `source` is the citation id (api/_lib/sources.js) the chat cites for that text.
+//
+// A paragraph is written as pieces: plain text, or { text, href } where the
+// words link to a page on this site.
 
+const plain = (pieces) => pieces.map((piece) => (typeof piece === 'string' ? piece : piece.text)).join('')
+
+// On Home, under "About me" (and in the resume PDF, src/resume.js).
 export const intro = {
   source: 'about',
   text: 'I work on cloud infrastructure experiences for Microsoft Azure. Complex systems need clear state. I learn how they work first, then build the bridge between what the system knows and what makes sense to people.',
 }
 
-// The bio card, as paragraphs. A paragraph is written as pieces: plain text,
-// or { text, href } where the words link (badminton opens the BPM case study).
-// Grant's own words from the canvas (2026-12-02).
+// The About page (Grant, 2026-12-13: "build the Home and About proposal",
+// from the canvas board "Proposal: About me"). The greeting, then a concrete
+// first line, then the line he has kept since 2026-12-02. The badminton link
+// opens the BPM case study.
 const bioParagraphs = [
   ['Hey, thanks for stopping by.'],
-  ['I recently started to dive deep into interesting concepts. From playing ', { text: 'badminton', href: '/work/bpm' }, ' to the physics of stringing rackets. Listening to music to mixing two tracks in a coherent rhythm.'],
-  ['To me knowledge is exciting and design has taught me everything I need to be curious, quick to spot patterns, and authentic.'],
+  ['Lately I’ve been learning the physics of stringing a ', { text: 'badminton', href: '/work/bpm' }, ' racket, and how to mix two tracks into one rhythm.'],
+  ['To me knowledge is exciting, and design has taught me everything I need to be curious, quick to spot patterns, and authentic.'],
 ]
 
-const plain = (pieces) => pieces.map((piece) => (typeof piece === 'string' ? piece : piece.text)).join('')
-
 export const bio = {
-  source: 'about',
+  source: 'about-me',
   paragraphs: bioParagraphs,
   text: bioParagraphs.map(plain).join('\n\n'),
 }
 
-// One line each: the 30-second rule (a recruiter skims the first line of every
-// entry). Deeper detail lives in the case studies, or on request.
-//
-// A job is one or more groups (Microsoft has three: Azure Storage, Cost
-// Management and Copilot for Azure), each with a heading and lines. A line is
-// written as pieces: plain text, or { text, href } where the words themselves
-// link to the write-up. `company` names the whole job (the chat's knowledge uses it). The plain `description` (what the chat reads) and `viewWork`
-// (the write-ups in page order) are worked out from the groups, so they cannot
-// drift apart.
-const work = [
-  {
-    source: 'work-azure',
-    company: 'Microsoft · Azure',
-    period: '2022 – Present',
-    groups: [
+// The rest of the About page, in its order. Grant's own words ("Grant's own
+// words", 2026-12-13), lightly edited on the canvas. `id` is the section's
+// anchor and `menu` its words in the menu under the greeting.
+export const about = {
+  source: 'about-me',
+  believe: {
+    id: 'believe',
+    label: 'What I believe',
+    menu: 'what I believe',
+    text: 'I think it’s too early to decide that AI replaces people. AI should grow what people know, and those people should stay aware of what’s made up versus true. Those people become the best practices that steer AI.',
+  },
+  ai: {
+    id: 'ai',
+    label: 'How I work with AI',
+    menu: 'how I work with AI',
+    cards: [
       {
-        name: 'Microsoft · Azure Storage',
-        lines: [
-          [{ text: 'Storage Mover', href: '/work/azure-storage-mover-s3' }, ': I own the end-to-end migration flows, GA since Oct 2026.'],
-          [{ text: 'Azure Files', href: '/work/azure-files' }, ': I designed the file share as its own top-level resource.'],
-        ],
+        title: 'Closing the gap with engineers',
+        text: 'The hard part was never the visuals. When backend asked me to split date and time into two inputs, AI helped me understand why, and ask the right questions about the system behind it.',
       },
       {
-        name: 'Microsoft · Cost Management',
-        lines: [
-          [{ text: 'Cost Management', href: '/work/microsoft-cost-management' }, ': I led design, including the first Copilot cost skill.'],
-        ],
+        title: 'Learning from my mistakes',
+        text: 'I’ve trusted what AI gave me without reviewing all of it, then walked into a design review unsure how to defend a decision. So I built a knowledge vault that keeps only verified facts, so AI doesn’t fill the gaps with made-up ones.',
       },
       {
-        // Grant, 2026-12-03: a simplified version of the resume's line.
-        name: 'Microsoft · Copilot for Azure',
-        lines: [
-          ['I was one of five designers who unified Copilot patterns across Azure and aligned them with Microsoft Fluent.'],
-        ],
+        title: 'Learning a new domain',
+        text: 'When I moved into infrastructure, I wasn’t sure it was my domain. AI made complex concepts tangible through analogies I could follow, and I grew to love storage, the foundation so much software depends on.',
       },
     ],
+    note: 'The chat at the bottom works the same way: it only answers from what’s written on this site, with a source.',
   },
-  {
-    source: 'work-history',
-    company: 'Jungle Scout',
-    period: '2020 – 2022',
-    groups: [{
-      name: 'Jungle Scout',
-      lines: [
-        ['Led design on both enterprise and consumer products. On ', { text: 'Advertising Analytics', href: '/work/advertising-analytics' }, ' I took an idea from 6 customer interviews and a 216-person survey to a shipped feature.'],
-      ],
-    }],
+  afterWork: {
+    id: 'after-work',
+    label: 'After work',
+    menu: 'what I build after work',
+    text: 'As a designer I’m trained to follow patterns, then recognize them, then introduce them. AI let me take an idea all the way to something usable: a badminton app that takes stringing requests and tracks my inventory. Starting a 0–1 project after work became my “guilty pleasure.”',
   },
-  {
-    source: 'work-history',
-    company: 'Visier',
-    period: '2018 – 2019',
-    groups: [{
-      name: 'Visier',
-      lines: [
-        ['Learning! I designed data visualizations and controls: some kept large data sets honest, others kept small ones private.'],
-        ['Guided by my mentor, I proposed a refresh of the careers site. It shipped in 2019, mobile-first.'],
-      ],
-    }],
-  },
-]
+}
 
-export const experience = work.map((job) => ({
-  ...job,
-  description: job.groups
-    .filter((g) => g.lines.length)
-    .map((g) => [job.groups.length > 1 ? `${g.name}:` : null, ...g.lines.map(plain)].filter(Boolean).join('\n'))
-    .join('\n'),
-  viewWork: job.groups.flatMap((g) => g.lines.flat()).filter((piece) => typeof piece !== 'string').map((piece) => piece.href),
-}))
+// Everything on the About page, as the chat reads it.
+export const aboutText = [
+  bio.text,
+  `${about.believe.label}: ${about.believe.text}`,
+  `${about.ai.label}:\n${about.ai.cards.map((c) => `- ${c.title}. ${c.text}`).join('\n')}\n${about.ai.note}`,
+  `${about.afterWork.label}: ${about.afterWork.text}`,
+].join('\n\n')

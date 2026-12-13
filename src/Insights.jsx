@@ -24,7 +24,9 @@ const VIA = { typed: 'typed', prompt: 'suggested prompt', page: 'from the page' 
 // A page's name, as the site's own navigation calls it.
 function pageName(path) {
   if (!path || path === '/') return 'Home'
-  if (path === '/resume') return 'Resume'
+  if (path === '/about') return 'About'
+  // Before 2026-12-13 the resume had its own page; Home is the resume now.
+  if (path === '/resume') return 'Resume (old page)'
   const slug = path.split('/')[2]
   const cs = caseStudies[slug]
   return cs ? (cs.navLabel || cs.title) : path

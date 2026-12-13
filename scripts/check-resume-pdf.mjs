@@ -1,5 +1,5 @@
 // Fails the build when the resume changed and its PDF was not remade.
-// The page at /resume and public/Grant-Zou-Resume.pdf must say the same thing.
+// The resume (the Home page) and public/Grant-Zou-Resume.pdf must say the same thing.
 import { existsSync, readFileSync } from 'node:fs'
 import { PDF_PATH, LOCK_PATH, fingerprint } from './resume-pdf-inputs.mjs'
 

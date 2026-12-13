@@ -1,5 +1,9 @@
-// Grant's resume: the page at /resume and the PDF it offers
-// (public/Grant-Zou-Resume.pdf, made from this page by `npm run resume:pdf`).
+// Grant's resume: the Home page (/) and the PDF it offers
+// (public/Grant-Zou-Resume.pdf, made from that page by `npm run resume:pdf`).
+// Home has been the resume since 2026-12-13 (Grant: "Home becomes the resume").
+// On screen it leaves out what the page around it already shows (the name,
+// the contact lines) and lists the tools instead of the skills; the PDF keeps
+// all of them (the print rules in Resume.css).
 //
 // The layout follows the resume Grant has used since 2020 (handed over on
 // 2026-12-02): name and contact across the top, work on the left, and a
@@ -18,10 +22,9 @@
 //
 // Change anything here and the PDF is out of date: `npm run build` fails until
 // `npm run resume:pdf` has been run again (scripts/check-resume-pdf.mjs).
-import { intro, experience } from './profile.js'
+import { intro } from './profile.js'
 import { CONTACT_EMAIL } from './config.js'
 
-const job = (company) => experience.find((e) => e.company === company)
 const SITE = 'https://www.grantzou.com'
 const work = (text, slug) => ({ text, href: `${SITE}/work/${slug}` })
 
@@ -39,7 +42,9 @@ export const resume = {
       // The title on record (Grant, 2026-11-30: "Product designer 2"), with the
       // lead role beside it (Grant's canvas, 2026-12-02).
       title: 'Product Designer II · Design lead',
-      where: `Microsoft · Azure, ${job('Microsoft · Azure').period}`,
+      where: 'Microsoft · Azure, 2022 – Present',
+      // The chat cites this entry as [[work-azure]] (api/_lib/sources.js).
+      source: 'work-azure',
       paragraphs: [
         [work('Azure Storage Mover', 'azure-storage-mover-s3'), '. Own the end-to-end data migration flows, turning 11+ data types into one scalable pattern. It reached GA in Oct 2026, and new sources (Google Cloud Storage, OCI, more S3) launched on it without a new design cycle.'],
         [work('Azure Files', 'azure-files'), '. Designed the file share as its own top-level Azure resource, where it used to live inside a storage account, with performance and security set per share, faster provisioning and a clearer billing model.'],
@@ -49,7 +54,8 @@ export const resume = {
     {
       // Grant, 2026-12-02: "Product designer 2".
       title: 'Product Designer II',
-      where: `Jungle Scout, ${job('Jungle Scout').period}`,
+      where: 'Jungle Scout, 2020 – 2022',
+      source: 'work-history',
       paragraphs: [
         [work('Advertising Analytics', 'advertising-analytics'), '. A feature I proposed and led end to end: customer interviews, synthesis, workshops, design and spec handoff. Shipped in Q1 2022 as the consumer product’s first net-new feature since 2021. Interviewed 6 customers, then ran an in-app survey that 216 sellers answered, ranking 7 needs, to focus the first version on the three themes that mattered most. Then concept-tested the data visualizations with Amazon sellers.'],
       ],
@@ -59,6 +65,7 @@ export const resume = {
       // intern and a first level.
       title: 'User Experience Designer I',
       where: 'Visier, May 2018 – December 2019 (intern until December 2018)',
+      source: 'work-history',
       paragraphs: [
         ['People analytics, where I met people I still value and learned the foundations of design.'],
       ],
@@ -71,6 +78,15 @@ export const resume = {
       paragraphs: [
         [work('BPM', 'bpm'), ' is a badminton club app in weekly use on the web, with iOS and Android in beta: sign-ups, waitlists, cost splitting, stringing, stats and multi-club support. I own every decision in it and write no code: AI coding agents build it from my written plans, specs and design rules. About 7,500 automated tests guard about 720 merged pull requests, and an AI review bot reads every one against written review rules.'],
       ],
+      // On screen only: three of the app's screens, linking to its write-up.
+      shots: {
+        href: '/work/bpm',
+        images: [
+          { src: '/work/bpm/home-signup.webp', alt: 'BPM Home: this week’s session, spots left and a Sign up button' },
+          { src: '/work/bpm/roster-waitlist.webp', alt: 'BPM roster of twelve players with a waitlist below' },
+          { src: '/work/bpm/stats-play.webp', alt: 'BPM Stats: a player’s level, logged games and partners' },
+        ],
+      },
     },
   ],
   education: [
@@ -92,6 +108,10 @@ export const resume = {
     'Claude Code', 'AI patterns and guidelines',
     'VS Code', 'Git versioning',
   ],
+  // On screen, in place of the skills (Grant, 2026-12-13, on the canvas: is a
+  // skills list "still relevant" in 2026?). The PDF keeps the skills for the
+  // scanners that read resumes.
+  tools: 'Claude Code, VS Code and Git. BPM is built with them.',
 }
 
 export const RESUME_PDF = '/Grant-Zou-Resume.pdf'

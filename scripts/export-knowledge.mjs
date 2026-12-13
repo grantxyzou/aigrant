@@ -9,12 +9,14 @@
 //    section ids listed here.
 // 2. api/_lib/knowledge.generated.js: the Ask chat's knowledge, grouped by
 //    citation id (api/_lib/sources.js). A case-study section belongs to the source whose
-//    anchor it sits under; the homepage text carries its own source id
-//    (src/profile.js); api/_lib/facts.json fills [[background]]. There is no second,
+//    anchor it sits under; Home's resume (src/resume.js) and the About page
+//    (src/profile.js) carry their own source ids; api/_lib/facts.json fills
+//    [[background]]. There is no second,
 //    hand-written copy of any fact.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { caseStudies } from '../src/caseStudies.js'
-import { intro, bio, experience } from '../src/profile.js'
+import { intro, aboutText, about } from '../src/profile.js'
+import { resume } from '../src/resume.js'
 
 import { SOURCES } from '../api/_lib/sources.js'
 
@@ -46,10 +48,11 @@ const add = (id, text) => {
   knowledge[id].text.push(text)
 }
 
-add(intro.source, `Homepage introduction (written by Grant, first person): ${intro.text}`)
-add(bio.source, `Homepage bio (written by Grant, first person): ${bio.text}`)
-for (const e of experience) {
-  add(e.source, `${e.company}, ${e.period} (written by Grant, first person): ${e.description}`)
+const pieceText = (pieces) => pieces.map((p) => (typeof p === 'string' ? p : p.text)).join('')
+add(intro.source, `Home, "About me" (written by Grant, first person): ${intro.text}`)
+add(about.source, `The About page (written by Grant, first person):\n${aboutText}`)
+for (const e of resume.experience) {
+  add(e.source, `${e.title}, ${e.where} (written by Grant, first person): ${e.paragraphs.map(pieceText).join(' ')}`)
 }
 
 for (const [slug, cs] of Object.entries(caseStudies)) {
