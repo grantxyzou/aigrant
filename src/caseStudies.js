@@ -312,6 +312,13 @@ export const caseStudies = {
         },
       },
       {
+        figure: 'The strings in stock as a map, and the organiser’s club metrics: totals only, nobody’s activity listed. Demo data.',
+        images: [
+          { src: '/work/bpm/stringing-map.webp', alt: 'Stringing screen placing the strings in stock on a map of durability against repulsion' },
+          { src: '/work/bpm/admin-metrics.webp', alt: 'Organiser Metrics page with active members and how full each of the last sessions got' },
+        ],
+      },
+      {
         id: 'what-not-to-measure',
         heading: 'Choosing what not to measure',
         body: [
