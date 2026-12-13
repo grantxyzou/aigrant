@@ -34,7 +34,7 @@ export const caseStudies = {
     meta: [
       { label: 'Role', value: 'Design owner · Researcher · Workshop facilitator' },
       { label: 'Company', value: 'Jungle Scout (Orange)' },
-      { label: 'Timeline', value: 'Researched & designed 2021 · shipped Q1 2022' },
+      { label: 'Timeline', value: 'Researched & designed Nov 2021 – Feb 2022 · shipped Q1 2022' },
     ],
     tags: ['Analytics UX', 'Data Visualization', 'User Research', 'E-commerce', 'B2C SaaS'],
     sections: [
@@ -49,7 +49,7 @@ export const caseStudies = {
         body: [
           'In early 2021, Jungle Scout shifted design resources toward Cobalt, its enterprise tool for large brands and agencies. Orange — the consumer product that Amazon sellers actually use day to day — fell behind on feature innovation as a result.',
           'I was given the chance to move to the Orange team. Leaving a team I’d grown to love was hard, but after talking it through with my manager I saw it as a real growth opportunity: a chance to bring my design-process and collaboration experience — plus my own background as an Amazon seller — to a product that badly needed it.',
-          'Advertising Analytics became the first net-new feature Orange had shipped since 2021, and I owned it end to end: customer interviews, synthesis, brainstorming workshops, and a clean spec handoff to engineering.',
+          'Advertising Analytics became the first net-new feature Orange had shipped since 2021, and I owned the design end to end, from November 2021 to February 2022: customer interviews, synthesis, brainstorming workshops, and a clean spec handoff to engineering. I worked with a product manager, a content strategist, engineers, a group PM and customer success.',
         ],
       },
       {
@@ -65,16 +65,35 @@ export const caseStudies = {
         heading: 'Research, part I — qualitative',
         body: [
           'Goal: understand what Orange customers actually need from advertising analytics, and where Amazon’s own Campaign Manager falls short for them.',
-          'I interviewed 6 Orange customers across a range of selling experience, all actively running Amazon campaigns. Then I ran synthesis sessions with my Product Manager in FigJam, clustering what we heard into themes. What we heard: sellers couldn’t make sense of the advertising metrics in front of them, and they wanted guidance on the moves that would actually lift their placement.',
+          'I interviewed 6 Orange customers across a range of selling experience, all actively running Amazon campaigns. What they said validated the brief’s problem, if not its solution:',
+        ],
+        list: [
+          '“If I could hire someone to help me do this part of my business I would. Amazon PPC is definitely the one place where I overspend.”',
+          '“Amazon campaign features are really difficult to maneuver and to understand.”',
+          '“Didn’t expect ads to spend that much.”',
         ],
       },
-      { figure: 'FigJam synthesis board — virtual stickies grouped into themes' },
+      {
+        id: 'synthesis',
+        heading: 'Synthesis',
+        body: [
+          'I ran synthesis sessions with my product manager in FigJam, first grouping notes by interview and then regrouping them by theme. Two needs kept coming back: sellers couldn’t make sense of the advertising metrics in front of them, and they wanted guidance on the moves that would actually lift their placement.',
+        ],
+      },
+      {
+        figure: 'The same interview notes before synthesis, grouped by interview, and after, regrouped into themes.',
+        wide: true,
+        flat: true,
+        images: [
+          { src: '/work/advertising-analytics/synthesis.webp', alt: 'Two FigJam boards of sticky notes, labelled Before and After: the first in columns by interview, the second regrouped under colour-coded theme headers' },
+        ],
+      },
       {
         id: 'research-quantitative',
         heading: 'Research, part II — quantitative',
         body: [
           'Qualitative research told us what mattered. A quantitative study told us what mattered most.',
-          'I built an in-app survey asking customers to rank 7 identified needs. 216 sellers responded (17% drop-off). Combined with a read on what data we already had available, that let us focus v1 on the three highest-value themes:',
+          'I built an in-app survey asking customers to rank 7 identified needs. 216 sellers responded (17% drop-off). "Analyzing my PPC performance" came out on top by a wide margin. Combined with a read on what data we already had available, that let us focus v1 on the three highest-value themes:',
         ],
         list: ['Analyze my PPC performance', 'PPC insights', 'Recommend a PPC strategy to learn'],
       },
@@ -82,20 +101,64 @@ export const caseStudies = {
         id: 'workshop',
         heading: 'The workshop',
         body: [
-          'Orange hadn’t had updates in a while, so a net-new feature made a lot of stakeholders eager to weigh in. Rather than fight that, I channeled it: I facilitated a 60-minute online brainstorming workshop built around the validated themes.',
-          'I opened with a quick recap of where the opportunity came from and how we’d arrived at the themes, then opened the floor. The ideas came fast. Because everyone had been part of the process, there were no surprises at sign-off.',
+          'Orange hadn’t had updates in a while, so a net-new feature made a lot of stakeholders eager to weigh in. Rather than fight that, I channeled it: I facilitated a 60-minute online brainstorming workshop built around the validated themes, with product and design leadership, engineering leads, customer success and marketing in the room.',
+          'I opened with a quick recap of where the opportunity came from and how we’d arrived at the themes, then opened the floor. The ideas came fast. Afterwards the PM, engineering and I sorted every idea by theme and by engineering difficulty, which gave us a clear order for exploring the first version and a ballpark sense of what was feasible. Because everyone had been part of the process, there were no surprises at sign-off.',
+        ],
+      },
+      {
+        figure: 'Every workshop idea placed by theme (columns) and engineering difficulty (rows): low, high, or out of scope.',
+        wide: true,
+        flat: true,
+        images: [
+          { src: '/work/advertising-analytics/prioritization.webp', alt: 'Prioritization matrix on a yellow board: sticky notes under four theme headers, sorted into rows for low engineering difficulty, high difficulty and out of scope' },
         ],
       },
       {
         id: 'design-process',
         heading: 'Design process',
         body: [
-          'Personas — I adapted our existing Orange personas to fit the advertising-analytics context using what the research surfaced.',
+          'Personas — I adapted our existing Orange personas to fit the advertising-analytics context using what the research surfaced: a beginner seller who knows ads matter but not why they cost so much, and an experienced seller who wants to see where they make or bleed money so they can move their budget.',
           'Jobs to be done — one statement kept me honest about what the feature had to do: "As an Orange user, I want to see if there are any changes I need to make to my PPC strategy. I expect the feature to answer all of my yes/no questions and some of my what/why questions."',
-          'Data visualization — I took data sets that were foreign to most customers and shaped them into visualizations that answered real business questions. My PM, also an Amazon seller, and I spent a week mapping charts to the questions sellers actually ask. Then I concept-tested them on UserZoom Go with real Amazon sellers.',
+          'Staying on the same page — with my PM and content strategist I kept one spreadsheet that mapped every seller question to the component, metrics and minimum data range that would answer it, so design, copy and engineering always worked from the same list.',
+          'Data visualization — I took data sets that were foreign to most customers and shaped them into visualizations that answered real business questions. My PM, also an Amazon seller, and I spent a week mapping charts to the questions sellers actually ask, exploring several options for each, then concept-tested them on UserZoom Go with real Amazon sellers.',
+        ],
+        list: [
+          'Metric cards reuse existing components, so a seller can scan impressions, clicks, sales, ACoS and TACoS at a glance.',
+          'A waterfall chart shows money moving step by step: revenue up, each cost down, net profit at the end.',
+          'A stacked bar chart splits total sales into ad sales and organic sales over time.',
         ],
       },
-      { figure: 'Data-visualization explorations' },
+      {
+        figure: 'Data-visualization explorations: several options for each seller question before one was chosen.',
+        wide: true,
+        flat: true,
+        images: [
+          { src: '/work/advertising-analytics/explorations.webp', alt: 'A row of exploration frames with metric cards, tables, waterfall, bar and scatter chart options' },
+        ],
+      },
+      {
+        id: 'usability',
+        heading: 'An unexpected finding',
+        body: [
+          'Usability testing turned up one chart that didn’t work. A scatter plot of ad spend against sales was meant to show whether ads pay off. Participants took longer on it than on anything else, and they worried their own data wouldn’t look like the prototype. They were right: a seller’s real numbers made a loose cloud of dots, not the tidy trend the mockup promised.',
+          'So I replaced it with a line chart over time: advertising cost against the one metric the seller picks, total sales, ACoS or TACoS. It answers the same question with data that reads the same whether it is tidy or messy.',
+        ],
+      },
+      {
+        figure: 'Expectation, then reality: the scatter plot with prototype data, and with data shaped like a real seller’s.',
+        wide: true,
+        flat: true,
+        images: [
+          { src: '/work/advertising-analytics/scatter-test.webp', alt: 'Two scatter plots of ad spend against sales. In the first, labelled Expectation, the dots follow a trend line; in the second, labelled Reality, they scatter far from it' },
+        ],
+      },
+      {
+        figure: 'The replacement: advertising cost and total sales over the same days, with ACoS or TACoS one click away.',
+        wide: true,
+        images: [
+          { src: '/work/advertising-analytics/cost-vs-sales.webp', alt: 'Line chart titled Impact of your advertising costs vs. metrics, with total sales and ad cost over six days and options for total sales, ACoS and TACoS' },
+        ],
+      },
       {
         id: 'final-design',
         heading: 'The final design',
@@ -105,16 +168,55 @@ export const caseStudies = {
         list: [
           'Overview — company-level ads performance at a glance',
           'Sales Activity — ASIN-level ads performance',
-          'Advertising Analytics — campaign-agnostic view of top-performing campaigns, ad groups, and product ads',
+          'Advertising Performance — campaign-agnostic view of top-performing campaigns, ad groups, keywords and product ads',
         ],
       },
-      { figure: 'Final UI — Overview, Sales Activity, Advertising Analytics tabs' },
+      {
+        figure: 'Overview: metric cards the seller can add to, the company profit waterfall, total sales split into ad and organic, and top products by ad sales. Sample data.',
+        wide: true,
+        images: [
+          { src: '/work/advertising-analytics/overview.webp', alt: 'Advertising Analytics Overview tab with metric cards for impressions, clicks and attributed ad sales, a company profit waterfall, a total sales breakdown bar chart and a list of top products by ad sales' },
+        ],
+      },
+      {
+        figure: 'Sales Activity drills down to one product; Advertising Performance ranks campaigns and keywords in one place. Sample data.',
+        pair: true,
+        images: [
+          { src: '/work/advertising-analytics/sales-activity.webp', alt: 'Sales Activity tab with a product picker, a net profit waterfall for that product and an ad spend chart' },
+          { src: '/work/advertising-analytics/advertising-performance.webp', alt: 'Advertising Performance tab with sortable tables of campaigns and keywords, showing status, clicks, spend, sales, ACoS, ROAS and CPC' },
+        ],
+      },
+      {
+        id: 'handoff',
+        heading: 'Handing it to engineering',
+        body: [
+          'Charts break in the corners, so the spec covered them: what a tooltip shows on hover, what a chart looks like when every value is zero, its loading state, and how bars group when a date range ends partway through a week or month. I also tested the chart palette against protanopia, deuteranopia and tritanopia simulations so no two series could be confused.',
+          'Before launch we agreed how to judge it, using Google’s HEART framework: satisfaction from an in-product survey, engagement from which sections sellers found insightful and time on the feature, adoption from sellers connecting their Amazon ad data, retention from return visits, and task success from session recordings showing whether sellers used it as intended.',
+        ],
+      },
+      {
+        figure: 'The spec’s edge cases: what a chart shows on hover, at zero, while loading, and for a partial week or month.',
+        wide: true,
+        flat: true,
+        images: [
+          { src: '/work/advertising-analytics/states.webp', alt: 'Chart states from the spec: a tooltip on hover, an all-zero chart, a loading state, and a grid of bar groupings for partial date ranges' },
+        ],
+      },
+      {
+        figure: 'The chart palette, then the same colours under protanopia, deuteranopia and tritanopia simulations.',
+        wide: true,
+        flat: true,
+        images: [
+          { src: '/work/advertising-analytics/colour-test.webp', alt: 'Ten chart colours as swatches, then the same colours under protanopia, deuteranopia and tritanopia simulations' },
+        ],
+      },
       {
         callout: {
           label: 'What I took away',
           body: [
             'Pull stakeholders in early and often. Demonstrating research as the project moved along — the workshop especially — meant I never had to dump a mountain of information at final sign-off. Progressive collaboration beats a big reveal.',
             'Challenge the brief; avoid "solution-eering." When this brief arrived with a solution implied, I flagged it to the PM, ran the interviews to validate the real need first, and rewrote the brief to strip out the solution-suggestive language. Solving an unvalidated problem is the expensive mistake.',
+            'If I did it again, I would test every chart with real data from the start, work with a design technologist, and learn the chart library’s limits before designing for it. The scatter plot taught me all three.',
           ],
         },
       },
