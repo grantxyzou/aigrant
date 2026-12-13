@@ -265,10 +265,14 @@
   line-height: 1.5;
 }
 .cs-list li::before {
-  content: '→';
+  content: '';
   position: absolute;
-  left: 0;
-  color: rgba(255, 255, 255, 0.45);
+  left: 4px;
+  top: 0.68em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
 }
 
 /* Callout — card surface, accent label ------------------------------------ */
