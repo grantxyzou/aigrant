@@ -48,7 +48,7 @@ export default {
       {
         "id": "outcome",
         "label": "The outcome",
-        "text": "The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, shipped two months ahead of schedule."
+        "text": "The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, were built on the same pattern."
       }
     ]
   },

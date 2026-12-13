@@ -41,7 +41,7 @@ export const resume = {
       title: 'Product Designer II · Design lead',
       where: `Microsoft · Azure, ${job('Microsoft · Azure').period}`,
       paragraphs: [
-        [work('Azure Storage Mover', 'azure-storage-mover-s3'), '. Own the end-to-end data migration flows, turning 13 data types into one scalable pattern. The redesign became a pattern and reached GA in Oct 2026. The next two migration types, Files-to-Files and cross-tenant, shipped two months early because of it.'],
+        [work('Azure Storage Mover', 'azure-storage-mover-s3'), '. Own the end-to-end data migration flows, turning 13 data types into one scalable pattern. The redesign became a pattern and reached GA in Oct 2026. The next two migration types, Files-to-Files and cross-tenant, reused it.'],
         [work('Azure Files', 'azure-files'), '. Designed the file share as its own top-level Azure resource, where it used to live inside a storage account, with performance and security set per share, faster provisioning and a clearer billing model.'],
         [work('Microsoft Cost Management', 'microsoft-cost-management'), '. Product design lead from 2022 until joining the Storage team. Owned design across cloud cost experiences, designed the first version of the cost skill for Copilot in Azure, and was one of five designers who consolidated Copilot patterns in Azure and aligned them with Microsoft Fluent.'],
       ],
