@@ -235,10 +235,10 @@ function generateFallbackResponse(question) {
         return "BPM is a badminton club app Grant owns end to end, in weekly use on the web with iOS and Android in beta [[bpm]].\n\n- He writes the plans and design rules; AI coding agents write all the code [[bpm-ai]].\n- He runs it like a product, with non-goals and kill criteria [[bpm-running]].";
     }
     if (q.includes('hire') || q.includes('senior') || q.includes('strong') || q.includes('why him') || q.includes('fit')) {
-        return "Here is what the site shows:\n\n- At Microsoft, Grant led design for Cost Management, including the first Copilot cost skill [[cost-management]], and was one of five designers who unified Copilot patterns across Azure [[work-azure]].\n- He owns a product end to end, from strategy to iOS and Android beta [[bpm]].\n- His Storage Mover redesign reached GA in October 2026, and new source types such as Google Cloud Storage and OCI launched on the same pattern [[storage-mover]].";
+        return "Here is what the site shows:\n\n- At Microsoft, Grant led design for Cost Management, including the first Copilot cost skill [[cost-management]], and set shared Copilot patterns across Azure with a small design team [[work-azure]].\n- He owns a product end to end, from strategy to iOS and Android beta [[bpm]].\n- His Storage Mover redesign reached GA in October 2026, and new source types such as Google Cloud Storage and OCI launched on the same pattern [[storage-mover]].";
     }
     if (q.includes('copilot') || q.includes('ai') || q.includes('agentic')) {
-        return "Grant works with AI in two ways.\n\n- At Microsoft he led design for the first Copilot cost skill [[cost-management]] and was one of five designers who unified Copilot patterns across Azure [[work-azure]].\n- He built BPM without writing code: AI agents build it from his plans [[bpm-ai]].";
+        return "Grant works with AI in two ways.\n\n- At Microsoft he led design for the first Copilot cost skill [[cost-management]] and set shared Copilot patterns across Azure with a small design team [[work-azure]].\n- He built BPM without writing code: AI agents build it from his plans [[bpm-ai]].";
     }
     if (q.includes('microsoft') || q.includes('azure')) {
         return "Grant is a product designer at Microsoft Azure, on Storage, Cost Management and Copilot for Azure [[work-azure]].\n\n- On Storage Mover he owns the end-to-end migration flows, at GA since October 2026 [[storage-mover]].\n- Other Microsoft details are available from Grant on request.";

@@ -47,8 +47,8 @@ export const resume = {
       source: 'work-azure',
       paragraphs: [
         [work('Azure Storage Mover', 'azure-storage-mover-s3'), '. Own the end-to-end data migration flows, turning 11+ data types into one scalable pattern. It reached GA in Oct 2026, and new sources (Google Cloud Storage, OCI, more S3) launched on it without a new design cycle.'],
-        [work('Azure Files', 'azure-files'), '. Designed the file share as its own top-level Azure resource, where it used to live inside a storage account, with performance and security set per share, faster provisioning and a clearer billing model.'],
-        [work('Microsoft Cost Management', 'microsoft-cost-management'), '. Product design lead from 2022 until joining the Storage team. Owned design across cloud cost experiences, designed the first version of the cost skill for Copilot in Azure, and was one of five designers who consolidated Copilot patterns in Azure and aligned them with Microsoft Fluent.'],
+        [work('Azure Files', 'azure-files'), '. Made the file share its own top-level Azure resource (it used to live inside a storage account), so performance and security are set per share, provisioning is faster and billing is clearer.'],
+        [work('Microsoft Cost Management', 'microsoft-cost-management'), '. Product design lead from 2022 until joining the Storage team. Owned design across cloud cost experiences, designed the first version of the cost skill for Copilot in Azure, and set shared Copilot patterns across Azure with a small design team, aligned with Microsoft Fluent.'],
       ],
     },
     {
