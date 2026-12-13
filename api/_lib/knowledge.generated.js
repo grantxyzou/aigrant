@@ -14,7 +14,7 @@ export default {
   },
   "storage-mover": {
     "label": "Azure Storage Mover · The outcome",
-    "text": "Case study \"Azure Storage Mover\": Product designer owning the end-to-end data migration flows: turning 13 data types into a scalable pattern (written by Grant, first person)\nThe problem was experience, not capability. The funnel research found that most Copilot migration-advisor sessions didn’t finish. I redesigned the flow around one four-step model: prerequisites, source, target, run.\nRole: Product designer, owning the end-to-end data migration flows\nProduct: Azure Storage Mover\n\nThe outcome\nThe following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, shipped two months ahead of schedule."
+    "text": "Case study \"Azure Storage Mover\": Product designer owning the end-to-end data migration flows: turning 11+ data types into a scalable pattern (written by Grant, first person)\nThe problem was experience, not capability. The funnel research found that most Copilot migration-advisor sessions didn’t finish. I redesigned the flow around one four-step model: prerequisites, source, target, run.\nRole: Product designer, owning the end-to-end data migration flows\nProduct: Azure Storage Mover\n\nThe outcome\nThe following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. New source types, including Google Cloud Storage, OCI and more S3 sources, then launched in preview on the same pattern, without a separate design or build cycle."
   },
   "azure-files": {
     "label": "Azure Files · The problem",

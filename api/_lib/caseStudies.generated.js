@@ -48,7 +48,7 @@ export default {
       {
         "id": "outcome",
         "label": "The outcome",
-        "text": "The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. The two migration types that came after it, Files-to-Files and cross-tenant migration, shipped two months ahead of schedule."
+        "text": "The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. New source types, including Google Cloud Storage, OCI and more S3 sources, then launched in preview on the same pattern, without a separate design or build cycle."
       }
     ]
   },

@@ -229,13 +229,13 @@ function generateFallbackResponse(question) {
         return "Visier was where Grant started, in people analytics [[work-history]].\n\n- He designed data visualizations and controls: some kept large data sets honest, others kept small ones private [[work-history]].\n- Guided by his mentor, he proposed a refresh of the careers site, which shipped in 2019, mobile-first [[work-history]].";
     }
     if (q.includes('storage mover') || q.includes('s3') || (q.includes('migration') && (q.includes('azure') || q.includes('cloud')))) {
-        return "Grant owns the end-to-end data migration flows in Azure Storage Mover, turning 13 data types into one scalable pattern [[storage-mover]].\n\n- It reached GA in October 2026, and the next two migration types shipped two months early [[storage-mover]].\n\nTo talk it through, reach Grant at grantxyzou@gmail.com.";
+        return "Grant owns the end-to-end data migration flows in Azure Storage Mover, turning 11+ data types into one scalable pattern [[storage-mover]].\n\n- It reached GA in October 2026, and new source types such as Google Cloud Storage and OCI launched on the same pattern [[storage-mover]].\n\nTo talk it through, reach Grant at grantxyzou@gmail.com.";
     }
     if (q.includes('bpm') || q.includes('badminton')) {
         return "BPM is a badminton club app Grant owns end to end, in weekly use on the web with iOS and Android in beta [[bpm]].\n\n- He writes the plans and design rules; AI coding agents write all the code [[bpm-ai]].\n- He runs it like a product, with non-goals and kill criteria [[bpm-running]].";
     }
     if (q.includes('hire') || q.includes('senior') || q.includes('strong') || q.includes('why him') || q.includes('fit')) {
-        return "Here is what the site shows:\n\n- At Microsoft, Grant led design for Cost Management, including the first Copilot cost skill [[cost-management]], and was one of five designers who unified Copilot patterns across Azure [[work-azure]].\n- He owns a product end to end, from strategy to iOS and Android beta [[bpm]].\n- His Storage Mover redesign reached GA in October 2026, and the next two migration types shipped two months early [[storage-mover]].";
+        return "Here is what the site shows:\n\n- At Microsoft, Grant led design for Cost Management, including the first Copilot cost skill [[cost-management]], and was one of five designers who unified Copilot patterns across Azure [[work-azure]].\n- He owns a product end to end, from strategy to iOS and Android beta [[bpm]].\n- His Storage Mover redesign reached GA in October 2026, and new source types such as Google Cloud Storage and OCI launched on the same pattern [[storage-mover]].";
     }
     if (q.includes('copilot') || q.includes('ai') || q.includes('agentic')) {
         return "Grant works with AI in two ways.\n\n- At Microsoft he led design for the first Copilot cost skill [[cost-management]] and was one of five designers who unified Copilot patterns across Azure [[work-azure]].\n- He built BPM without writing code: AI agents build it from his plans [[bpm-ai]].";

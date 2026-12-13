@@ -8,7 +8,7 @@ const SUGGESTED = {
   'azure-storage-mover-s3': [
     'Why was the problem experience, not capability?',
     'What is the four-step model?',
-    'How does one pattern cover 13 data types?',
+    'How does one pattern cover 11+ data types?',
     'What happened after it shipped?',
   ],
   bpm: [
