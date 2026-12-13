@@ -1,13 +1,15 @@
 // Fails the build when the Ask chat could cite a link that goes nowhere:
 // every href in api/_lib/sources.js must name a real case study and a real section
-// id on it (src/caseStudies.js), or a homepage anchor listed below. It also
+// id on it (src/caseStudies.js), or an anchor on Home or About listed below. It also
 // checks that the canned fallback answers and the few-shot examples cite only
 // known sources.
 import { readFileSync } from 'node:fs'
 import { caseStudies } from '../src/caseStudies.js'
+import { about } from '../src/profile.js'
 
 import { SOURCES } from '../api/_lib/sources.js'
-const HOME_ANCHORS = ['work'] // ids rendered by src/App.jsx
+const HOME_ANCHORS = ['work', 'about', 'project'] // ids rendered by src/Resume.jsx
+const ABOUT_ANCHORS = [about.ai.id, about.afterWork.id] // ids rendered by src/About.jsx
 
 const problems = []
 for (const [id, { href }] of Object.entries(SOURCES)) {
@@ -15,7 +17,11 @@ for (const [id, { href }] of Object.entries(SOURCES)) {
   const url = new URL(href, 'https://grantzou.com')
   const anchor = url.hash.slice(1)
   if (url.pathname === '/') {
-    if (anchor && !HOME_ANCHORS.includes(anchor)) problems.push(`${id}: homepage has no #${anchor}`)
+    if (anchor && !HOME_ANCHORS.includes(anchor)) problems.push(`${id}: Home has no #${anchor}`)
+    continue
+  }
+  if (url.pathname === '/about') {
+    if (anchor && !ABOUT_ANCHORS.includes(anchor)) problems.push(`${id}: About has no #${anchor}`)
     continue
   }
   const slug = url.pathname.replace(/^\/work\//, '').replace(/\/$/, '')

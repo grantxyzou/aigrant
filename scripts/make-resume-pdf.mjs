@@ -1,6 +1,7 @@
-// Makes public/Grant-Zou-Resume.pdf from the /resume page's print styles.
+// Makes public/Grant-Zou-Resume.pdf from the resume's print styles (the resume
+// is the Home page, /).
 //   npm run resume:pdf
-// Builds the site, serves it locally, prints /resume to a Letter-size PDF with
+// Builds the site, serves it locally, prints / to a Letter-size PDF with
 // a headless Chromium (Playwright, which is not a dependency of this repo: use
 // a machine that has it), and records the fingerprint of the resume's source
 // files so `npm run build` can tell when the PDF is stale.
@@ -22,7 +23,7 @@ try {
   // The page asks its own API for nothing the resume needs; keep the run offline.
   await page.route('**/api/**', (route) => route.fulfill({ status: 503, body: '{}' }))
   for (let attempt = 0; ; attempt++) {
-    try { await page.goto(`http://localhost:${PORT}/resume`, { waitUntil: 'networkidle' }); break }
+    try { await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' }); break }
     catch (error) { if (attempt > 40) throw error; await new Promise((r) => setTimeout(r, 250)) }
   }
   await page.evaluate(() => document.fonts.ready)

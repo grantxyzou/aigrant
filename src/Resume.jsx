@@ -1,14 +1,19 @@
 import './Resume.css'
 import { resume } from './resume.js'
 
-// The resume as a page. Its print styles (Resume.css) turn the same markup
-// into the one-page light PDF that the menu's download icon serves, so the page and
-// the file cannot say different things.
+// The resume, which is the Home page (since 2026-12-13). Its print styles
+// (Resume.css) turn the same markup into the one-page light PDF that the
+// menu's download icon serves, so the page and the file cannot say different
+// things.
 //
-// The layout is Grant's own resume format: name and contact across the top,
-// work in the wide left column, and about, education, achievements and skills
-// in the narrow right one.
+// The layout is Grant's own resume format: work in the wide left column, and
+// about, education, achievements and skills in the narrow right one. The PDF
+// also carries his name and contact lines across the top; on screen the page
+// around the resume shows those (the header and "How to reach me"), so they
+// are print-only here. Pieces marked screen-only are the reverse: the BPM
+// screens, the link to About, and the tools in place of the skills.
 function Entry({ entry, onNavigate }) {
+  const go = (href) => (e) => { e.preventDefault(); onNavigate(new URL(href, window.location.origin).pathname) }
   return (
     <div className="resume-entry">
       <h3 className="resume-entry-title">{entry.title}</h3>
@@ -23,18 +28,30 @@ function Entry({ entry, onNavigate }) {
               href={piece.href}
               // On the site the write-up opens in place; the full address is
               // for the PDF, where the same link has to work on its own.
-              onClick={(e) => { e.preventDefault(); onNavigate(new URL(piece.href).pathname) }}
+              onClick={go(piece.href)}
             >{piece.text}</a>
           )))}
         </p>
       ))}
+      {entry.shots && (
+        <a
+          href={entry.shots.href}
+          className="project-shots resume-screen-only"
+          aria-label={`${entry.title}: the app’s screens. Open the case study`}
+          onClick={go(entry.shots.href)}
+        >
+          {entry.shots.images.map((shot) => (
+            <img key={shot.src} src={shot.src} alt={shot.alt} className="project-shot" loading="lazy" width="585" height="1266" />
+          ))}
+        </a>
+      )}
     </div>
   )
 }
 
-function Section({ title, children }) {
+function Section({ title, id, className = '', children }) {
   return (
-    <section className="resume-section">
+    <section className={`resume-section ${className}`.trim()} id={id}>
       <h2 className="resume-section-title">{title}</h2>
       {children}
     </section>
@@ -47,35 +64,43 @@ export default function Resume({ onNavigate, arriving = false }) {
     <div className={`resume-page${arriving ? ' resume-arrive' : ''}`}>
       <article className="resume">
         <div className="resume-sheet">
-          <header className="resume-header">
+          <header className="resume-header resume-print-only">
             <h1 className="resume-name">{resume.name}</h1>
             <p className="resume-title">{resume.title}</p>
           </header>
 
-          <ul className="resume-contact">
+          <ul className="resume-contact resume-print-only">
             {resume.contact.map((c) => (
               <li key={c.label}><a href={c.href}>{c.label}</a></li>
             ))}
           </ul>
 
           <div className="resume-main">
-            <Section title="Work experience">{entries(resume.experience)}</Section>
-            <Section title="Project">{entries(resume.projects)}</Section>
+            <Section title="Work experience" id="work">{entries(resume.experience)}</Section>
+            <Section title="Project" id="project">{entries(resume.projects)}</Section>
           </div>
 
           <div className="resume-about">
-            <Section title="About me">
+            <Section title="About me" id="about">
               <p className="resume-text">{resume.about}</p>
+              <p className="resume-text resume-screen-only">
+                <a className="resume-more" href="/about" onClick={(e) => { e.preventDefault(); onNavigate('/about') }}>
+                  More about me <span aria-hidden="true">→</span>
+                </a>
+              </p>
             </Section>
           </div>
 
           <div className="resume-side">
             <Section title="Education">{entries(resume.education)}</Section>
             <Section title="Achievement">{entries(resume.achievements)}</Section>
-            <Section title="Skills">
+            <Section title="Skills" className="resume-print-only">
               <ul className="resume-skills">
                 {resume.skills.map((skill) => <li key={skill}>{skill}</li>)}
               </ul>
+            </Section>
+            <Section title="Tools I build with" className="resume-screen-only">
+              <p className="resume-text">{resume.tools}</p>
             </Section>
           </div>
         </div>

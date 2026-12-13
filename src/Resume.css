@@ -17,10 +17,10 @@
   font-family: 'IBM Plex Sans', sans-serif;
 }
 
-/* Room at the top for the pinned Home · AI · Resume menu (App.css), so it
-   never sits on the name: the menu's top plus its height and a gap. */
+/* On screen the resume is Home, under the site's header (App.jsx), which
+   already leaves room for the pinned Home · About menu. */
 @media screen {
-  .resume-page { padding-top: calc(clamp(16px, 3vw, 40px) + 56px); }
+  .resume-page { min-height: 0; padding-top: 0; padding-bottom: 32px; }
 }
 
 .resume {
@@ -169,6 +169,60 @@
   .resume-side { grid-area: side; }
 }
 
+/* Side by side on screen, work starts level with About me. */
+@container (min-width: 640px) {
+  @media screen {
+    .resume-main > .resume-section:first-child { margin-top: 0; }
+  }
+}
+
+/* On screen, the page around the resume shows the name and contact lines
+   (the header, "How to reach me"), so only the PDF carries them; the BPM
+   screens, the link to About and the tools are for the screen only. */
+@media screen {
+  .resume-print-only { display: none !important; }
+}
+@media print {
+  .resume-screen-only { display: none !important; }
+}
+
+/* Home's type and rhythm (Grant's canvas, "Proposal: Home is the resume",
+   2026-12-13): the same sans as the name in the header, and his spacing,
+   48 between sections, 32 between jobs, 20 under a heading, 12 between
+   paragraphs. Screen only: the PDF keeps its own sizes (print rules below). */
+@media screen {
+  .resume-section { margin-top: 48px; }
+  .resume-about > .resume-section:first-child { margin-top: 0; }
+  .resume-section-title {
+    margin-bottom: 20px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 17px;
+  }
+  .resume-entry + .resume-entry { margin-top: 32px; }
+  .resume-entry-title { font-family: 'IBM Plex Sans', sans-serif; font-size: 15px; letter-spacing: 0; }
+  .resume-where {
+    margin-top: 4px;
+    color: var(--r-body);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12.5px;
+    letter-spacing: 0;
+  }
+  .resume-text { margin-top: 12px; font-size: 14px; font-weight: 400; line-height: 23px; color: rgba(255, 255, 255, 0.72); }
+}
+
+/* "More about me", under About me. */
+.resume-more {
+  color: var(--r-accent);
+  text-decoration: none;
+}
+.resume-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.resume-more span { display: inline-block; transition: transform var(--dur-fast) ease; }
+.resume-more:hover span { transform: translateX(3px); }
+
+/* BPM's screens, under the project (the strip's look is .project-shots in
+   App.css). */
+.resume .project-shots { margin-top: 12px; }
+
 /* Arrives like the other pages. */
 .resume-arrive .resume { animation: rise-in var(--dur-slow) var(--ease-spring) backwards; }
 
@@ -190,6 +244,8 @@
   html:has(.resume-page) body { background: #fff !important; }
 
   html:has(.resume-page) .bg-aurora,
+  html:has(.resume-page) .header-sticky,
+  html:has(.resume-page) .sidebar,
   html:has(.resume-page) .chat-input-bar,
   html:has(.resume-page) .chat-overlay,
   html:has(.resume-page) .chat-backdrop,
@@ -197,8 +253,8 @@
 
   .resume-page {
     --r-ink: #2b2b2b;
-    --r-body: #5c5c5c;
-    --r-muted: #8a8a8a;
+    --r-body: #454545;
+    --r-muted: #7a7a7a;
     --r-rule: #cfcfcf;
     --r-accent: #2b2b2b;
     display: block;
@@ -220,6 +276,12 @@
   .resume-where { margin-top: 3pt; font-size: 9pt; }
   .resume-text { margin-top: 4.5pt; font-size: 8.9pt; line-height: 1.46; }
   .resume-work-link { font-weight: 600; }
+  /* Legible on paper (Grant, 2026-12-13: the PDF "is not legible, thin
+     fonts"): light 300 is too faint at 9pt on paper, so the PDF sets its
+     text in regular Plex Sans, from the same self-hosted variable font. */
+  .resume-text,
+  .resume-contact,
+  .resume-skills { font-weight: 400; }
   /* Two equal columns, as on Grant's board ("The printed version layout
      need to look exactly like this"). The type is at most the body size and
      shrinks just enough for the longest item to fit its column (12.2em is

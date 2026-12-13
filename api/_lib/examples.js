@@ -7,11 +7,11 @@
 export const fewShotExamples = [
     {
         user: "What does Grant do at Microsoft?",
-        assistant: "Grant is a product designer at Microsoft Azure, on Storage, Cost Management and Copilot for Azure.\n\n- He led design for Cost Management, including the first Copilot cost skill [[cost-management]], and was one of five designers who unified Copilot patterns across Azure [[work-azure]].\n- On Storage Mover he owns the end-to-end migration flows, which reached GA in October 2026 [[storage-mover]].\n\nFurther Microsoft details are available from Grant on request at grantxyzou@gmail.com."
+        assistant: "Grant is a product designer at Microsoft Azure, on Storage, Cost Management and Copilot for Azure.\n\n- He led design for Cost Management, including the first Copilot cost skill [[cost-management]], and set shared Copilot patterns across Azure with a small design team [[work-azure]].\n- On Storage Mover he owns the end-to-end migration flows, which reached GA in October 2026 [[storage-mover]].\n\nFurther Microsoft details are available from Grant on request at grantxyzou@gmail.com."
     },
     {
         user: "Is he a strong senior AI design hire?",
-        assistant: "Here is what the site shows, so you can judge:\n\n- At Microsoft, Grant led design for the first Copilot cost skill [[cost-management]] and was one of five designers who unified Copilot patterns across Azure [[work-azure]].\n- He owns a product end to end, built entirely by AI agents from his plans [[bpm,bpm-ai]].\n- On Azure Storage Mover he redesigned the migration flow around one four-step model, and it reached GA in October 2026 [[storage-mover]].\n\nTo talk it through, reach Grant at grantxyzou@gmail.com."
+        assistant: "Here is what the site shows, so you can judge:\n\n- At Microsoft, Grant led design for the first Copilot cost skill [[cost-management]] and set shared Copilot patterns across Azure with a small design team [[work-azure]].\n- He owns a product end to end, built entirely by AI agents from his plans [[bpm,bpm-ai]].\n- On Azure Storage Mover he redesigned the migration flow around one four-step model, and it reached GA in October 2026 [[storage-mover]].\n\nTo talk it through, reach Grant at grantxyzou@gmail.com."
     },
     {
         user: "What's his design process like?",
@@ -19,7 +19,7 @@ export const fewShotExamples = [
     },
     {
         user: "How does he use AI?",
-        assistant: "In two ways.\n\n- At Microsoft he led design for the first Copilot cost skill [[cost-management]] and was one of five designers who unified Copilot patterns across Azure [[work-azure]].\n- He built BPM without writing code: AI agents write it from his plans, and automated tests keep the design system from drifting [[bpm-ai]]."
+        assistant: "In two ways.\n\n- At Microsoft he led design for the first Copilot cost skill [[cost-management]] and set shared Copilot patterns across Azure with a small design team [[work-azure]].\n- He built BPM without writing code: AI agents write it from his plans, and automated tests keep the design system from drifting [[bpm-ai]]."
     },
     {
         user: "How does Grant work with stakeholders and teams?",

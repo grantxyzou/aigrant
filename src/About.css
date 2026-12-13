@@ -1,0 +1,123 @@
+/* The About page (About.jsx), from Grant's canvas board "Proposal: About me"
+   (2026-12-13). One column where the homepage's text starts; the left column
+   keeps the header at the top and the chat at the bottom. Containers are fill
+   only, no outlines. */
+.about-page {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--page-padding) 150px; /* room for the Ask bar on phones */
+  font-family: 'IBM Plex Sans', sans-serif;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+@media (min-width: 769px) {
+  .about-page { padding-left: var(--ask-column); padding-bottom: 96px; }
+}
+
+.about {
+  max-width: 780px;
+  container-type: inline-size;
+}
+
+/* The greeting: the same type as the name in the header (Grant, on the
+   canvas: "Change to the same font as the left name"). */
+.about-hello {
+  margin: 0;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.about-text {
+  margin: 14px 0 0;
+  font-size: 17px;
+  line-height: 28px;
+}
+.about-hello + .about-text { margin-top: 20px; }
+
+.about-section { margin-top: 72px; scroll-margin-top: 120px; }
+
+.about-label {
+  margin: 0 0 16px;
+  color: rgba(232, 228, 220, 0.5);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* How I work with AI: three cards side by side where there is room. */
+.about-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+@container (min-width: 640px) {
+  .about-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.about-card {
+  padding: 22px 22px 24px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.about-card-title {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.about-card-text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  line-height: 22px;
+}
+/* After work: the BPM story and its own site. */
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 16px 0 0;
+  font-size: 15px;
+}
+.about-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  color: #c9a84c;
+  text-decoration: none;
+}
+.about-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Elsewhere: each link a chip, the email with its copy button inside its
+   chip, then GitHub's year under them. */
+.about-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.about-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  transition: background-color var(--dur-fast) ease;
+}
+.about-chip:hover { background: rgba(255, 255, 255, 0.09); }
+.about-chip-email { padding-right: 4px; }
+.about-elsewhere .gh-mini { max-width: 360px; margin-top: 16px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
