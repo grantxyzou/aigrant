@@ -34,19 +34,13 @@ export const bio = {
 
 // The rest of the About page, in its order. Grant's own words ("Grant's own
 // words", 2026-12-13), lightly edited on the canvas. `id` is the section's
-// anchor and `menu` its words in the menu under the greeting.
+// anchor. Grant's second pass on the board (2026-12-13) took out the menu
+// under the greeting, "What I believe" and the note under the AI cards.
 export const about = {
   source: 'about-me',
-  believe: {
-    id: 'believe',
-    label: 'What I believe',
-    menu: 'what I believe',
-    text: 'I think it’s too early to decide that AI replaces people. AI should grow what people know, and those people should stay aware of what’s made up versus true. Those people become the best practices that steer AI.',
-  },
   ai: {
     id: 'ai',
     label: 'How I work with AI',
-    menu: 'how I work with AI',
     cards: [
       {
         title: 'Closing the gap with engineers',
@@ -61,12 +55,10 @@ export const about = {
         text: 'When I moved into infrastructure, I wasn’t sure it was my domain. AI made complex concepts tangible through analogies I could follow, and I grew to love storage, the foundation so much software depends on.',
       },
     ],
-    note: 'The chat at the bottom works the same way: it only answers from what’s written on this site, with a source.',
   },
   afterWork: {
     id: 'after-work',
     label: 'After work',
-    menu: 'what I build after work',
     text: 'As a designer I’m trained to follow patterns, then recognize them, then introduce them. AI let me take an idea all the way to something usable: a badminton app that takes stringing requests and tracks my inventory. Starting a 0–1 project after work became my “guilty pleasure.”',
   },
 }
@@ -74,7 +66,6 @@ export const about = {
 // Everything on the About page, as the chat reads it.
 export const aboutText = [
   bio.text,
-  `${about.believe.label}: ${about.believe.text}`,
-  `${about.ai.label}:\n${about.ai.cards.map((c) => `- ${c.title}. ${c.text}`).join('\n')}\n${about.ai.note}`,
+  `${about.ai.label}:\n${about.ai.cards.map((c) => `- ${c.title}. ${c.text}`).join('\n')}`,
   `${about.afterWork.label}: ${about.afterWork.text}`,
 ].join('\n\n')

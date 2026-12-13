@@ -9,7 +9,7 @@ import { about } from '../src/profile.js'
 
 import { SOURCES } from '../api/_lib/sources.js'
 const HOME_ANCHORS = ['work', 'about', 'project'] // ids rendered by src/Resume.jsx
-const ABOUT_ANCHORS = [about.believe.id, about.ai.id, about.afterWork.id] // ids rendered by src/About.jsx
+const ABOUT_ANCHORS = [about.ai.id, about.afterWork.id] // ids rendered by src/About.jsx
 
 const problems = []
 for (const [id, { href }] of Object.entries(SOURCES)) {

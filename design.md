@@ -180,7 +180,7 @@ Grant: "Home becomes the resume (downloadable); Resume becomes About me", built 
 
 **How to reach me** has one row per link with its action at the row's end, a small round button: the email's copy button, LinkedIn's arrow out (Grant: "This looks out of place. How do we anchor it?"). On a phone the card closes the page, under the resume.
 
-**About (`/about`, `src/About.jsx`, words in `src/profile.js`)**: the greeting with a smile, a concrete first line (stringing and mixing), the line Grant kept from the old bio, then a menu of what is below; then What I believe, How I work with AI (three fill-only cards), After work (the BPM story and its site), and Elsewhere (email with copy, LinkedIn, Instagram, GitHub and its year). The left column keeps the header and the chat. A photo beside the greeting waits for Grant's picture.
+**About (`/about`, `src/About.jsx`, words in `src/profile.js`)**: the greeting with a smile, a concrete first line (stringing and mixing) and the line Grant kept from the old bio; then How I work with AI (three fill-only cards), After work (the BPM story and its site), and Elsewhere (email with copy, LinkedIn, Instagram, GitHub and its year). The left column keeps the header and the chat. Grant's second pass on the board took out the menu under the greeting, What I believe and the note under the cards, and drew a strip of four photos across the page under the greeting; it waits for his photos.
 
 The old Home's Work experience rows with their "Summarize" pills, the vault's flower, the footer's typing line and the old bio card went with this change; the sections below describe them as they were.
 

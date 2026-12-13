@@ -36,22 +36,6 @@
 }
 .about-hello + .about-text { margin-top: 20px; }
 
-/* What is below, as links to each section. */
-.about-menu {
-  margin: 18px 0 0;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 15px;
-  line-height: 24px;
-}
-.about-menu a {
-  color: #c9a84c;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgba(201, 168, 76, 0.4);
-  transition: text-decoration-color var(--dur-fast) ease;
-}
-.about-menu a:hover { text-decoration-color: #c9a84c; }
-
 .about-section { margin-top: 72px; scroll-margin-top: 120px; }
 
 .about-label {
@@ -62,14 +46,6 @@
   font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.about-belief {
-  margin: 0;
-  color: rgba(232, 228, 220, 0.95);
-  font-size: clamp(21px, 3.4cqi, 26px);
-  font-weight: 300;
-  line-height: 1.46;
 }
 
 /* How I work with AI: three cards side by side where there is room. */
@@ -99,13 +75,6 @@
   font-size: 14px;
   line-height: 22px;
 }
-.about-note {
-  margin: 16px 0 0;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 14px;
-  line-height: 22px;
-}
-
 /* After work: the BPM story and its own site. */
 .about-links {
   display: flex;

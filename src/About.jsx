@@ -7,9 +7,9 @@ import { TooltipLink, SocialChip, CopyEmail, OutArrow, Pieces } from './links'
 
 // The About page (/about): who Grant is outside the resume, which is Home.
 // Built from the canvas board "Proposal: About me" (Grant, 2026-12-13:
-// "build the Home and About proposal"): a greeting, a concrete first line,
-// a menu of what is below, then what he believes, how he works with AI, what
-// he builds after work, and where else to find him. The words are in
+// "build the Home and About proposal", then his second pass the same day):
+// a greeting and a concrete first line, then how he works with AI, what he
+// builds after work, and where else to find him. The words are in
 // src/profile.js, which the chat reads too.
 
 const ELSEWHERE = [
@@ -22,7 +22,6 @@ const BPM_SITE = 'https://www.motioncraft-bpm.com'
 
 export default function About({ onNavigate, arriving = false }) {
   const [hello, ...paragraphs] = bio.paragraphs
-  const sections = [about.believe, about.ai, about.afterWork]
   const go = (href) => (e) => { e.preventDefault(); onNavigate(href) }
 
   return (
@@ -42,24 +41,9 @@ export default function About({ onNavigate, arriving = false }) {
               />
             </p>
           ))}
-          {/* What is below, so a reader can pick (Grant's canvas, idea 2). */}
-          <nav className="about-menu" aria-label="On this page">
-            Below:{' '}
-            {sections.map((s, n) => (
-              <span key={s.id}>
-                {n > 0 && <span aria-hidden="true"> · </span>}
-                <a href={`#${s.id}`} onClick={go(`/about#${s.id}`)}>{s.menu}</a>
-              </span>
-            ))}
-          </nav>
         </header>
 
-        <section className="about-section rise" id={about.believe.id} style={{ '--i': 1 }}>
-          <h2 className="about-label">{about.believe.label}</h2>
-          <p className="about-belief">{about.believe.text}</p>
-        </section>
-
-        <section className="about-section rise" id={about.ai.id} style={{ '--i': 2 }}>
+        <section className="about-section rise" id={about.ai.id} style={{ '--i': 1 }}>
           <h2 className="about-label">{about.ai.label}</h2>
           <div className="about-cards">
             {about.ai.cards.map((card) => (
@@ -69,10 +53,9 @@ export default function About({ onNavigate, arriving = false }) {
               </div>
             ))}
           </div>
-          <p className="about-note">{about.ai.note}</p>
         </section>
 
-        <section className="about-section rise" id={about.afterWork.id} style={{ '--i': 3 }}>
+        <section className="about-section rise" id={about.afterWork.id} style={{ '--i': 2 }}>
           <h2 className="about-label">{about.afterWork.label}</h2>
           <p className="about-text">{about.afterWork.text}</p>
           <p className="about-links">
@@ -84,7 +67,7 @@ export default function About({ onNavigate, arriving = false }) {
           </p>
         </section>
 
-        <section className="about-section about-elsewhere rise" style={{ '--i': 4 }} aria-labelledby="elsewhere">
+        <section className="about-section about-elsewhere rise" style={{ '--i': 3 }} aria-labelledby="elsewhere">
           <h2 className="about-label" id="elsewhere">Elsewhere</h2>
           <div className="about-chips">
             <span className="about-chip about-chip-email">
