@@ -307,7 +307,7 @@ export const caseStudies = {
           body: [
             'In my enterprise work on cloud migration, "the job ran" must never be read as "the data is verified". BPM is the same principle with nobody else to blame:',
             'A screen that failed to load must never look like a screen with nothing in it. An outage once looked exactly like "no data", so now every card tells the two apart, and the server answers a failed read with an error rather than an empty list.',
-            'A quote is a range and a bill is a number. A restring shows "$28–32" while the price is still provisional, and the exact amount only once it is really owed. A metric without enough data shows "—", never 0. And "I don’t know yet" is never shown as "no".',
+            'A quote is not a bill. A restring shows its exact price from the start, but it joins your balance only once it is really owed. A metric without enough data shows "—", never 0. And "I don’t know yet" is never shown as "no".',
           ],
         },
       },
