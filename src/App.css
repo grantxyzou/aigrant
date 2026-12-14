@@ -71,7 +71,10 @@ html, body {
 /* CSS Variables */
 :root { 
   color-scheme: dark;
-  --page-padding: clamp(16px, 4vw, 88px);
+  --page-padding: max(clamp(16px, 4vw, 88px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  /* The page runs edge to edge (viewport-fit=cover, for Safari's floating
+     toolbar), so anything pinned to the top starts below the status bar. */
+  --top-inset: env(safe-area-inset-top, 0px);
   --content-padding: clamp(12px, 2vw, 20px);
   --content-max-width: 1440px;
 
@@ -219,7 +222,7 @@ body {
   position: relative;
   z-index: 100;
   width: 100%;
-  padding: clamp(16px, 3vw, 40px) var(--page-padding) 0;
+  padding: calc(clamp(16px, 3vw, 40px) + var(--top-inset)) var(--page-padding) 0;
 }
 
 /* Header Styles */
@@ -363,7 +366,7 @@ body {
   /* The same spot on every page: level with the top of the name on Home.
      Its right end leaves room for the light/dark circle (--ways-h, the
      menu's own height, and the same 9px gap the download keeps). */
-  top: clamp(16px, 3vw, 40px);
+  top: calc(clamp(16px, 3vw, 40px) + var(--top-inset));
   --ways-h: 30.5px;
   right: calc(max(var(--page-padding), calc((100vw - 1212px) / 2)) + var(--ways-h) + 9px);
   z-index: 120;
@@ -471,7 +474,7 @@ html[data-theme-swap]::view-transition-new(root) {
    the same spring as the case study's tab. */
 .ways-back {
   position: fixed;
-  top: clamp(16px, 3vw, 40px);
+  top: calc(clamp(16px, 3vw, 40px) + var(--top-inset));
   left: max(var(--page-padding), calc((100vw - 1212px) / 2));
   z-index: 120;
   display: flex;
@@ -2145,8 +2148,14 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
+  /* No fade behind the bar on a phone: Safari (iOS 26) paints its own
+     toolbar in the colour of anything pinned to the bottom edge, so the
+     fade's solid end hid the page there. Without it the page runs on under
+     Safari's glass toolbar; the pill is glass and reads on its own. The
+     safe-area inset keeps the pill clear of the home indicator. */
   .chat-input-bar {
-    padding: 12px 16px 20px;
+    padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    background: none;
   }
 
   .chat-input-container {
@@ -2320,6 +2329,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   max-width: 760px;
   margin: 0 auto;
   padding: clamp(72px, 16vh, 160px) clamp(16px, 4vw, 88px) 160px;
+  padding-top: calc(clamp(72px, 16vh, 160px) + var(--top-inset));
   font-family: 'IBM Plex Sans', sans-serif;
 }
 
