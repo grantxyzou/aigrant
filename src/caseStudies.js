@@ -17,10 +17,14 @@
 // The top of each page is `highlights` (Grant's proposal board, 2026-12): a
 // few { term, text } lines, usually Problem, Reframe and Outcome, in place of
 // the old one-paragraph summary. **bold** and _italic_ mark emphasis.
+//
+// `skill` ({ label, line }) is how the end of every other case study shows
+// this one: the skill it demonstrates, and one line on where.
 
 export const caseStudies = {
   'advertising-analytics': {
     slug: 'advertising-analytics',
+    skill: { label: 'Research that reshapes the brief', line: 'Interviews and a survey of 216 sellers turned an implied solution into the three needs worth building.' },
     accent: 'gold',
     mood: 'hearth',
     navLabel: 'Advertising Analytics',
@@ -225,6 +229,7 @@ export const caseStudies = {
 
   'azure-storage-mover-s3': {
     slug: 'azure-storage-mover-s3',
+    skill: { label: 'One pattern for many cases', line: 'Four steps that 11+ data types share, so new sources launched without a new design cycle.' },
     accent: 'azure',
     mood: 'tide',
     navLabel: 'Azure Storage Mover',
@@ -280,6 +285,7 @@ export const caseStudies = {
 
   'azure-files': {
     slug: 'azure-files',
+    skill: { label: 'Rethinking the model', line: 'The file share became its own Azure resource, so customers start from what they came to create.' },
     accent: 'azure',
     mood: 'tide',
     navLabel: 'Azure Files',
@@ -330,6 +336,7 @@ export const caseStudies = {
 
   'microsoft-cost-management': {
     slug: 'microsoft-cost-management',
+    skill: { label: 'Designing for AI', line: 'The first cost skill for Copilot in Azure, and Copilot patterns shared across Azure and aligned with Fluent.' },
     accent: 'azure',
     mood: 'tide',
     navLabel: 'Microsoft Cost Management',
@@ -370,6 +377,7 @@ export const caseStudies = {
 
   bpm: {
     slug: 'bpm',
+    skill: { label: 'Shipping end to end with AI', line: 'A club app in weekly use, built by AI agents from my plans, specs and design rules.' },
     accent: 'gold',
     mood: 'dawn',
     navLabel: 'BPM',

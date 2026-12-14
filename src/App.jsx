@@ -366,8 +366,21 @@ export default function App(){
   // Case study route — render the case study instead of the home layout.
   const caseSlug = route.kind === 'case' ? route.slug : null
   if (caseSlug) {
-    const nextSlug = CASE_ORDER[(CASE_ORDER.indexOf(caseSlug) + 1) % CASE_ORDER.length]
-    const nextCs = nextSlug !== caseSlug ? caseStudies[nextSlug] : null
+    // Every other case study, starting with the one after this, each shown
+    // as the skill it demonstrates.
+    const at = CASE_ORDER.indexOf(caseSlug)
+    const others = [...CASE_ORDER.slice(at + 1), ...CASE_ORDER.slice(0, Math.max(at, 0))]
+      .filter((slug) => slug !== caseSlug && caseStudies[slug])
+      .map((slug) => {
+        const cs = caseStudies[slug]
+        return {
+          href: `/work/${slug}`,
+          project: cs.navLabel || cs.title,
+          skill: cs.skill?.label || cs.navLabel || cs.title,
+          line: cs.skill?.line || cs.subtitle,
+          minutes: readMinutes(cs),
+        }
+      })
     return (
       <>
         <div className={`bg-aurora mood-${caseStudies[caseSlug].mood || 'dawn'}`} aria-hidden="true" />
@@ -378,12 +391,7 @@ export default function App(){
           manageScroll={false}
           onBack={() => navigate('/')}
           onNavigate={navigate}
-          next={nextCs && {
-            href: `/work/${nextSlug}`,
-            title: nextCs.navLabel || nextCs.title,
-            subtitle: nextCs.subtitle,
-            minutes: readMinutes(nextCs),
-          }}
+          others={others}
           contactHref={CONTACT_HREF}
         />
         {/* The same chat as the homepage. The shared key keeps one chat (and

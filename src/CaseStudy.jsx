@@ -181,7 +181,7 @@ function SiteCard({ site }) {
   )
 }
 
-export default function CaseStudy({ data, onBack, onCite, onNavigate, next, contactHref, arriving = false, manageScroll = true }) {
+export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [], contactHref, arriving = false, manageScroll = true }) {
   // Restore scroll to top when a case study opens.
   // Open at the top, or at the section a link named (/work/<slug>#<id>):
   // the Ask chat's citations point at sections.
@@ -234,20 +234,27 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, next, cont
           {data.sections.map((block, i) => <Section key={i} block={block} onCite={onCite} />)}
         </div>
 
-        {/* The way onward: the next case study, a way to reach Grant, and home.
-            A case study used to end on "Back" alone. */}
+        {/* The way onward: every other case study, each as the skill it shows
+            (Grant, 2026-12-14), then a way to reach Grant, and home. */}
         <footer className="cs-end">
-          {next && (
-            <a
-              href={next.href}
-              className="cs-next"
-              onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate(next.href) } }}
-            >
-              <span className="cs-next-label">Next case study</span>
-              <span className="cs-next-title">{next.title}</span>
-              {next.subtitle && <span className="cs-next-sub">{next.subtitle}</span>}
-              <span className="cs-next-read">{next.minutes} min read</span>
-            </a>
+          {others.length > 0 && (
+            <nav className="cs-more" aria-labelledby="cs-more-label">
+              <h2 id="cs-more-label" className="cs-more-label">More of what I do</h2>
+              <div className="cs-more-grid">
+                {others.map((o) => (
+                  <a
+                    key={o.href}
+                    href={o.href}
+                    className="cs-more-card"
+                    onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate(o.href) } }}
+                  >
+                    <span className="cs-more-skill">{o.skill}</span>
+                    {o.line && <span className="cs-more-line">{o.line}</span>}
+                    <span className="cs-more-meta">{o.project} · {o.minutes} min read</span>
+                  </a>
+                ))}
+              </div>
+            </nav>
           )}
           <div className="cs-end-actions">
             {/* Home first, then the contact button (Grant, 2026-12-02). */}
