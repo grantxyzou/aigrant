@@ -20,6 +20,7 @@
   z-index: 1;
   min-height: 100vh;
   padding: clamp(16px, 4vw, 88px);
+  padding-top: calc(clamp(16px, 4vw, 88px) + var(--top-inset, 0px));
   padding-bottom: 150px; /* room for the fixed Ask bar */
   display: flex;
   justify-content: center;

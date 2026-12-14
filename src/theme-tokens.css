@@ -246,9 +246,9 @@
   --t-7d7d7d: #605c55;
   --t-888888: #5a564f;
   --t-ababab: #4f4b44;
-  --t-c9a84c: #7a5c0e;
-  --t-c9a84c-50: rgba(122, 92, 14, 0.757);
-  --t-c9a84c-60: rgba(122, 92, 14, 0.806);
+  --t-c9a84c: #6c510a; /* deep enough to hold 4.5:1 over the light glow at its strongest */
+  --t-c9a84c-50: rgba(108, 81, 10, 0.757);
+  --t-c9a84c-60: rgba(108, 81, 10, 0.806);
   --t-dcbd64: #5f470a;
   --t-dcbd64-95: rgba(122, 92, 14, 0.976);
   --t-e0e0e0: #1d1b17;

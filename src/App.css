@@ -71,7 +71,10 @@ html, body {
 /* CSS Variables */
 :root { 
   color-scheme: dark;
-  --page-padding: clamp(16px, 4vw, 88px);
+  --page-padding: max(clamp(16px, 4vw, 88px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  /* The page runs edge to edge (viewport-fit=cover, for Safari's floating
+     toolbar), so anything pinned to the top starts below the status bar. */
+  --top-inset: env(safe-area-inset-top, 0px);
   --content-padding: clamp(12px, 2vw, 20px);
   --content-max-width: 1440px;
 
@@ -156,6 +159,27 @@ body {
 .bg-aurora.mood-tide   { --blob-a: var(--c-1b324d); --blob-b: var(--c-657e95); } /* slate stack */
 .bg-aurora.mood-hearth { --blob-a: var(--c-beb293); --blob-b: var(--c-c9a84c); } /* tan + mustard */
 
+/* Light mode: the weather as a gradient of the site's own colours, sky
+   on the left to sand on the right (the dark page's mist and tan, made
+   clearer for a light ground). On cream, 'screen' (which lights a dark
+   page) has nothing left to lighten, so light mode multiplies instead,
+   like ink in water, and the two bells stand apart so their colours run
+   into each other rather than mixing to grey. Each mood is as strong as it
+   can be while every text colour keeps 4.5:1 at its deepest point; a phone
+   shows less of each bell, so it can take more. */
+:root[data-theme="light"] .bg-aurora::before,
+:root[data-theme="light"] .bg-aurora::after { mix-blend-mode: multiply; }
+:root[data-theme="light"] .bg-aurora::before { left: 25%; }
+:root[data-theme="light"] .bg-aurora::after  { left: 75%; }
+:root[data-theme="light"] .bg-aurora.mood-dawn   { --weather: 0.9;  --blob-a: #a3c3e6; --blob-b: #f2cfa0; } /* sky → sand */
+:root[data-theme="light"] .bg-aurora.mood-tide   { --weather: 0.8;  --blob-a: #8fb0d6; --blob-b: #c3d2de; } /* deep sky → mist */
+:root[data-theme="light"] .bg-aurora.mood-hearth { --weather: 0.9;  --blob-a: #f2cfa0; --blob-b: #efbfae; } /* sand → peach */
+@media (max-width: 768px) {
+  :root[data-theme="light"] .bg-aurora.mood-dawn,
+  :root[data-theme="light"] .bg-aurora.mood-hearth { --weather: 1.2; }
+  :root[data-theme="light"] .bg-aurora.mood-tide   { --weather: 1.05; }
+}
+
 /* Weather — bottom-anchored bell, color A. Both colors share the page and
    sweep past each other in a coordinated dance (same tempo, mirrored). */
 .bg-aurora::before {
@@ -193,6 +217,18 @@ body {
   will-change: transform, opacity;
 }
 
+/* Phones: the weather fades out over the last stretch of the screen.
+   Safari (iOS 26) doesn't draw fixed layers under its bottom toolbar, only
+   the page, so the bell, brightest at the very bottom, ended in a hard line
+   where the toolbar's plain dark began. Faded to the page colour at that
+   edge, there is no line to see. */
+@media (max-width: 768px) {
+  .bg-aurora {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent);
+  }
+}
+
 /* Rule: pause weather on prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .bg-aurora::before,
@@ -219,7 +255,7 @@ body {
   position: relative;
   z-index: 100;
   width: 100%;
-  padding: clamp(16px, 3vw, 40px) var(--page-padding) 0;
+  padding: calc(clamp(16px, 3vw, 40px) + var(--top-inset)) var(--page-padding) 0;
 }
 
 /* Header Styles */
@@ -363,7 +399,7 @@ body {
   /* The same spot on every page: level with the top of the name on Home.
      Its right end leaves room for the light/dark circle (--ways-h, the
      menu's own height, and the same 9px gap the download keeps). */
-  top: clamp(16px, 3vw, 40px);
+  top: calc(clamp(16px, 3vw, 40px) + var(--top-inset));
   --ways-h: 30.5px;
   right: calc(max(var(--page-padding), calc((100vw - 1212px) / 2)) + var(--ways-h) + 9px);
   z-index: 120;
@@ -471,7 +507,7 @@ html[data-theme-swap]::view-transition-new(root) {
    the same spring as the case study's tab. */
 .ways-back {
   position: fixed;
-  top: clamp(16px, 3vw, 40px);
+  top: calc(clamp(16px, 3vw, 40px) + var(--top-inset));
   left: max(var(--page-padding), calc((100vw - 1212px) / 2));
   z-index: 120;
   display: flex;
@@ -2145,8 +2181,18 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
+  /* On a phone the bar must not touch the bottom edge, not even with
+     invisible padding. Safari (iOS 26) looks for a pinned element 4px above
+     that edge (WebKit's LocalFrameView::fixedContainerEdges) and, when it
+     finds one, fills the area behind its toolbar with a solid colour, which
+     hides the page there. So the box itself is lifted (bottom, not padding)
+     and has no fade; the page runs on under Safari's glass toolbar, and the
+     pill, glass itself, sits where it did. The safe-area inset keeps it
+     clear of the home indicator. */
   .chat-input-bar {
-    padding: 12px 16px 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 16px 0;
+    background: none;
   }
 
   .chat-input-container {
@@ -2320,6 +2366,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   max-width: 760px;
   margin: 0 auto;
   padding: clamp(72px, 16vh, 160px) clamp(16px, 4vw, 88px) 160px;
+  padding-top: calc(clamp(72px, 16vh, 160px) + var(--top-inset));
   font-family: 'IBM Plex Sans', sans-serif;
 }
 
