@@ -101,6 +101,10 @@ html, body {
   --glass-tint: rgba(22, 21, 20, 0.45);
   --glass-backdrop: blur(8px) saturate(185%) brightness(0.82);
   --glass-rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.13);
+  /* The same glass with a lens in it, for Chromium (App.jsx turns it on and
+     draws the filter). It blurs far less, or the bend would be smoothed
+     away, and darkens a touch more so the labels still hold. */
+  --glass-lens: url(#ways-lens);
 }
 
 /* Base styles */
@@ -489,6 +493,12 @@ body {
   -webkit-backdrop-filter: var(--glass-backdrop);
   backdrop-filter: var(--glass-backdrop);
   box-shadow: var(--glass-rim);
+}
+html[data-lens="on"] .ways-glass-fill,
+html[data-lens="on"] .ways-glass .ways-goo-bud,
+html[data-lens="on"] .ways-glass .ways-goo-here,
+html[data-lens="on"] .ways-back {
+  backdrop-filter: var(--glass-lens);
 }
 .ways-glass .ways-goo-bud,
 .ways-glass .ways-goo-here {

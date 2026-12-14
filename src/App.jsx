@@ -64,6 +64,24 @@ const readMinutes = (cs) => {
 // download buds out instead of just appearing.
 let lastWay = null
 
+// The lens (Grant, 2026-12-14: "add the Chrome lens refraction"): the glass
+// bends what is behind it toward its edges, the way a curved pane does, while
+// its middle stays true. Two maps drive it, one across and one down: mid grey
+// in the middle moves nothing, and the ends pull the picture in from the rim.
+// Only Chromium can put an SVG filter behind an element, so only there does
+// the page turn it on; Safari and Firefox keep the plain frosted glass.
+const lensMap = (axis, channel) => {
+  const stops = [[0, 255], [0.08, 200], [0.25, 128], [0.75, 128], [0.92, 56], [1, 0]]
+    .map(([o, v]) => `<stop offset='${o}' stop-color='${channel(v)}'/>`).join('')
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' preserveAspectRatio='none'><linearGradient id='g' ${axis}>${stops}</linearGradient><rect width='100' height='100' fill='url(#g)'/></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+const LENS_ACROSS = lensMap("x2='1' y2='0'", (v) => `rgb(${v},0,0)`)
+const LENS_DOWN = lensMap("x2='0' y2='1'", (v) => `rgb(0,${v},0)`)
+if (typeof document !== 'undefined' && navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium')) {
+  document.documentElement.dataset.lens = 'on'
+}
+
 const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = null }) => {
   const way = `${here ? 'case ways-with-here' : active}${download ? ' ways-with-pdf' : ''}`
   const nav = useRef(null)
@@ -129,6 +147,22 @@ const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = nu
             {/* The melted shape is only the glass's tint: it comes out at
                 part strength, and the glass layer above blurs what is behind. */}
             <feColorMatrix in="g" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.45 0" />
+          </filter>
+          <filter id="ways-lens" primitiveUnits="objectBoundingBox" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+            <feImage href={LENS_ACROSS} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="across" />
+            <feImage href={LENS_DOWN} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="down" />
+            <feComposite in="across" in2="down" operator="arithmetic" k2="1" k3="1" result="map" />
+            {/* Chrome renders a lens chained with CSS blur as grey mush, so
+                the glass's light blur, richer colour and darkening live in
+                here with it. Sizes here are fractions of each shape. */}
+            <feGaussianBlur in="SourceGraphic" stdDeviation="0.004 0.02" result="soft" />
+            <feDisplacementMap in="soft" in2="map" scale="0.15" xChannelSelector="R" yChannelSelector="G" result="bent" />
+            <feColorMatrix in="bent" type="saturate" values="1.85" result="rich" />
+            <feComponentTransfer in="rich">
+              <feFuncR type="linear" slope="0.74" />
+              <feFuncG type="linear" slope="0.74" />
+              <feFuncB type="linear" slope="0.74" />
+            </feComponentTransfer>
           </filter>
           <filter id="ways-hl-goo">
             <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b" />
