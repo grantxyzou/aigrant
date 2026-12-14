@@ -19,7 +19,7 @@ const ELSEWHERE = [
   { label: 'GitHub', href: 'https://github.com/grantxyzou', name: 'GitHub', Icon: FaGithub },
 ]
 
-// Four photos from Grant (2026-12-14), cropped the way he framed them. They
+// Five photos from Grant (2026-12-14), cropped the way he framed them. They
 // share one height, so each one's width follows its own shape (w / h); on a
 // desktop the row reaches left into the empty column under the name. The
 // call photo's monitor notes and the other person's video tile are blurred
@@ -29,6 +29,7 @@ const PHOTOS = [
   { src: '/about/cat.webp', w: 445, h: 480, alt: 'Grant’s white cat lying on its back by the window, half of Grant’s face in the frame' },
   { src: '/about/cat-held.webp', w: 495, h: 480, alt: 'Grant holding his white cat up to the camera on a video call' },
   { src: '/about/running.webp', w: 360, h: 255, alt: 'Grant running a race in the sun' },
+  { src: '/about/music.webp', w: 995, h: 480, alt: 'Grant in headphones mixing on a controller, in a room lit purple' },
 ]
 
 const BPM_SITE = 'https://www.motioncraft-bpm.com'
