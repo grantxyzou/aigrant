@@ -85,7 +85,7 @@ export default function Resume({ onNavigate, arriving = false }) {
               <p className="resume-text">{resume.about}</p>
               <p className="resume-text resume-screen-only">
                 <a className="resume-more" href="/about" onClick={(e) => { e.preventDefault(); onNavigate('/about') }}>
-                  More about me <span aria-hidden="true">→</span>
+                  More about me
                 </a>
               </p>
             </Section>

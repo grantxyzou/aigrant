@@ -10,7 +10,7 @@ import Resume from './Resume'
 import About from './About'
 import { resume, RESUME_PDF } from './resume.js'
 import { caseStudies } from './caseStudies'
-import { SocialChip, CopyEmail, OutArrow } from './links'
+import { SocialChip, CopyEmail } from './links'
 import { highlightLines } from './highlights'
 
 // Grant's private page, loaded only when opened, so visitors never download it.
@@ -181,7 +181,7 @@ const SocialLinks = () => (
       <SocialChip label={CONTACT_EMAIL} href={CONTACT_HREF} name="Email" Icon={FaRegEnvelope} />
       <CopyEmail />
     </div>
-    <SocialChip label="grantxyzou" href="https://www.linkedin.com/in/grantxyzou" name="LinkedIn" Icon={FaLinkedinIn} trailing={<OutArrow />} />
+    <SocialChip label="grantxyzou" href="https://www.linkedin.com/in/grantxyzou" name="LinkedIn" Icon={FaLinkedinIn} />
   </nav>
 )
 
@@ -423,13 +423,13 @@ export default function App(){
           <h1 className="notfound-title">This page doesn’t exist.</h1>
           <p className="notfound-body">The address may be mistyped, or the page may have moved. Here is what is here:</p>
           <nav className="notfound-links" aria-label="Pages on this site">
-            <a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Home <span aria-hidden="true">→</span></a>
+            <a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Home</a>
             {CASE_ORDER.map((slug) => (
               <a key={slug} href={`/work/${slug}`} onClick={(e) => { e.preventDefault(); navigate(`/work/${slug}`) }}>
-                {caseStudies[slug].navLabel || caseStudies[slug].title} <span aria-hidden="true">→</span>
+                {caseStudies[slug].navLabel || caseStudies[slug].title}
               </a>
             ))}
-            <a href={CONTACT_HREF}>Email Grant <span aria-hidden="true">→</span></a>
+            <a href={CONTACT_HREF}>Email Grant</a>
           </nav>
         </div>
         <ChatInterface key="ask" onNavigate={navigate} />

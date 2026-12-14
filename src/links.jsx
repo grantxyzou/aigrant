@@ -23,25 +23,19 @@ export const TooltipLink = ({ href, tooltip, external, linkClass, onClick, child
   </span>
 )
 
-// An icon and a handle. `trailing` is drawn at the row's far end (LinkedIn's
-// arrow, which says it leaves the site).
-export const SocialChip = ({ label, href, name, Icon, trailing }) => (
+// An icon and a handle.
+export const SocialChip = ({ label, href, name, Icon }) => (
   <a
     href={href}
     className="social-chip"
-    aria-label={`${name}: ${label}${trailing ? ' (opens in a new tab)' : ''}`}
+    aria-label={`${name}: ${label}${href.startsWith('http') ? ' (opens in a new tab)' : ''}`}
     {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
   >
     <Icon className="social-chip-icon" aria-hidden="true" />
     <span className="social-chip-label">{label}</span>
-    {trailing && <span className="social-chip-end" aria-hidden="true">{trailing}</span>}
   </a>
 )
 
-// The arrow that marks a link out of the site.
-export const OutArrow = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-)
 
 // Puts the address on the clipboard. The older execCommand route covers
 // browsers (and non-https previews) without the async clipboard.

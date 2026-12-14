@@ -9,7 +9,7 @@ import { highlightParts } from './highlights'
 //
 // Props:
 //   data   — one entry from caseStudies.js
-//   onBack — optional handler for the "← Back" link (SPA nav). Falls back to href="/".
+//   onBack — optional handler for the "Back" link (SPA nav). Falls back to href="/".
 
 // Live totals from BPM, through the site's own /api/bpm-stats. It renders
 // only when real numbers arrive: while loading, or if BPM can't be read, the
@@ -60,7 +60,7 @@ function Cites({ cites, onCite }) {
           href={c.href}
           className="cs-cite"
           onClick={(e) => { if (onCite) { e.preventDefault(); onCite(c.href) } }}
-        >{c.label} →</a>
+        >{c.label}</a>
       ))}
     </div>
   )
@@ -172,7 +172,7 @@ function SiteCard({ site }) {
         <span className="cs-site-kicker">{site.kicker}</span>
         <span className="cs-site-headline">{site.headline}</span>
         <span className="cs-site-cta">
-          {site.cta} <span className="cs-site-arrow" aria-hidden="true">↗</span>
+          {site.cta}
         </span>
         <span className="cs-site-domain">{site.domain}</span>
       </span>
@@ -202,7 +202,7 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, next, cont
   return (
     <div className={`cs-page cs-accent-${data.accent || 'gold'}${arriving ? ' cs-arrive' : ''}`}>
       <div className="cs-container">
-        <a href="/" className="cs-back" onClick={handleBack}>← Back</a>
+        <a href="/" className="cs-back" onClick={handleBack}>Back</a>
 
         <header className="cs-hero">
           <h1 className="cs-title">{data.title}</h1>
@@ -243,15 +243,15 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, next, cont
               onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate(next.href) } }}
             >
               <span className="cs-next-label">Next case study</span>
-              <span className="cs-next-title">{next.title} <span aria-hidden="true">→</span></span>
+              <span className="cs-next-title">{next.title}</span>
               {next.subtitle && <span className="cs-next-sub">{next.subtitle}</span>}
               <span className="cs-next-read">{next.minutes} min read</span>
             </a>
           )}
           <div className="cs-end-actions">
             {/* Home first, then the contact button (Grant, 2026-12-02). */}
-            <a href="/" className="cs-back" onClick={handleBack}>← Back to portfolio</a>
-            {contactHref && <a href={contactHref} className="cs-contact">Get in touch <span aria-hidden="true">→</span></a>}
+            <a href="/" className="cs-back" onClick={handleBack}>Back to portfolio</a>
+            {contactHref && <a href={contactHref} className="cs-contact">Get in touch</a>}
           </div>
         </footer>
       </div>

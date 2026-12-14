@@ -621,7 +621,7 @@ a.dotted-link {
 }
 
 /* "How to reach me": one link per row, icon and handle, with the row's action
-   at its far end (the email's copy button, LinkedIn's arrow out). */
+   at its far end (the email's copy button). */
 .social-list {
   display: flex;
   flex-direction: column;
@@ -663,8 +663,7 @@ a.dotted-link {
 .social-list .social-chip { display: flex; flex: 1; min-width: 0; gap: 10px; }
 .social-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-/* A row's end: a small round button the same size as the copy button. */
-.social-chip-end,
+/* A row's end: the copy button, a small round button. */
 .social-list .copy-email {
   flex: none;
   width: 28px;
@@ -673,24 +672,6 @@ a.dotted-link {
   background: rgba(255, 255, 255, 0.06);
   color: rgba(226, 225, 240, 0.6);
 }
-.social-chip-end {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: auto;
-  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
-}
-.social-chip-end svg,
-.about-links svg {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.social-chip:hover .social-chip-end { color: #fff; background: rgba(255, 255, 255, 0.1); }
 
 .copy-email {
   position: relative;
@@ -2252,19 +2233,6 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 .notfound-links a:active { opacity: 0.6; }
 
-@media (hover: hover) {
-  /* The arrow on a link leans toward where it goes. */
-  .cs-contact span[aria-hidden="true"],
-  .cs-next-title span[aria-hidden="true"],
-  .notfound-links a span[aria-hidden="true"] {
-    display: inline-block;
-    transition: transform var(--dur) var(--ease-spring);
-  }
-  .cs-contact:hover span[aria-hidden="true"],
-  .cs-next:hover .cs-next-title span[aria-hidden="true"],
-  .notfound-links a:hover span[aria-hidden="true"] { transform: translateX(4px); }
-}
-
 /* The chat sheet's grab handle, on touch screens: it can be dragged down. */
 .chat-grabber { display: none; }
 
@@ -2307,8 +2275,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   .about-chip .social-chip { min-height: 44px; } /* a comfortable tap */
   .copy-email { width: 44px; height: 44px; }
   /* In the card, a row's end stays a small circle: the row is the tap. */
-  .social-list .copy-email,
-  .social-chip-end { width: 36px; height: 36px; }
+  .social-list .copy-email { width: 36px; height: 36px; }
 }
 
 /* The chat's empty state: the questions people usually start with. */

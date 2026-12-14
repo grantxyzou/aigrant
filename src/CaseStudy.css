@@ -450,7 +450,7 @@
    One card, all of it a link: the phone plays the app's sign-up loop, the
    copy is the site's own headline. BPM's green (its site's --accent) tints
    the card so it reads as the product, not as more of this page. Fill only,
-   no outline. On hover the phone rises a little and the arrow leans out. */
+   no outline. On hover the phone rises a little. */
 .cs-site {
   --bpm-green: #4ade80;
   margin-top: 24px;
@@ -518,8 +518,6 @@
   font-size: 14px;
   font-weight: 600;
 }
-.cs-site-arrow { display: inline-block; transition: transform 0.25s ease; }
-.cs-site:hover .cs-site-arrow { transform: translate(2px, -2px); }
 .cs-site-domain {
   color: rgba(255, 255, 255, 0.45);
   font-family: 'IBM Plex Mono', monospace;
@@ -543,8 +541,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cs-site-phone,
-  .cs-site-arrow { transition: none; }
+  .cs-site-phone { transition: none; }
   .cs-site:hover .cs-site-phone { transform: rotate(-3deg); }
-  .cs-site:hover .cs-site-arrow { transform: none; }
 }

@@ -686,7 +686,7 @@ export default function ChatInterface({ onNavigate } = {}) {
                       <li key={s.id}>
                         <span className="message-source-n">{n + 1}</span>
                         {s.href
-                          ? <button type="button" className="message-source-link" onClick={() => openSource(s.href)}>{s.label} →</button>
+                          ? <button type="button" className="message-source-link" onClick={() => openSource(s.href)}>{s.label}</button>
                           : <span className="message-source-static">{s.label}</span>}
                       </li>
                     ))}
@@ -711,7 +711,7 @@ export default function ChatInterface({ onNavigate } = {}) {
                     <a
                       className="message-ask-grant"
                       href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Question from your portfolio')}&body=${encodeURIComponent(messages[index - 1]?.role === 'user' ? messages[index - 1].content : '')}`}
-                    >Ask Grant directly →</a>
+                    >Ask Grant directly</a>
                   </div>
                 )
               )}
@@ -739,7 +739,7 @@ export default function ChatInterface({ onNavigate } = {}) {
         {messages.some(m => m.role === 'assistant' && !m.streaming) && (
           <div className="chat-forward">
             <div className="chat-forward-links">
-              <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label} →</a>
+              <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label}</a>
             </div>
           </div>
         )}
