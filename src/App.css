@@ -159,17 +159,26 @@ body {
 .bg-aurora.mood-tide   { --blob-a: var(--c-1b324d); --blob-b: var(--c-657e95); } /* slate stack */
 .bg-aurora.mood-hearth { --blob-a: var(--c-beb293); --blob-b: var(--c-c9a84c); } /* tan + mustard */
 
-/* Light mode: the weather, bold. On cream, 'screen' (which lights a dark
-   page) has almost nothing left to lighten, so the glow vanished. Here it
-   multiplies instead, like ink in water, in honey colours: high in red and
-   green, low in blue, so the glow is strong in colour while the page stays
-   light enough for every text colour to keep 4.5:1 at its deepest point.
-   Each mood's strength is set to that limit (slate darkens fastest). */
+/* Light mode: the weather as a gradient of the site's own colours, sky
+   on the left to sand on the right (the dark page's mist and tan, made
+   clearer for a light ground). On cream, 'screen' (which lights a dark
+   page) has nothing left to lighten, so light mode multiplies instead,
+   like ink in water, and the two bells stand apart so their colours run
+   into each other rather than mixing to grey. Each mood is as strong as it
+   can be while every text colour keeps 4.5:1 at its deepest point; a phone
+   shows less of each bell, so it can take more. */
 :root[data-theme="light"] .bg-aurora::before,
 :root[data-theme="light"] .bg-aurora::after { mix-blend-mode: multiply; }
-:root[data-theme="light"] .bg-aurora.mood-dawn   { --weather: 0.7;  --blob-a: #f8dc78; --blob-b: #f4cf62; } /* honey + gold */
-:root[data-theme="light"] .bg-aurora.mood-tide   { --weather: 0.55; --blob-a: #b4cbe0; --blob-b: #c8d8e6; } /* sky + mist */
-:root[data-theme="light"] .bg-aurora.mood-hearth { --weather: 0.6;  --blob-a: #f6cf6e; --blob-b: #f4c35e; } /* amber + gold */
+:root[data-theme="light"] .bg-aurora::before { left: 25%; }
+:root[data-theme="light"] .bg-aurora::after  { left: 75%; }
+:root[data-theme="light"] .bg-aurora.mood-dawn   { --weather: 0.9;  --blob-a: #a3c3e6; --blob-b: #f2cfa0; } /* sky → sand */
+:root[data-theme="light"] .bg-aurora.mood-tide   { --weather: 0.8;  --blob-a: #8fb0d6; --blob-b: #c3d2de; } /* deep sky → mist */
+:root[data-theme="light"] .bg-aurora.mood-hearth { --weather: 0.9;  --blob-a: #f2cfa0; --blob-b: #efbfae; } /* sand → peach */
+@media (max-width: 768px) {
+  :root[data-theme="light"] .bg-aurora.mood-dawn,
+  :root[data-theme="light"] .bg-aurora.mood-hearth { --weather: 1.2; }
+  :root[data-theme="light"] .bg-aurora.mood-tide   { --weather: 1.05; }
+}
 
 /* Weather — bottom-anchored bell, color A. Both colors share the page and
    sweep past each other in a coordinated dance (same tempo, mirrored). */
