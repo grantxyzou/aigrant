@@ -78,13 +78,17 @@ export const resume = {
       paragraphs: [
         [work('BPM', 'bpm'), ' is a badminton club app in weekly use on the web, with iOS and Android in beta: sign-ups, waitlists, cost splitting, stringing, stats and multi-club support. I own every decision in it and write no code: AI coding agents build it from my written plans, specs and design rules. About 7,500 automated tests guard about 720 merged pull requests, and an AI review bot reads every one against written review rules.'],
       ],
-      // On screen only: three of the app's screens, linking to its write-up.
-      shots: {
+      // On screen only: three numbers from the app's own usage, linking to
+      // its write-up (Grant, 2026-12-14: the screens moved to the BPM link's
+      // hover card, "the images on the page swap to metrics top 3"). They are
+      // the case study's published figures, with their period, never live.
+      metrics: {
         href: '/work/bpm',
-        images: [
-          { src: '/work/bpm/home-signup.webp', alt: 'BPM Home: this week’s session, spots left and a Sign up button' },
-          { src: '/work/bpm/roster-waitlist.webp', alt: 'BPM roster of twelve players with a waitlist below' },
-          { src: '/work/bpm/stats-play.webp', alt: 'BPM Stats: a player’s level, logged games and partners' },
+        caption: 'First 12 days of usage tracking',
+        items: [
+          { value: '19', label: 'members opened the app' },
+          { value: '210', label: 'app opens' },
+          { value: '809', label: 'moves between tabs' },
         ],
       },
     },

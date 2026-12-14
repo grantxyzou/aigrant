@@ -206,9 +206,9 @@
 }
 
 
-/* BPM's screens, under the project (the strip's look is .project-shots in
+/* BPM's numbers, under the project (their look is .project-metrics in
    App.css). */
-.resume .project-shots { margin-top: 12px; }
+.resume .project-metrics { margin-top: 14px; }
 
 /* Arrives like the other pages. */
 .resume-arrive .resume { animation: rise-in var(--dur-slow) var(--ease-spring) backwards; }
