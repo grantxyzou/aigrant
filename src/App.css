@@ -578,9 +578,12 @@ body {
   width: calc((100% - 6px) * var(--read, 0));
   min-width: 0;
   border-radius: 16px;
-  background: rgba(201, 168, 76, 0.16);
+  background: rgba(201, 168, 76, 0.38);
   pointer-events: none;
 }
+/* A lighter gold than the other lit labels, so it still reads at 5:1 where
+   the stronger fill sits behind it. */
+.ways-toggle .ways-here.active { color: #ecd48e; }
 .ways-here-label { position: relative; }
 @keyframes ways-download-in {
   from { opacity: 0; }
