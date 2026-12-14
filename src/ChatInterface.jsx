@@ -413,6 +413,21 @@ export default function ChatInterface({ onNavigate } = {}) {
   // unchanged still counts as a prompt.
   const promptInInput = useRef(null)
   useEffect(() => { sendRef.current = sendMessage })
+
+  // The text boxes grow with what is in them (a two-line starter question
+  // was cut off), up to the height their CSS allows, then scroll.
+  useLayoutEffect(() => {
+    for (const el of [inputRef.current, cardInputRef.current]) {
+      if (!el) continue
+      el.style.height = 'auto'
+      if (el.value) el.style.height = `${el.scrollHeight}px`
+      else el.style.removeProperty('height')
+    }
+  }, [inputValue, isOverlayOpen])
+
+  // Something to send: the send button lights up in gold, so the next step
+  // (press it, or Enter) is plain without saying so (Grant, 2026-12-14).
+  const ready = !isLoading && !!inputValue.trim()
   useEffect(() => {
     const onAsk = (e) => sendRef.current(e.detail)
     const onOpen = () => setIsOverlayOpen(true)
@@ -643,6 +658,7 @@ export default function ChatInterface({ onNavigate } = {}) {
               onFocus={isDocked ? openDockedCard : undefined}
             />
             <button
+              className={ready ? 'send-ready' : undefined}
               onClick={() => sendMessage()}
               disabled={isLoading || !inputValue.trim()}
               aria-label="Send message"
@@ -793,6 +809,7 @@ export default function ChatInterface({ onNavigate } = {}) {
             rows={1}
           />
           <button
+            className={ready ? 'send-ready' : undefined}
             onClick={() => sendMessage()}
             disabled={isLoading || !inputValue.trim()}
             aria-label="Send message"

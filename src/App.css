@@ -2014,6 +2014,28 @@ body {
   cursor: not-allowed;
 }
 
+/* Something to send: the send button fills with gold and gives a small
+   bounce as it lights, so pressing it (or Enter) is the obvious next step. */
+.chat-input-container button.send-ready,
+.chat-overlay-input button.send-ready {
+  background: #c9a84c;
+  color: #1b1a19;
+  animation: send-ready 0.45s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.chat-input-container button.send-ready:hover,
+.chat-overlay-input button.send-ready:hover {
+  background: #dcbd64;
+  box-shadow: 0 0 20px rgba(201, 168, 76, 0.35);
+}
+@keyframes send-ready {
+  from { transform: scale(0.85); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-input-container button.send-ready,
+  .chat-overlay-input button.send-ready { animation: none; }
+}
+
 /* Backdrop */
 .chat-backdrop {
   position: fixed;
