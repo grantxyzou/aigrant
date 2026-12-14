@@ -5,9 +5,14 @@ export default {
     "navLabel": "Advertising Analytics",
     "sections": [
       {
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "Problem: Sellers could see how their ads performed but couldn’t tell what to change. The brief already implied a solution before we knew which decisions sellers needed help making.\nReframe: I rewrote the brief around one seller question: Do I need to change my ad strategy? 216 sellers ranked 7 needs. Their rankings and the data we could use narrowed the first version to 3 themes.\nOutcome: Advertising Analytics shipped in Q1 2022, Orange’s first new feature since 2021."
+      },
+      {
         "id": "setup",
         "label": "The setup",
-        "text": "In early 2021, Jungle Scout shifted design resources toward Cobalt, its enterprise tool for large brands and agencies. Orange — the consumer product that Amazon sellers actually use day to day — fell behind on feature innovation as a result.\nI was given the chance to move to the Orange team. Leaving a team I’d grown to love was hard, but after talking it through with my manager I saw it as a real growth opportunity: a chance to bring my design-process and collaboration experience — plus my own background as an Amazon seller — to a product that badly needed it.\nAdvertising Analytics became the first net-new feature Orange had shipped since 2021, and I owned it end to end: customer interviews, synthesis, brainstorming workshops, and a clean spec handoff to engineering."
+        "text": "In early 2021, Jungle Scout shifted design resources toward Cobalt, its enterprise tool for large brands and agencies. Orange — the consumer product that Amazon sellers actually use day to day — fell behind on feature innovation as a result.\nI was given the chance to move to the Orange team. Leaving a team I’d grown to love was hard, but after talking it through with my manager I saw it as a real growth opportunity: a chance to bring my design-process and collaboration experience — plus my own background as an Amazon seller — to a product that badly needed it.\nAdvertising Analytics became the first net-new feature Orange had shipped since 2021, and I owned the design end to end, from November 2021 to February 2022: customer interviews, synthesis, brainstorming workshops, and a clean spec handoff to engineering. I worked with a product manager, a content strategist, engineers, a group PM and customer success."
       },
       {
         "id": "opportunity",
@@ -17,27 +22,42 @@ export default {
       {
         "id": "research-qualitative",
         "label": "Research, part I — qualitative",
-        "text": "Goal: understand what Orange customers actually need from advertising analytics, and where Amazon’s own Campaign Manager falls short for them.\nI interviewed 6 Orange customers across a range of selling experience, all actively running Amazon campaigns. Then I ran synthesis sessions with my Product Manager in FigJam, clustering what we heard into themes. What we heard: sellers couldn’t make sense of the advertising metrics in front of them, and they wanted guidance on the moves that would actually lift their placement."
+        "text": "Goal: understand what Orange customers actually need from advertising analytics, and where Amazon’s own Campaign Manager falls short for them.\nI interviewed 6 Orange customers across a range of selling experience, all actively running Amazon campaigns. What they said validated the brief’s problem, if not its solution:\n- “If I could hire someone to help me do this part of my business I would. Amazon PPC is definitely the one place where I overspend.”\n- “Amazon campaign features are really difficult to maneuver and to understand.”\n- “Didn’t expect ads to spend that much.”"
+      },
+      {
+        "id": "synthesis",
+        "label": "Synthesis",
+        "text": "I ran synthesis sessions with my product manager in FigJam, first grouping notes by interview and then regrouping them by theme. Two needs kept coming back: sellers couldn’t make sense of the advertising metrics in front of them, and they wanted guidance on the moves that would actually lift their placement."
       },
       {
         "id": "research-quantitative",
         "label": "Research, part II — quantitative",
-        "text": "Qualitative research told us what mattered. A quantitative study told us what mattered most.\nI built an in-app survey asking customers to rank 7 identified needs. 216 sellers responded (17% drop-off). Combined with a read on what data we already had available, that let us focus v1 on the three highest-value themes:\n- Analyze my PPC performance\n- PPC insights\n- Recommend a PPC strategy to learn"
+        "text": "Qualitative research told us what mattered. A quantitative study told us what mattered most.\nI built an in-app survey asking customers to rank 7 identified needs. 216 sellers responded (17% drop-off). \"Analyzing my PPC performance\" came out on top by a wide margin. Combined with a read on what data we already had available, that let us focus v1 on the three highest-value themes:\n- Analyze my PPC performance\n- PPC insights\n- Recommend a PPC strategy to learn"
       },
       {
         "id": "workshop",
         "label": "The workshop",
-        "text": "Orange hadn’t had updates in a while, so a net-new feature made a lot of stakeholders eager to weigh in. Rather than fight that, I channeled it: I facilitated a 60-minute online brainstorming workshop built around the validated themes.\nI opened with a quick recap of where the opportunity came from and how we’d arrived at the themes, then opened the floor. The ideas came fast. Because everyone had been part of the process, there were no surprises at sign-off."
+        "text": "Orange hadn’t had updates in a while, so a net-new feature made a lot of stakeholders eager to weigh in. Rather than fight that, I channeled it: I facilitated a 60-minute online brainstorming workshop built around the validated themes, with product and design leadership, engineering leads, customer success and marketing in the room.\nI opened with a quick recap of where the opportunity came from and how we’d arrived at the themes, then opened the floor. The ideas came fast. Afterwards the PM, engineering and I sorted every idea by theme and by engineering difficulty, which gave us a clear order for exploring the first version and a ballpark sense of what was feasible. Because everyone had been part of the process, there were no surprises at sign-off."
       },
       {
         "id": "design-process",
         "label": "Design process",
-        "text": "Personas — I adapted our existing Orange personas to fit the advertising-analytics context using what the research surfaced.\nJobs to be done — one statement kept me honest about what the feature had to do: \"As an Orange user, I want to see if there are any changes I need to make to my PPC strategy. I expect the feature to answer all of my yes/no questions and some of my what/why questions.\"\nData visualization — I took data sets that were foreign to most customers and shaped them into visualizations that answered real business questions. My PM, also an Amazon seller, and I spent a week mapping charts to the questions sellers actually ask. Then I concept-tested them on UserZoom Go with real Amazon sellers."
+        "text": "Personas — I adapted our existing Orange personas to fit the advertising-analytics context using what the research surfaced: a beginner seller who knows ads matter but not why they cost so much, and an experienced seller who wants to see where they make or bleed money so they can move their budget.\nJobs to be done — one statement kept me honest about what the feature had to do: \"As an Orange user, I want to see if there are any changes I need to make to my PPC strategy. I expect the feature to answer all of my yes/no questions and some of my what/why questions.\"\nStaying on the same page — with my PM and content strategist I kept one spreadsheet that mapped every seller question to the component, metrics and minimum data range that would answer it, so design, copy and engineering always worked from the same list.\nData visualization — I took data sets that were foreign to most customers and shaped them into visualizations that answered real business questions. My PM, also an Amazon seller, and I spent a week mapping charts to the questions sellers actually ask, exploring several options for each, then concept-tested them on UserZoom Go with real Amazon sellers.\n- Metric cards reuse existing components, so a seller can scan impressions, clicks, sales, ACoS and TACoS at a glance.\n- A waterfall chart shows money moving step by step: revenue up, each cost down, net profit at the end.\n- A stacked bar chart splits total sales into ad sales and organic sales over time."
+      },
+      {
+        "id": "usability",
+        "label": "An unexpected finding",
+        "text": "Usability testing turned up one chart that didn’t work. A scatter plot of ad spend against sales was meant to show whether ads pay off. Participants took longer on it than on anything else, and they worried their own data wouldn’t look like the prototype. They were right: a seller’s real numbers made a loose cloud of dots, not the tidy trend the mockup promised.\nSo I replaced it with a line chart over time: advertising cost against the one metric the seller picks, total sales, ACoS or TACoS. It answers the same question with data that reads the same whether it is tidy or messy."
       },
       {
         "id": "final-design",
         "label": "The final design",
-        "text": "A three-tab feature that puts Jungle Scout’s industry expertise to work interpreting each seller’s advertising data:\n- Overview — company-level ads performance at a glance\n- Sales Activity — ASIN-level ads performance\n- Advertising Analytics — campaign-agnostic view of top-performing campaigns, ad groups, and product ads"
+        "text": "A three-tab feature that puts Jungle Scout’s industry expertise to work interpreting each seller’s advertising data:\n- Overview — company-level ads performance at a glance\n- Sales Activity — ASIN-level ads performance\n- Advertising Performance — campaign-agnostic view of top-performing campaigns, ad groups, keywords and product ads"
+      },
+      {
+        "id": "handoff",
+        "label": "Handing it to engineering",
+        "text": "Charts break in the corners, so the spec covered them: what a tooltip shows on hover, what a chart looks like when every value is zero, its loading state, and how bars group when a date range ends partway through a week or month. I also tested the chart palette against protanopia, deuteranopia and tritanopia simulations so no two series could be confused.\nBefore launch we agreed how to judge it, using Google’s HEART framework: satisfaction from an in-product survey, engagement from which sections sellers found insightful and time on the feature, adoption from sellers connecting their Amazon ad data, retention from return visits, and task success from session recordings showing whether sellers used it as intended."
       }
     ]
   },
@@ -46,9 +66,9 @@ export default {
     "navLabel": "Azure Storage Mover",
     "sections": [
       {
-        "id": "outcome",
-        "label": "The outcome",
-        "text": "The following semester, the redesigned migration UX reached general availability (GA) in the October 27, 2026 release. New source types, including Google Cloud Storage, OCI and more S3 sources, then launched in preview on the same pattern, without a separate design or build cycle."
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "Problem: Customers could migrate their data, but most Copilot migration-advisor sessions ended before customers finished the flow.\nReframe: I organized 11+ data types around the same four steps: check prerequisites, choose a source, choose a target, run the migration.\nOutcome: The redesigned flow reached general availability on October 27, 2026. Google Cloud Storage, OCI, and additional S3 sources used the same pattern in preview without a new design cycle."
       }
     ]
   },
@@ -56,6 +76,11 @@ export default {
     "title": "Azure Files",
     "navLabel": "Azure Files",
     "sections": [
+      {
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "Problem: To create a share, customers first had to understand storage accounts. Shares in the same account competed for performance and shared billing and security settings.\nReframe: Customers came to create a share, not an account. I designed the share as its own top-level Azure resource.\nOutcome: Customers can set performance and security per share, with Provisioned v2 SSD billing. In a Microsoft demo, provisioning 200 shares took about 50 seconds, compared with about 12 minutes using the classic flow."
+      },
       {
         "id": "problem",
         "label": "The problem",
@@ -73,6 +98,11 @@ export default {
     "navLabel": "Microsoft Cost Management",
     "sections": [
       {
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "My work: I designed the first version of the cost skill for Copilot in Azure. In parallel, I was one of five designers who brought Azure’s Copilot interaction patterns together and aligned them with Microsoft’s Fluent design system."
+      },
+      {
         "id": "scope",
         "label": "What I owned",
         "text": "During this time I owned design across the cloud cost experiences. Two examples:\n- FinOps Foundation: promoting a cloud framework to standardize cloud operations.\n- The first version of the cost skill for Copilot in Azure."
@@ -88,6 +118,11 @@ export default {
     "title": "BPM — a badminton club, run by an app I own end to end",
     "navLabel": "BPM",
     "sections": [
+      {
+        "id": "highlights",
+        "label": "Highlights",
+        "text": "Problem: Sign-ups lived in a group chat, payments in a spreadsheet, and the waitlist in my head.\nReframe: I designed Home around three questions: When and where are we playing? Am I in? What do I owe? Everything else could wait.\nOutcome: The club uses the web app every week, with iOS and Android in beta. AI agents write the code from my plans; about 7,500 automated tests guard changes across about 720 merged pull requests."
+      },
       {
         "id": "problem",
         "label": "The problem",

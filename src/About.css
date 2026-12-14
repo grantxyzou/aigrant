@@ -83,15 +83,7 @@
   margin: 16px 0 0;
   font-size: 15px;
 }
-.about-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  color: #c9a84c;
-  text-decoration: none;
-}
-.about-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.about-links a { padding: 7px 0; } /* a comfortable tap */
 
 /* Elsewhere: each link a chip, the email with its copy button inside its
    chip, then GitHub's year under them. */

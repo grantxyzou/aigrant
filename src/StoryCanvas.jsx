@@ -126,7 +126,7 @@ export default function StoryCanvas({ slug, question: initialQuestion, onBack, o
           <div className="story-writing" role="alert">
             <div className="story-writing-label">{error}</div>
             <button className="story-rail-exit" onClick={() => onNavigate?.(`/work/${slug}`)}>
-              Read the {cs.navLabel} case study instead →
+              Read the {cs.navLabel} case study instead
             </button>
           </div>
         )}
@@ -176,11 +176,13 @@ export default function StoryCanvas({ slug, question: initialQuestion, onBack, o
               disabled={status === 'writing'}
               aria-label={`Ask a question about ${cs.navLabel}`}
             />
-            <button type="submit" aria-label="Write the story" disabled={status === 'writing' || !input.trim()}>→</button>
+            <button type="submit" aria-label="Write the story" disabled={status === 'writing' || !input.trim()}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>
+            </button>
           </form>
 
           <button className="story-rail-exit" onClick={() => onNavigate?.(`/work/${slug}`)}>
-            Read the full case study →
+            Read the full case study
           </button>
         </div>
       </aside>

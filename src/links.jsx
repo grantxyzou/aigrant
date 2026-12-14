@@ -1,47 +1,116 @@
-// Small pieces shared by Home and About: a link with a frosted tooltip, a
+// Small pieces shared by Home and About: a link with a product preview, a
 // social link, the email's copy button, and written copy made of pieces.
 import { useState, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { FaRegCopy, FaCheck } from 'react-icons/fa'
 import { CONTACT_EMAIL } from './config'
 
-export const TooltipLink = ({ href, tooltip, external, linkClass, onClick, children }) => (
-  <span className="tooltip-link-wrapper">
-    {href ? (
+// A link in a sentence: yellow, with a dotted underline. When it leads to a
+// product (a case study, or BPM's site), pointing at it opens a glass card to
+// its right with the product's picture; the card flips to the left where the
+// right has no room. Hover and keyboard focus only: a touch goes straight to
+// the link. The card sits on <body> so no parent's overflow or transform can
+// clip or move it.
+const CARD_W = 280
+const EDGE = 16
+
+const canHover = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+
+export const PreviewLink = ({ href, preview, external, onClick, className = '', children }) => {
+  const ref = useRef(null)
+  const [card, setCard] = useState(null) // { left, top, side }
+  const [open, setOpen] = useState(false)
+
+  // Fetch the picture before the first hover, so the card opens whole.
+  useEffect(() => {
+    if (!preview || !canHover()) return
+    const img = new Image()
+    img.src = preview.src
+  }, [preview])
+
+  // A fixed card would drift from its link on scroll, so scrolling closes it.
+  useEffect(() => {
+    if (!card) return
+    const close = () => { setOpen(false); setCard(null) }
+    window.addEventListener('scroll', close, { passive: true, capture: true })
+    window.addEventListener('resize', close)
+    return () => {
+      window.removeEventListener('scroll', close, { capture: true })
+      window.removeEventListener('resize', close)
+    }
+  }, [card])
+
+  useEffect(() => {
+    if (!card) return
+    const id = requestAnimationFrame(() => setOpen(true))
+    return () => cancelAnimationFrame(id)
+  }, [card])
+
+  const show = (e) => {
+    if (!preview || !canHover() || !ref.current) return
+    const rects = [...ref.current.getClientRects()]
+    if (!rects.length) return
+    // A link that wraps has a box per line: use the line the pointer is on.
+    const line = (e?.clientY != null && rects.find((r) => e.clientY >= r.top && e.clientY <= r.bottom)) || rects[rects.length - 1]
+    let left = line.right + 12
+    let side = 'right'
+    if (left + CARD_W > window.innerWidth - EDGE) {
+      left = line.left - 12 - CARD_W
+      side = 'left'
+    }
+    left = Math.max(EDGE, left)
+    const half = (CARD_W * (preview.height / preview.width) + 70) / 2
+    const top = Math.min(Math.max(line.top + line.height / 2, EDGE + half), window.innerHeight - EDGE - half)
+    setCard({ left, top, side })
+  }
+  const hide = () => { setOpen(false); setCard(null) }
+
+  return (
+    <>
       <a
+        ref={ref}
         href={href}
-        className={`dotted-link${linkClass ? ` ${linkClass}` : ''}`}
-        onClick={onClick}
+        className={`link-dotted${className ? ` ${className}` : ''}`}
+        onClick={(e) => { hide(); onClick?.(e) }}
+        onMouseEnter={show}
+        onMouseLeave={hide}
+        onFocus={(e) => { if (e.target.matches(':focus-visible')) show() }}
+        onBlur={hide}
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}
       >
         {children}
+        {external && <span className="visually-hidden"> (opens in a new tab)</span>}
       </a>
-    ) : (
-      <span className={`dotted-link${linkClass ? ` ${linkClass}` : ''}`}>{children}</span>
-    )}
-    <span className="tooltip-glass" aria-hidden="true">{tooltip}</span>
-  </span>
-)
+      {card && createPortal(
+        <span
+          className={`link-card link-card-${card.side}${open ? ' is-open' : ''}`}
+          style={{ left: card.left, top: card.top, width: CARD_W }}
+          aria-hidden="true"
+        >
+          <img src={preview.src} width={preview.width} height={preview.height} alt="" />
+          <span className="link-card-title">{preview.title}</span>
+          {preview.subtitle && <span className="link-card-sub">{preview.subtitle}</span>}
+        </span>,
+        document.body,
+      )}
+    </>
+  )
+}
 
-// An icon and a handle. `trailing` is drawn at the row's far end (LinkedIn's
-// arrow, which says it leaves the site).
-export const SocialChip = ({ label, href, name, Icon, trailing }) => (
+// An icon and a handle.
+export const SocialChip = ({ label, href, name, Icon }) => (
   <a
     href={href}
     className="social-chip"
-    aria-label={`${name}: ${label}${trailing ? ' (opens in a new tab)' : ''}`}
+    aria-label={`${name}: ${label}${href.startsWith('http') ? ' (opens in a new tab)' : ''}`}
     {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
   >
     <Icon className="social-chip-icon" aria-hidden="true" />
     <span className="social-chip-label">{label}</span>
-    {trailing && <span className="social-chip-end" aria-hidden="true">{trailing}</span>}
   </a>
 )
 
-// The arrow that marks a link out of the site.
-export const OutArrow = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-)
 
 // Puts the address on the clipboard. The older execCommand route covers
 // browsers (and non-https previews) without the async clipboard.

@@ -31,6 +31,48 @@ const citedSoFar = (text) => {
   return ids.map((id) => ({ id, label: '', href: null }))
 }
 
+// What the chat offers depends on the page it sits on (Grant, 2026-12-14:
+// "make the Ask page aware, and have prompts show up contextually"). On a
+// case study the starter questions are about that project, each naming it so
+// the question stands on its own; the server is told the page too
+// (api/ask.js), so "this project" means it.
+const GENERAL_PROMPTS = [
+  'What does Grant do at Microsoft?',
+  'Is he a strong senior AI design hire?',
+  'How does he use AI in his work?',
+  'Walk me through the Storage Mover project',
+  'How does he work with engineers and PMs?',
+]
+const pageAsk = (path) => {
+  const slug = path.match(/^\/work\/([a-z0-9-]+)/)?.[1]
+  const cs = slug && caseStudies[slug]
+  if (cs) {
+    const name = cs.navLabel || cs.title
+    return {
+      name,
+      prompts: [
+        `Summarize ${name} in a few lines`,
+        `What was Grant's role on ${name}?`,
+        `What came out of ${name}?`,
+        `What does ${name} show about how he works?`,
+        'Is he a strong senior AI design hire?',
+      ],
+    }
+  }
+  if (path.replace(/\/+$/, '') === '/about') {
+    return {
+      name: null,
+      prompts: [
+        'What does Grant do outside of work?',
+        'How does he work with engineers and PMs?',
+        'How does he use AI in his work?',
+        'Is he a strong senior AI design hire?',
+      ],
+    }
+  }
+  return { name: null, prompts: GENERAL_PROMPTS }
+}
+
 // Two presentations of one chat:
 //  - docked (any page, whenever there is a left column): a bar at the bottom
 //    of that column, under the bio card on the homepage; clicking it grows it
@@ -118,14 +160,9 @@ export default function ChatInterface({ onNavigate } = {}) {
     return () => document.removeEventListener('keydown', onKey)
   }, [isOverlayOpen])
 
-  const defaultPrompts = [
-    "What does Grant do at Microsoft?",
-    "Is he a strong senior AI design hire?",
-    "How does he use AI in his work?",
-    "Walk me through the Storage Mover project",
-    "How does he work with engineers and PMs?"
-  ]
-  const suggestedPrompts = defaultPrompts
+  const here = pageAsk(path)
+  const suggestedPrompts = here.prompts
+  const askAbout = here.name ? `Ask about ${here.name}…` : "Ask about Grant's work…"
   // Where every answer points next
   const contact = { label: 'Get in touch', href: CONTACT_HREF }
 
@@ -376,6 +413,21 @@ export default function ChatInterface({ onNavigate } = {}) {
   // unchanged still counts as a prompt.
   const promptInInput = useRef(null)
   useEffect(() => { sendRef.current = sendMessage })
+
+  // The text boxes grow with what is in them (a two-line starter question
+  // was cut off), up to the height their CSS allows, then scroll.
+  useLayoutEffect(() => {
+    for (const el of [inputRef.current, cardInputRef.current]) {
+      if (!el) continue
+      el.style.height = 'auto'
+      if (el.value) el.style.height = `${el.scrollHeight}px`
+      else el.style.removeProperty('height')
+    }
+  }, [inputValue, isOverlayOpen])
+
+  // Something to send: the send button lights up in gold, so the next step
+  // (press it, or Enter) is plain without saying so (Grant, 2026-12-14).
+  const ready = !isLoading && !!inputValue.trim()
   useEffect(() => {
     const onAsk = (e) => sendRef.current(e.detail)
     const onOpen = () => setIsOverlayOpen(true)
@@ -600,12 +652,13 @@ export default function ChatInterface({ onNavigate } = {}) {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={isDocked && messages.length > 0 ? 'Back to your conversation…' : "Ask about Grant's work…"}
+              placeholder={isDocked && messages.length > 0 ? 'Back to your conversation…' : askAbout}
               disabled={isLoading}
               rows={1}
               onFocus={isDocked ? openDockedCard : undefined}
             />
             <button
+              className={ready ? 'send-ready' : undefined}
               onClick={() => sendMessage()}
               disabled={isLoading || !inputValue.trim()}
               aria-label="Send message"
@@ -686,7 +739,7 @@ export default function ChatInterface({ onNavigate } = {}) {
                       <li key={s.id}>
                         <span className="message-source-n">{n + 1}</span>
                         {s.href
-                          ? <button type="button" className="message-source-link" onClick={() => openSource(s.href)}>{s.label} →</button>
+                          ? <button type="button" className="message-source-link" onClick={() => openSource(s.href)}>{s.label}</button>
                           : <span className="message-source-static">{s.label}</span>}
                       </li>
                     ))}
@@ -711,7 +764,7 @@ export default function ChatInterface({ onNavigate } = {}) {
                     <a
                       className="message-ask-grant"
                       href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Question from your portfolio')}&body=${encodeURIComponent(messages[index - 1]?.role === 'user' ? messages[index - 1].content : '')}`}
-                    >Ask Grant directly →</a>
+                    >Ask Grant directly</a>
                   </div>
                 )
               )}
@@ -739,7 +792,7 @@ export default function ChatInterface({ onNavigate } = {}) {
         {messages.some(m => m.role === 'assistant' && !m.streaming) && (
           <div className="chat-forward">
             <div className="chat-forward-links">
-              <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label} →</a>
+              <a className="chat-forward-link chat-forward-cta" href={contact.href}>{contact.label}</a>
             </div>
           </div>
         )}
@@ -751,11 +804,12 @@ export default function ChatInterface({ onNavigate } = {}) {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={messages.length > 0 ? 'Ask a follow-up…' : "Ask about Grant's work…"}
+            placeholder={messages.length > 0 ? 'Ask a follow-up…' : askAbout}
             disabled={isLoading}
             rows={1}
           />
           <button
+            className={ready ? 'send-ready' : undefined}
             onClick={() => sendMessage()}
             disabled={isLoading || !inputValue.trim()}
             aria-label="Send message"

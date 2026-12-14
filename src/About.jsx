@@ -3,7 +3,8 @@ import { FaInstagram, FaGithub, FaLinkedinIn, FaRegEnvelope } from 'react-icons/
 import GitHubActivity from './GitHubActivity'
 import { CONTACT_EMAIL, CONTACT_HREF } from './config'
 import { bio, about } from './profile'
-import { TooltipLink, SocialChip, CopyEmail, OutArrow, Pieces } from './links'
+import { PreviewLink, SocialChip, CopyEmail, Pieces } from './links'
+import { previewFor } from './linkPreviews'
 
 // The About page (/about): who Grant is outside the resume, which is Home.
 // Built from the canvas board "Proposal: About me" (Grant, 2026-12-13:
@@ -36,7 +37,7 @@ export default function About({ onNavigate, arriving = false }) {
               <Pieces
                 pieces={para}
                 renderLink={(piece, k) => (
-                  <TooltipLink key={k} href={piece.href} tooltip="BPM case study" linkClass="dotted-link-court" onClick={go(piece.href)}>{piece.text}</TooltipLink>
+                  <PreviewLink key={k} href={piece.href} preview={previewFor(piece.href)} onClick={go(piece.href)}>{piece.text}</PreviewLink>
                 )}
               />
             </p>
@@ -59,11 +60,10 @@ export default function About({ onNavigate, arriving = false }) {
           <h2 className="about-label">{about.afterWork.label}</h2>
           <p className="about-text">{about.afterWork.text}</p>
           <p className="about-links">
-            <a href="/work/bpm" onClick={go('/work/bpm')}>Read the BPM story <span aria-hidden="true">→</span></a>
-            <a href={BPM_SITE} target="_blank" rel="noopener noreferrer">
-              motioncraft-bpm.com <OutArrow />
-              <span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
+            <PreviewLink href="/work/bpm" preview={previewFor('/work/bpm')} onClick={go('/work/bpm')}>Read the BPM story</PreviewLink>
+            <PreviewLink href={BPM_SITE} external preview={{ ...previewFor('/work/bpm'), title: 'motioncraft-bpm.com', subtitle: 'BPM’s own site' }}>
+              motioncraft-bpm.com
+            </PreviewLink>
           </p>
         </section>
 

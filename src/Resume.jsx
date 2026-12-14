@@ -1,5 +1,7 @@
 import './Resume.css'
 import { resume } from './resume.js'
+import { PreviewLink } from './links'
+import { previewFor } from './linkPreviews'
 
 // The resume, which is the Home page (since 2026-12-13). Its print styles
 // (Resume.css) turn the same markup into the one-page light PDF that the
@@ -22,14 +24,15 @@ function Entry({ entry, onNavigate }) {
       {entry.paragraphs?.map((pieces, n) => (
         <p key={n} className="resume-text">
           {pieces.map((piece, k) => (typeof piece === 'string' ? piece : (
-            <a
+            <PreviewLink
               key={k}
               className="resume-work-link"
               href={piece.href}
+              preview={previewFor(piece.href)}
               // On the site the write-up opens in place; the full address is
               // for the PDF, where the same link has to work on its own.
               onClick={go(piece.href)}
-            >{piece.text}</a>
+            >{piece.text}</PreviewLink>
           )))}
         </p>
       ))}
@@ -84,9 +87,9 @@ export default function Resume({ onNavigate, arriving = false }) {
             <Section title="About me" id="about">
               <p className="resume-text">{resume.about}</p>
               <p className="resume-text resume-screen-only">
-                <a className="resume-more" href="/about" onClick={(e) => { e.preventDefault(); onNavigate('/about') }}>
-                  More about me <span aria-hidden="true">→</span>
-                </a>
+                <PreviewLink className="resume-more" href="/about" onClick={(e) => { e.preventDefault(); onNavigate('/about') }}>
+                  More about me
+                </PreviewLink>
               </p>
             </Section>
           </div>

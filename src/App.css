@@ -93,6 +93,18 @@ html, body {
   --surface-float: rgba(255, 255, 255, 0.035); /* glass: goes with a backdrop blur */
   --elev-card: 0 1px 2px rgba(0, 0, 0, 0.18), 0 6px 16px rgba(0, 0, 0, 0.16);
   --elev-float: 0 1px 3px rgba(0, 0, 0, 0.18), 0 12px 32px rgba(0, 0, 0, 0.26);
+  /* Liquid glass, for the controls that float over the page (the menu, Back,
+     the Ask bar on a phone): what is behind shows through, blurred a little,
+     richer in colour and a touch darker so the labels hold; a dark tint; and
+     light caught along the top edge only. It is not an outline: a ring all
+     the way round read as one, so it was taken back to the top. */
+  --glass-tint: rgba(22, 21, 20, 0.45);
+  --glass-backdrop: blur(8px) saturate(185%) brightness(0.82);
+  --glass-rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.13);
+  /* The same glass with a lens in it, for Chromium (App.jsx turns it on and
+     draws the filter). It blurs far less, or the bend would be smoothed
+     away, and darkens a touch more so the labels still hold. */
+  --glass-lens: url(#ways-lens);
 }
 
 /* Base styles */
@@ -199,68 +211,13 @@ body {
 
 /* Animations and Effects */
 
-/* Sticky Header Wrapper */
+/* The name at the top of Home and About: in the page, scrolling away with
+   it. Only the controls float. */
 .header-sticky {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 100;
   width: 100%;
   padding: clamp(16px, 3vw, 40px) var(--page-padding) 0;
-  transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* The header's backing, once the page has scrolled: the page colour and a
-   blur that both fade out below the header instead of ending on a hard edge.
-   It reaches --header-fade past the header's own bottom; the mask is what
-   makes the blur fade too (a plain backdrop-filter stops at a line). */
-.header-sticky::before {
-  --header-fade: 40px;
-  content: '';
-  position: absolute;
-  inset: 0 0 calc(-1 * var(--header-fade)) 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(16, 15, 15, 0.92) 0%,
-    rgba(16, 15, 15, 0.82) calc(100% - var(--header-fade)),
-    rgba(16, 15, 15, 0) 100%
-  );
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), transparent 100%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.header-sticky.scrolled::before {
-  opacity: 1;
-}
-
-.header-sticky.scrolled {
-  padding: clamp(10px, 1.5vw, 16px) var(--page-padding);
-}
-
-.header-sticky.scrolled .header-container {
-  padding-bottom: 0;
-}
-
-.header-sticky.scrolled .header-maybe,
-.header-sticky.scrolled .header-name {
-  font-size: clamp(16px, 2vw, 18px);
-  line-height: 1.3;
-}
-
-.header-sticky.scrolled .header-ai,
-.header-sticky.scrolled .header-designer {
-  font-size: clamp(16px, 2vw, 18px);
-  line-height: 1.3;
-}
-
-.header-sticky.scrolled .construction-text {
-  font-size: clamp(14px, 1.5vw, 16px);
-  line-height: 1.4;
 }
 
 /* Header Styles */
@@ -373,7 +330,9 @@ body {
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.04em;
-  color: rgba(232, 228, 220, 0.45);
+  /* Stronger than the page's quiet text: it sits on glass, over whatever
+     scrolls behind. */
+  color: rgba(232, 228, 220, 0.62);
   text-decoration: none; /* each item is a link */
   background: transparent;
   border: none;
@@ -395,6 +354,9 @@ body {
   gap: 2px;
   border-radius: 20px;
   padding: 3px;
+  /* How far left the goo layer reaches: room for the download's circle, or
+     for a case study's tab, whichever is wider. */
+  --goo-reach: max(76px, calc(var(--here-w, 0px) + 24px));
   position: fixed;
   /* The same spot on every page: level with the top of the name on Home. */
   top: clamp(16px, 3vw, 40px);
@@ -413,7 +375,7 @@ body {
   top: -12px;
   right: -12px;
   bottom: -12px;
-  left: -76px;
+  left: calc(-1 * var(--goo-reach));
   pointer-events: none;
   filter: url(#ways-goo) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.18)) drop-shadow(0 12px 32px rgba(0, 0, 0, 0.26));
 }
@@ -422,7 +384,7 @@ body {
   top: 12px;
   right: 12px;
   bottom: 12px;
-  left: 76px;
+  left: var(--goo-reach);
   border-radius: 20px;
   background: #1b1a19;
 }
@@ -455,6 +417,97 @@ body {
 }
 .ways-with-pdf .ways-goo-bud { top: 0; left: 0; width: 100%; height: 100%; }
 
+/* Back, on a case study: the menu's left bookend, a capsule of the same
+   material and type, level with the menu at the far left. It buds in with
+   the same spring as the case study's tab. */
+.ways-back {
+  position: fixed;
+  top: clamp(16px, 3vw, 40px);
+  left: max(var(--page-padding), calc((100vw - 1212px) / 2));
+  z-index: 120;
+  display: flex;
+  padding: 3px;
+  border-radius: 20px;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim), 0 1px 3px rgba(0, 0, 0, 0.18), 0 12px 32px rgba(0, 0, 0, 0.26);
+  text-decoration: none;
+  transform-origin: left center;
+  animation: ways-back-in 0.62s cubic-bezier(0.34, 1.45, 0.5, 1) both;
+}
+.ways-back:hover .ways-option { color: rgba(232, 228, 220, 0.9); }
+.ways-back:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
+@keyframes ways-back-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ways-back { animation: none; }
+}
+
+/* A case study's tab: a capsule as wide as its name that buds out of the
+   pill's left end like the download's circle, and lands the same 9px out. */
+.ways-goo-here-slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 9px);
+  width: var(--here-w, 0px);
+}
+.ways-goo-here {
+  position: absolute;
+  top: 22.5%;
+  left: calc(100% + 9px);
+  width: 24px;
+  height: 55%;
+  border-radius: 20px;
+  background: #1b1a19;
+  transition-property: top, left, width, height;
+  transition-duration: 0.62s;
+  transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.ways-with-here .ways-goo-here { top: 0; left: 0; width: 100%; height: 100%; }
+
+/* The glass over the tint: the same frame as the goo layer, each shape
+   blurring what is behind it and lit along its rim. The download's circle
+   and the case study's capsule only show once they are out. */
+.ways-glass {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  bottom: -12px;
+  left: calc(-1 * var(--goo-reach));
+  pointer-events: none;
+}
+.ways-glass .ways-goo-pill { background: none; }
+.ways-glass-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+.ways-glass-fill,
+.ways-glass .ways-goo-bud,
+.ways-glass .ways-goo-here {
+  background: transparent;
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim);
+}
+html[data-lens="on"] .ways-glass-fill,
+html[data-lens="on"] .ways-glass .ways-goo-bud,
+html[data-lens="on"] .ways-glass .ways-goo-here,
+html[data-lens="on"] .ways-back {
+  backdrop-filter: var(--glass-lens);
+}
+.ways-glass .ways-goo-bud,
+.ways-glass .ways-goo-here {
+  opacity: 0;
+  transition-property: top, left, width, height, opacity;
+}
+.ways-with-pdf .ways-glass .ways-goo-bud,
+.ways-with-here .ways-glass .ways-goo-here { opacity: 1; }
+
 /* The lit highlight, drawn solid and faded as a layer so it can melt. It
    slides between Home and About with a short trail that stretches behind it
    and catches up. --pi is the page's slot: 0 for Home, 1 for About. */
@@ -468,6 +521,10 @@ body {
 }
 .ways-at-home { --pi: 0; }
 .ways-at-about { --pi: 1; }
+/* On a case study neither Home nor About is lit: the highlight slides to the
+   left end, toward the new tab, and shrinks away. */
+.ways-at-case { --pi: 0; }
+.ways-at-case .ways-hl-blob { --s: 0; }
 .ways-hl-blob {
   /* --x: which slot the blob sits on; --s: its size, 1 = the whole slot
      less 2px each side, shrunk about its centre. */
@@ -491,6 +548,7 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .ways-goo-bud,
+  .ways-goo-here,
   .ways-hl-blob { transition: none; }
 }
 
@@ -499,7 +557,7 @@ body {
 }
 
 .ways-option:hover {
-  color: rgba(232, 228, 220, 0.75);
+  color: rgba(232, 228, 220, 0.9);
 }
 
 /* The resume's download, on Home only (Home is the resume). It sits just left
@@ -528,12 +586,39 @@ body {
   stroke-linejoin: round;
 }
 .ways-toggle .ways-download:hover { color: #c9a84c; }
+/* The case study's tab itself, on top of its capsule: lit, and filled from
+   the left as far as the visitor has read (--read, 0 to 1, set on scroll). */
+.ways-toggle .ways-here {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 9px);
+  padding: 4px 12px;
+  border-radius: 20px;
+  animation: ways-download-in 0.25s ease 0.28s both;
+}
+.ways-here-fill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) * var(--read, 0));
+  min-width: 0;
+  border-radius: 16px;
+  background: rgba(201, 168, 76, 0.38);
+  pointer-events: none;
+}
+/* A lighter gold than the other lit labels, so it still reads at 5:1 where
+   the stronger fill sits behind it. */
+.ways-toggle .ways-here.active { color: #ecd48e; }
+.ways-here-label { position: relative; }
 @keyframes ways-download-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ways-toggle .ways-download { animation: none; }
+  .ways-toggle .ways-download,
+  .ways-toggle .ways-here { animation: none; }
 }
 
 .ways-option.active {
@@ -557,71 +642,79 @@ body {
   z-index: 50;
 }
 
-/* Tooltip link — dotted underline + liquid glass frost tooltip */
-.tooltip-link-wrapper {
-  position: relative;
-  display: inline;
-}
-
-.dotted-link {
-  color: rgba(232, 228, 220, 0.75);
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: rgba(255, 255, 255, 0.45);
+/* A link in a sentence (PreviewLink in links.jsx): yellow with a dotted
+   underline, the way the About page's "badminton" link was drawn in green. */
+.link-dotted {
+  color: #c9a84c;
+  text-decoration: underline dotted;
+  text-decoration-color: rgba(201, 168, 76, 0.5);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
-  cursor: default;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  transition: color var(--dur-fast) ease, text-decoration-color var(--dur-fast) ease;
+}
+.link-dotted:hover,
+.link-dotted:focus-visible {
+  color: #dcbd64;
+  text-decoration-color: rgba(220, 189, 100, 0.95);
 }
 
-a.dotted-link {
-  cursor: pointer;
-}
-
-.tooltip-link-wrapper:hover .dotted-link {
-  color: rgba(232, 228, 220, 0.95);
-  text-decoration-color: rgba(255, 255, 255, 0.85);
-}
-
-.dotted-link-court {
-  color: #52a850;
-  text-decoration-color: rgba(82, 168, 80, 0.6);
-}
-
-.tooltip-link-wrapper:hover .dotted-link-court {
-  color: #6dc46b;
-  text-decoration-color: rgba(82, 168, 80, 0.95);
-}
-
-.tooltip-glass {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  white-space: nowrap;
-  padding: 5px 11px;
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(24px) saturate(180%);
+/* Its card: liquid glass beside the link, the product's picture and name.
+   Placed by links.jsx (fixed, centred on the link's line), so it only fades
+   and slides the last few pixels toward the link. */
+.link-card {
+  position: fixed;
+  z-index: 1000;
+  display: block;
+  padding: 8px 8px 12px;
+  border-radius: 14px;
+  background: rgba(44, 44, 48, 0.55);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-  border-radius: 8px;
-  font-size: 12px;
-  font-family: 'IBM Plex Mono', monospace;
-  color: rgba(255, 255, 255, 0.65);
-  letter-spacing: 0.03em;
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-  z-index: 100;
+  transform: translate(-6px, -50%) scale(0.98);
+  transform-origin: left center;
+  transition: opacity var(--dur-fast) ease, transform var(--dur) var(--ease-spring);
 }
-
-.tooltip-link-wrapper:hover .tooltip-glass {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+.link-card-left {
+  transform: translate(6px, -50%) scale(0.98);
+  transform-origin: right center;
+}
+.link-card.is-open { opacity: 1; transform: translate(0, -50%) scale(1); }
+.link-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.link-card-title,
+.link-card-sub {
+  display: block;
+  margin: 0 4px;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.link-card-title {
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.link-card-sub {
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-card,
+  .link-card-left,
+  .link-card.is-open { transform: translate(0, -50%); transition: opacity var(--dur-fast) ease; }
 }
 
 /* "How to reach me": one link per row, icon and handle, with the row's action
-   at its far end (the email's copy button, LinkedIn's arrow out). */
+   at its far end (the email's copy button). */
 .social-list {
   display: flex;
   flex-direction: column;
@@ -663,8 +756,7 @@ a.dotted-link {
 .social-list .social-chip { display: flex; flex: 1; min-width: 0; gap: 10px; }
 .social-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-/* A row's end: a small round button the same size as the copy button. */
-.social-chip-end,
+/* A row's end: the copy button, a small round button. */
 .social-list .copy-email {
   flex: none;
   width: 28px;
@@ -673,24 +765,6 @@ a.dotted-link {
   background: rgba(255, 255, 255, 0.06);
   color: rgba(226, 225, 240, 0.6);
 }
-.social-chip-end {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: auto;
-  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
-}
-.social-chip-end svg,
-.about-links svg {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.social-chip:hover .social-chip-end { color: #fff; background: rgba(255, 255, 255, 0.1); }
 
 .copy-email {
   position: relative;
@@ -1114,16 +1188,6 @@ a.dotted-link {
 
   .header-title { white-space: nowrap; }
 
-  /* Scrolled: the name and title stay stacked (the switch needs the room
-     beside them) and shrink, so the bar stays slim. */
-
-  .header-sticky.scrolled .header-name,
-  .header-sticky.scrolled .header-ai,
-  .header-sticky.scrolled .header-designer {
-    font-size: 15px;
-    line-height: 1.4;
-  }
-  
   /* Bio block at top on mobile */
   .sidebar {
     position: static;
@@ -1146,11 +1210,6 @@ a.dotted-link {
     padding-bottom: 0;
   }
 
-  /* No tooltips on touch — suppress entirely */
-  .tooltip-glass {
-    display: none;
-  }
-  
   .content {
     padding: 0;
     order: 2;
@@ -1377,17 +1436,19 @@ a.dotted-link {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* Glass: phone text scrolls under the bar, so it blurs what is behind. */
-  background: rgba(28, 27, 27, 0.8);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  /* Liquid glass, like the menu: phone text scrolls under the bar. A
+     stronger tint than the menu's, because a text field sits on it. */
+  background: rgba(22, 21, 20, 0.62);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim);
   z-index: -1;
   transition: background 0.2s ease;
 }
 
 /* In use: the fill brightens and a soft glow spreads; no ring. */
 .chat-input-container:focus-within::after {
-  background: rgba(36, 35, 35, 0.88);
+  background: rgba(30, 29, 28, 0.74);
 }
 
 .chat-input-container:focus-within {
@@ -1945,6 +2006,28 @@ a.dotted-link {
   cursor: not-allowed;
 }
 
+/* Something to send: the send button fills with gold and gives a small
+   bounce as it lights, so pressing it (or Enter) is the obvious next step. */
+.chat-input-container button.send-ready,
+.chat-overlay-input button.send-ready {
+  background: #c9a84c;
+  color: #1b1a19;
+  animation: send-ready 0.45s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.chat-input-container button.send-ready:hover,
+.chat-overlay-input button.send-ready:hover {
+  background: #dcbd64;
+  box-shadow: 0 0 20px rgba(201, 168, 76, 0.35);
+}
+@keyframes send-ready {
+  from { transform: scale(0.85); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-input-container button.send-ready,
+  .chat-overlay-input button.send-ready { animation: none; }
+}
+
 /* Backdrop */
 .chat-backdrop {
   position: fixed;
@@ -2228,8 +2311,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 /* Press and hover. Anything you can press gives a little under the finger and
    settles back; cards lift a little under the pointer. */
-.cs-contact,
-.cs-next,
+.cs-more-card,
 .project-shots,
 .ways-option,
 .chat-forward-link,
@@ -2243,27 +2325,13 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     opacity var(--dur-fast) ease;
 }
 
-.cs-contact:active,
-.cs-next:active,
+.cs-more-card:active,
 .project-shots:active,
 .ways-option:active,
 .chat-forward-link:active,
 .prompt-chip:active { transform: scale(0.97); }
 
 .notfound-links a:active { opacity: 0.6; }
-
-@media (hover: hover) {
-  /* The arrow on a link leans toward where it goes. */
-  .cs-contact span[aria-hidden="true"],
-  .cs-next-title span[aria-hidden="true"],
-  .notfound-links a span[aria-hidden="true"] {
-    display: inline-block;
-    transition: transform var(--dur) var(--ease-spring);
-  }
-  .cs-contact:hover span[aria-hidden="true"],
-  .cs-next:hover .cs-next-title span[aria-hidden="true"],
-  .notfound-links a:hover span[aria-hidden="true"] { transform: translateX(4px); }
-}
 
 /* The chat sheet's grab handle, on touch screens: it can be dragged down. */
 .chat-grabber { display: none; }
@@ -2307,8 +2375,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
   .about-chip .social-chip { min-height: 44px; } /* a comfortable tap */
   .copy-email { width: 44px; height: 44px; }
   /* In the card, a row's end stays a small circle: the row is the tap. */
-  .social-list .copy-email,
-  .social-chip-end { width: 36px; height: 36px; }
+  .social-list .copy-email { width: 36px; height: 36px; }
 }
 
 /* The chat's empty state: the questions people usually start with. */
