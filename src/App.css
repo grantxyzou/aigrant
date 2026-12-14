@@ -101,7 +101,7 @@ html, body {
   --glass-tint: rgba(22, 21, 20, 0.45);
   --glass-backdrop: blur(8px) saturate(185%) brightness(0.82);
   --glass-rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.13);
-  /* Thicker glass, for a panel that sits over paragraphs (the prompts). */
+  /* Thicker glass, for a pane that sits over paragraphs (the prompts). */
   --glass-backdrop-thick: blur(24px) saturate(185%) brightness(0.82);
   /* The same glass with a lens in it, for Chromium (App.jsx turns it on and
      draws the filter). It blurs far less, or the bend would be smoothed
@@ -1314,7 +1314,10 @@ html[data-lens="on"] .link-card {
   z-index: 100;
   padding-top: 40px;
   transition: opacity 0.3s ease, transform 0.3s ease;
-  animation: chatBarFadeIn 0.4s ease-out forwards;
+  /* Not held at its end (no forwards): an animation held on opacity keeps
+     the bar a backdrop root, so the glass inside it only ever saw the bar
+     itself, never the page behind, and blurred nothing. */
+  animation: chatBarFadeIn 0.4s ease-out backwards;
 }
 
 @keyframes chatBarFadeIn {
@@ -1329,9 +1332,7 @@ html[data-lens="on"] .link-card {
 }
 
 .chat-input-bar.hidden {
-  opacity: 0;
   pointer-events: none;
-  transform: translateY(20px);
 }
 
 /* Expand Chat Button */
@@ -1391,6 +1392,30 @@ html[data-lens="on"] .link-card {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  position: relative;
+}
+/* Open, the prompts and the bar are one pane of glass (Grant, 2026-12-14:
+   "make it refract"): the glass is drawn here, behind both, so on Chromium
+   the lens bends the whole pane at its rim instead of each piece at its
+   own. It is thicker than a control's glass, more blur and more tint,
+   because a list of questions sits over whole paragraphs. */
+.chat-input-wrapper.prompts-open::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: rgba(22, 21, 20, 0.74);
+  -webkit-backdrop-filter: var(--glass-backdrop-thick);
+  backdrop-filter: var(--glass-backdrop-thick);
+  box-shadow: var(--glass-rim), 0 -18px 40px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: promptsGlassIn 0.2s ease-out;
+}
+html[data-lens="on"] .chat-input-wrapper.prompts-open::before {
+  backdrop-filter: var(--glass-lens);
+}
+@keyframes promptsGlassIn {
+  from { opacity: 0; }
 }
 
 .chat-input-container {
@@ -1404,8 +1429,7 @@ html[data-lens="on"] .link-card {
   transition: box-shadow 0.2s ease;
   position: relative;
   z-index: 1;
-  animation: inputContainerFadeIn 0.4s ease-out 0.3s forwards;
-  opacity: 0;
+  animation: inputContainerFadeIn 0.4s ease-out 0.3s backwards;
 }
 
 @keyframes inputContainerFadeIn {
@@ -1467,15 +1491,15 @@ html[data-lens="on"] .link-card {
 .chat-input-container.prompts-open {
   border-radius: 0 0 24px 24px;
 }
-/* Open, the bar's glass carries on from the panel above: no rim along the
-   join, and no lens, which would bend each piece's edges on its own. */
+/* Open, the bar's own glass steps aside for the wrapper's single pane, or
+   the bar would be two layers of glass and a rim across the join. */
 .chat-input-container.prompts-open::after,
 html[data-lens="on"] .chat-input-container.prompts-open::after,
 .chat-input-container.prompts-open:focus-within::after {
-  background: rgba(22, 21, 20, 0.74);
+  background: none;
   box-shadow: none;
-  -webkit-backdrop-filter: var(--glass-backdrop-thick);
-  backdrop-filter: var(--glass-backdrop-thick);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .chat-input-container textarea {
@@ -1547,17 +1571,10 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   color: #ABABAB;
 }
 
-/* Prompts Popup: the Ask bar's liquid glass (Grant, 2026-12-14), the same
-   tint as the bar's fill so the two read as one piece. The light along the
-   top edge moves up here from the bar, which would otherwise draw a line
-   across the join. A list of questions sits over whole paragraphs, so this
-   glass is thicker than a control's: more blur and more tint, or the page's
-   own words read through between the prompts. */
+/* Prompts Popup: it sits on the wrapper's glass (above), so it draws none
+   of its own. */
 .prompts-popup {
-  background: rgba(22, 21, 20, 0.74);
-  -webkit-backdrop-filter: var(--glass-backdrop-thick);
-  backdrop-filter: var(--glass-backdrop-thick);
-  box-shadow: var(--glass-rim), 0 -18px 40px rgba(0, 0, 0, 0.35);
+  z-index: 1;
   border-radius: 24px 24px 0 0;
   padding: 12px 8px 8px;
   display: flex;
@@ -2318,8 +2335,11 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 /* The chat belongs to the window, not to a page: the bar, and the open card
    beside the page, stay put while the page changes. */
-.chat-input-bar { view-transition-name: ask-bar; }
-.chat-overlay { view-transition-name: ask-card; }
+/* Named only while a page changes (App.jsx sets data-nav for that span): a
+   view-transition name makes its element a backdrop root, which stopped the
+   glass inside the bar from blurring the page behind it. */
+html[data-nav] .chat-input-bar { view-transition-name: ask-bar; }
+html[data-nav] .chat-overlay { view-transition-name: ask-card; }
 ::view-transition-group(ask-bar),
 ::view-transition-group(ask-card) { animation-duration: var(--dur); animation-timing-function: var(--ease-spring); }
 
@@ -2474,10 +2494,9 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     z-index: 60;
   }
   .chat-input-bar.ask-docked.hidden { transform: none; }
-  /* The card is glass now, so the bar under it would show through. Its
-     entrance animation holds its opacity at 1 (so .hidden never faded it),
-     which is why this uses visibility: hidden once the card has grown over
-     it, and back at once when the card closes. */
+  /* The card is glass now, so the bar under it would show through. .hidden
+     doesn't fade the bar, so this uses visibility: hidden once the card has
+     grown over it, and back at once when the card closes. */
   .chat-input-bar.ask-docked { transition: visibility 0s; }
   html[data-ask] .chat-input-bar.ask-docked {
     visibility: hidden;

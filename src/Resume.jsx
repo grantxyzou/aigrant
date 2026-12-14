@@ -8,7 +8,7 @@ const ABOUT_PREVIEW = {
   width: 995,
   height: 480,
   title: 'About me',
-  subtitle: 'Badminton, mixing music, running, and Pepper the cat',
+  subtitle: 'Badminton, mixing music, running, and Pepper my cat',
 }
 import { previewFor } from './linkPreviews'
 
