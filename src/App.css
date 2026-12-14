@@ -395,6 +395,9 @@ body {
   gap: 2px;
   border-radius: 20px;
   padding: 3px;
+  /* How far left the goo layer reaches: room for the download's circle, or
+     for a case study's tab, whichever is wider. */
+  --goo-reach: max(76px, calc(var(--here-w, 0px) + 24px));
   position: fixed;
   /* The same spot on every page: level with the top of the name on Home. */
   top: clamp(16px, 3vw, 40px);
@@ -413,7 +416,7 @@ body {
   top: -12px;
   right: -12px;
   bottom: -12px;
-  left: -76px;
+  left: calc(-1 * var(--goo-reach));
   pointer-events: none;
   filter: url(#ways-goo) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.18)) drop-shadow(0 12px 32px rgba(0, 0, 0, 0.26));
 }
@@ -422,7 +425,7 @@ body {
   top: 12px;
   right: 12px;
   bottom: 12px;
-  left: 76px;
+  left: var(--goo-reach);
   border-radius: 20px;
   background: #1b1a19;
 }
@@ -455,6 +458,29 @@ body {
 }
 .ways-with-pdf .ways-goo-bud { top: 0; left: 0; width: 100%; height: 100%; }
 
+/* A case study's tab: a capsule as wide as its name that buds out of the
+   pill's left end like the download's circle, and lands the same 9px out. */
+.ways-goo-here-slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 9px);
+  width: var(--here-w, 0px);
+}
+.ways-goo-here {
+  position: absolute;
+  top: 22.5%;
+  left: calc(100% + 9px);
+  width: 24px;
+  height: 55%;
+  border-radius: 20px;
+  background: #1b1a19;
+  transition-property: top, left, width, height;
+  transition-duration: 0.62s;
+  transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.ways-with-here .ways-goo-here { top: 0; left: 0; width: 100%; height: 100%; }
+
 /* The lit highlight, drawn solid and faded as a layer so it can melt. It
    slides between Home and About with a short trail that stretches behind it
    and catches up. --pi is the page's slot: 0 for Home, 1 for About. */
@@ -468,6 +494,10 @@ body {
 }
 .ways-at-home { --pi: 0; }
 .ways-at-about { --pi: 1; }
+/* On a case study neither Home nor About is lit: the highlight slides to the
+   left end, toward the new tab, and shrinks away. */
+.ways-at-case { --pi: 0; }
+.ways-at-case .ways-hl-blob { --s: 0; }
 .ways-hl-blob {
   /* --x: which slot the blob sits on; --s: its size, 1 = the whole slot
      less 2px each side, shrunk about its centre. */
@@ -491,6 +521,7 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .ways-goo-bud,
+  .ways-goo-here,
   .ways-hl-blob { transition: none; }
 }
 
@@ -528,12 +559,36 @@ body {
   stroke-linejoin: round;
 }
 .ways-toggle .ways-download:hover { color: #c9a84c; }
+/* The case study's tab itself, on top of its capsule: lit, and filled from
+   the left as far as the visitor has read (--read, 0 to 1, set on scroll). */
+.ways-toggle .ways-here {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 9px);
+  padding: 4px 12px;
+  border-radius: 20px;
+  animation: ways-download-in 0.25s ease 0.28s both;
+}
+.ways-here-fill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) * var(--read, 0));
+  min-width: 0;
+  border-radius: 16px;
+  background: rgba(201, 168, 76, 0.16);
+  pointer-events: none;
+}
+.ways-here-label { position: relative; }
 @keyframes ways-download-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ways-toggle .ways-download { animation: none; }
+  .ways-toggle .ways-download,
+  .ways-toggle .ways-here { animation: none; }
 }
 
 .ways-option.active {

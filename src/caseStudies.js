@@ -20,6 +20,9 @@
 //
 // `skill` ({ label, line }) is how the end of every other case study shows
 // this one: the skill it demonstrates, and one line on where.
+//
+// `tabLabel` is the page's short name for the menu's third tab, the one that
+// buds out beside Home and About while this case study is open.
 
 export const caseStudies = {
   'advertising-analytics': {
@@ -28,6 +31,7 @@ export const caseStudies = {
     accent: 'gold',
     mood: 'hearth',
     navLabel: 'Advertising Analytics',
+    tabLabel: 'Ad Analytics',
     title: 'Advertising Analytics',
     subtitle: 'Ad analytics for Amazon sellers using Jungle Scout’s consumer product, Orange.',
     highlights: [
@@ -233,6 +237,7 @@ export const caseStudies = {
     accent: 'azure',
     mood: 'tide',
     navLabel: 'Azure Storage Mover',
+    tabLabel: 'Storage Mover',
     title: 'Azure Storage Mover',
     subtitle: 'Move files and objects into Azure Storage from on-premises systems, other clouds, or another Azure tenant.',
     highlights: [
@@ -289,6 +294,7 @@ export const caseStudies = {
     accent: 'azure',
     mood: 'tide',
     navLabel: 'Azure Files',
+    tabLabel: 'Azure Files',
     title: 'Azure Files',
     subtitle: 'Managed file shares in Azure.',
     highlights: [
@@ -340,6 +346,7 @@ export const caseStudies = {
     accent: 'azure',
     mood: 'tide',
     navLabel: 'Microsoft Cost Management',
+    tabLabel: 'Cost Mgmt',
     title: 'Microsoft Cost Management',
     subtitle: 'Azure’s tool for understanding and managing cloud spend.',
     highlights: [
@@ -381,6 +388,7 @@ export const caseStudies = {
     accent: 'gold',
     mood: 'dawn',
     navLabel: 'BPM',
+    tabLabel: 'BPM',
     title: 'BPM — a badminton club, run by an app I own end to end',
     subtitle: 'An app I built to run my weekly badminton club.',
     highlights: [

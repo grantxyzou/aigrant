@@ -1,5 +1,5 @@
 import './App.css'
-import { useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react'
 import { flushSync } from 'react-dom'
 import { FaLinkedinIn, FaRegEnvelope } from 'react-icons/fa'
 import ChatInterface from './ChatInterface'
@@ -51,13 +51,19 @@ const readMinutes = (cs) => {
 // so the position with or without download should be visually same
 // location"). It comes first in the markup so the tab order matches what
 // is seen.
+// On a case study a third tab buds out of the pill the same way, to the left,
+// named for the page and lit, its fill growing as the visitor reads down
+// (Grant, 2026-12-14: Home lit there was "technically not correct"; option 3
+// of three). Home and About stay put and neither is lit.
 // The page the nav last showed. Each page mounts its own nav, so the new one
 // starts from here and then moves: the highlight slides over and the
 // download buds out instead of just appearing.
 let lastWay = null
 
-const WaysIn = ({ onNavigate, active, download = false }) => {
-  const way = `${active}${download ? ' ways-with-pdf' : ''}`
+const WaysIn = ({ onNavigate, active, download = false, here = null }) => {
+  const way = `${here ? 'case ways-with-here' : active}${download ? ' ways-with-pdf' : ''}`
+  const nav = useRef(null)
+  const hereLink = useRef(null)
   const [shown, setShown] = useState(lastWay ?? way)
   useEffect(() => {
     lastWay = way
@@ -67,8 +73,43 @@ const WaysIn = ({ onNavigate, active, download = false }) => {
     return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner) }
   }, [way, shown])
 
+  // The third tab's circle on the goo layer is drawn to the tab's own width.
+  const hereLabel = here?.label
+  useLayoutEffect(() => {
+    if (hereLabel && hereLink.current && nav.current) {
+      nav.current.style.setProperty('--here-w', `${hereLink.current.offsetWidth}px`)
+    }
+  }, [hereLabel])
+
+  // How far down the case study the visitor is, measured as the cards at its
+  // end measure it: the top of the page to the end section reaching the
+  // bottom of the screen.
+  const hereHref = here?.href
+  useEffect(() => {
+    if (!hereHref) return undefined
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      const end = document.querySelector('.cs-end')
+      const link = hereLink.current
+      if (!end || !link) return
+      const endTop = end.getBoundingClientRect().top + window.scrollY
+      const part = Math.min(1, Math.max(0, window.scrollY / Math.max(1, endTop - window.innerHeight)))
+      link.style.setProperty('--read', part.toFixed(3))
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure) }
+    measure()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [hereHref])
+
   return (
-    <nav className={`ways-toggle ways-at-${shown}`} aria-label="Main navigation">
+    <nav ref={nav} className={`ways-toggle ways-at-${shown}`} aria-label="Main navigation">
       {/* Goo (Grant, 2026-12-06: "grow out like dynamic island"): the pill and
           the download's circle are drawn on one layer that is blurred and
           sharpened again, so where they touch they melt into one shape. The
@@ -89,7 +130,10 @@ const WaysIn = ({ onNavigate, active, download = false }) => {
         </defs>
       </svg>
       <span className="ways-goo" aria-hidden="true">
-        <span className="ways-goo-pill"><span className="ways-goo-slot"><span className="ways-goo-bud" /></span></span>
+        <span className="ways-goo-pill">
+          <span className="ways-goo-slot"><span className="ways-goo-bud" /></span>
+          <span className="ways-goo-here-slot"><span className="ways-goo-here" /></span>
+        </span>
       </span>
       <span className="ways-hl" aria-hidden="true">
         <span className="ways-hl-blob ways-hl-trail" />
@@ -106,10 +150,22 @@ const WaysIn = ({ onNavigate, active, download = false }) => {
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14" /></svg>
         </a>
       )}
+      {here && (
+        <a
+          ref={hereLink}
+          href={here.href}
+          className="ways-option ways-here active"
+          aria-current="page"
+          onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+        >
+          <span className="ways-here-fill" aria-hidden="true" />
+          <span className="ways-here-label">{here.label}</span>
+        </a>
+      )}
       <a
         href="/"
-        className={`ways-option${active === 'home' ? ' active' : ''}`}
-        aria-current={active === 'home' ? 'page' : undefined}
+        className={`ways-option${active === 'home' && !here ? ' active' : ''}`}
+        aria-current={active === 'home' && !here ? 'page' : undefined}
         onClick={(e) => {
           e.preventDefault()
           if (window.location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -385,7 +441,14 @@ export default function App(){
     return (
       <>
         <div className={`bg-aurora mood-${caseStudies[caseSlug].mood || 'dawn'}`} aria-hidden="true" />
-        <WaysIn onNavigate={navigate} active="home" />
+        <WaysIn
+          onNavigate={navigate}
+          active="home"
+          here={{
+            label: caseStudies[caseSlug].tabLabel || caseStudies[caseSlug].navLabel || caseStudies[caseSlug].title,
+            href: `/work/${caseSlug}`,
+          }}
+        />
         <CaseStudy
           data={caseStudies[caseSlug]}
           arriving={arriving}
