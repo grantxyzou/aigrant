@@ -5,6 +5,8 @@ import CaseVisual from './CaseVisuals'
 import { highlightParts } from './highlights'
 import { PreviewLink } from './links'
 import { readProgress, saveProgress } from './readState'
+import { PepperSpot } from './pepper'
+import { CASE_PEPPER } from './pepperState'
 
 // Presentational case-study page. Framework-portable (no Vite/Next specifics),
 // so it survives the eventual Next.js migration — only the routing shim changes.
@@ -269,6 +271,10 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
             the contact. A page with no others (the story canvas) has no end. */}
         {others.length > 0 && (
           <footer className="cs-end" ref={end}>
+            {/* Pepper, on the line (pepper.jsx). */}
+            {CASE_PEPPER[data.slug] && (
+              <PepperSpot id={CASE_PEPPER[data.slug].id} pose={CASE_PEPPER[data.slug].pose} className="pepper-on-end" />
+            )}
             <nav className="cs-more" aria-labelledby="cs-more-label">
               <h2 id="cs-more-label" className="cs-more-label">More of what I do</h2>
               <div className="cs-more-grid">

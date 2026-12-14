@@ -5,6 +5,7 @@ import { CONTACT_EMAIL, CONTACT_HREF } from './config'
 import { bio, about } from './profile'
 import { PreviewLink, SocialChip, CopyEmail, Pieces } from './links'
 import { previewFor } from './linkPreviews'
+import { PepperBook } from './pepper'
 
 // The About page (/about): who Grant is outside the resume, which is Home.
 // Built from the canvas board "Proposal: About me" (Grant, 2026-12-13:
@@ -98,6 +99,8 @@ export default function About({ onNavigate, arriving = false }) {
           </div>
           <GitHubActivity />
         </section>
+
+        <PepperBook />
       </article>
     </div>
   )

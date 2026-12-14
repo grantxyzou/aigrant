@@ -8,6 +8,8 @@ import CaseStudy from './CaseStudy'
 import StoryCanvas from './StoryCanvas'
 import Resume from './Resume'
 import About from './About'
+import { PepperLayer, PepperSpot, PepperSlaps } from './pepper'
+import { useNameSlap } from './pepperState'
 import { resume, RESUME_PDF } from './resume.js'
 import { caseStudies } from './caseStudies'
 import { SocialChip, CopyEmail } from './links'
@@ -311,13 +313,16 @@ const SocialLinks = () => (
 // The name at the top of Home and About. It scrolls away with the page, as a
 // case study's top does: only the controls float (Grant, 2026-12-14, "the
 // blur on the top bar is inconsistent with the rest of the page now").
-const SiteHeader = () => (
+// Five quick clicks on the name slap Pepper stickers where you click (pepper.jsx).
+const SiteHeader = () => {
+  const slap = useNameSlap()
+  return (
   <header className="header-sticky">
     <div className="header-container">
       <div className="header-inner">
         <div className="header-left">
           <div>
-            <span className="header-name">Grant Zou</span>
+            <span className="header-name" onClick={slap.onClick}>Grant Zou</span>
           </div>
           <div className="header-title">
             <div className="header-ai">
@@ -329,8 +334,10 @@ const SiteHeader = () => (
         </div>
       </div>
     </div>
+    <PepperSlaps slaps={slap.slaps} peel={slap.peel} />
   </header>
-)
+  )
+}
 
 export default function App(){
 
@@ -536,6 +543,7 @@ export default function App(){
         {/* The same chat as the homepage. The shared key keeps one chat (and
             its conversation) alive as the reader moves between pages. */}
         <ChatInterface key="ask" onNavigate={navigate} />
+        <PepperLayer key="pepper" />
       </>
     )
   }
@@ -548,6 +556,7 @@ export default function App(){
         <WaysIn onNavigate={navigate} active="about" />
         <About onNavigate={navigate} arriving={arriving} />
         <ChatInterface key="ask" onNavigate={navigate} />
+        <PepperLayer key="pepper" />
       </>
     )
   }
@@ -566,8 +575,10 @@ export default function App(){
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
         <div className="notfound">
+          <PepperSpot id="loaf" stay className="pepper-404" />
           <p className="notfound-code">404</p>
           <h1 className="notfound-title">This page doesn’t exist.</h1>
+          <p className="notfound-pepper">Pepper is sitting on this page.</p>
           <p className="notfound-body">The address may be mistyped, or the page may have moved. Here is what is here:</p>
           <nav className="notfound-links" aria-label="Pages on this site">
             <a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Home</a>
@@ -580,6 +591,7 @@ export default function App(){
           </nav>
         </div>
         <ChatInterface key="ask" onNavigate={navigate} />
+        <PepperLayer key="pepper" />
       </>
     )
   }
@@ -595,6 +607,7 @@ export default function App(){
       {/* The card floats at the bottom of the left column on wide screens,
           over the chat bar; on a phone it closes the page. */}
       <aside className={`sidebar home-reach${arriving ? ' arrive' : ''}`}>
+        <PepperSpot id="stare" pose="peek" className="pepper-on-reach" />
         <div className="sidebar-card rise" style={{ '--i': 1 }}>
           <SocialLinks />
         </div>
@@ -603,6 +616,7 @@ export default function App(){
       {/* Ask — always available. It docks under the reach card whenever
           there is a left column (see ChatInterface). */}
       <ChatInterface key="ask" onNavigate={navigate} />
+      <PepperLayer key="pepper" />
     </>
   )
 }
