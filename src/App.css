@@ -196,6 +196,18 @@ body {
   will-change: transform, opacity;
 }
 
+/* Phones: the weather fades out over the last stretch of the screen.
+   Safari (iOS 26) doesn't draw fixed layers under its bottom toolbar, only
+   the page, so the bell, brightest at the very bottom, ended in a hard line
+   where the toolbar's plain dark began. Faded to the page colour at that
+   edge, there is no line to see. */
+@media (max-width: 768px) {
+  .bg-aurora {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent);
+  }
+}
+
 /* Rule: pause weather on prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .bg-aurora::before,
