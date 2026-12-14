@@ -282,17 +282,21 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
                     >
                       <span className="cs-more-skill">{o.skill}</span>
                       {o.line && <span className="cs-more-line">{o.line}</span>}
-                      <span className="cs-more-meta">
-                        {o.project} · {done ? (
-                          <span className="cs-more-read">
-                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>
-                            Read
+                      <span className="cs-more-meta">{o.project} · {o.minutes} min read</span>
+                      {(started || done) && (
+                        <span className="cs-more-progress">
+                          <span className="cs-more-progress-label">Reading progress</span>
+                          <span
+                            className="cs-more-progress-bar"
+                            role="progressbar"
+                            aria-label={`Reading progress, ${o.project}`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.round(Math.min(part, 1) * 100)}
+                          >
+                            <span style={{ width: `${Math.round(Math.min(part, 1) * 100)}%` }} />
                           </span>
-                        ) : started ? `${Math.round(part * 100)}% read` : `${o.minutes} min read`}
-                      </span>
-                      {started && (
-                        <span className="cs-more-progress" aria-hidden="true">
-                          <span style={{ width: `${Math.round(part * 100)}%` }} />
+                          <span className="cs-more-progress-value">{Math.round(Math.min(part, 1) * 100)}%</span>
                         </span>
                       )}
                     </a>

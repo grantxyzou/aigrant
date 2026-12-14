@@ -76,8 +76,6 @@
 }
 
 .cs-more-card {
-  position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -119,41 +117,40 @@
   letter-spacing: 0.04em;
 }
 
-/* One this visitor has started: a thin fill along the card's foot shows how
-   far they got. */
+/* One this visitor has started or read: at the card's foot, "Reading
+   progress", a bar filled to how far they got, and the percent. */
 .cs-more-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--gz-ink-subtle);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
-.cs-more-progress span {
+.cs-more-progress-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.cs-more-progress-bar span {
   display: block;
   height: 100%;
+  border-radius: 2px;
   background: var(--gz-mustard);
-  opacity: 0.7;
 }
-
-/* One this visitor has read: the card steps back a little and says so. */
-.cs-more-card.is-read .cs-more-skill { color: rgba(232, 228, 220, 0.72); }
-.cs-more-card.is-read .cs-more-line { color: rgba(255, 255, 255, 0.55); }
-.cs-more-read {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.cs-more-progress-value {
+  min-width: 4ch;
+  text-align: right;
   color: var(--gz-mustard);
 }
-.cs-more-read svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+
+/* One this visitor has read: the card steps back a little. */
+.cs-more-card.is-read .cs-more-skill { color: rgba(232, 228, 220, 0.72); }
+.cs-more-card.is-read .cs-more-line { color: rgba(255, 255, 255, 0.55); }
 
 .cs-end-actions {
   display: flex;
