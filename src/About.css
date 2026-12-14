@@ -56,7 +56,11 @@
 .about-photo {
   display: block;
   flex: none;
-  height: min(162px, (100cqw - var(--gaps) * 10px) / var(--ratios));
+  /* The row runs the full grid, from the line the name and the Ask bar
+     start on to the text's right edge (Grant, 2026-12-14): the height is
+     whatever makes the five fill that width exactly, so they grow with the
+     page instead of shrinking or wrapping. */
+  height: calc((100cqw - var(--gaps) * 10px) / var(--ratios));
   width: auto;
   aspect-ratio: var(--ar);
   object-fit: cover;

@@ -101,6 +101,8 @@ html, body {
   --glass-tint: rgba(22, 21, 20, 0.45);
   --glass-backdrop: blur(8px) saturate(185%) brightness(0.82);
   --glass-rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.13);
+  /* Thicker glass, for a panel that sits over paragraphs (the prompts). */
+  --glass-backdrop-thick: blur(24px) saturate(185%) brightness(0.82);
   /* The same glass with a lens in it, for Chromium (App.jsx turns it on and
      draws the filter). It blurs far less, or the bend would be smoothed
      away, and darkens a touch more so the labels still hold. */
@@ -1465,6 +1467,16 @@ html[data-lens="on"] .link-card {
 .chat-input-container.prompts-open {
   border-radius: 0 0 24px 24px;
 }
+/* Open, the bar's glass carries on from the panel above: no rim along the
+   join, and no lens, which would bend each piece's edges on its own. */
+.chat-input-container.prompts-open::after,
+html[data-lens="on"] .chat-input-container.prompts-open::after,
+.chat-input-container.prompts-open:focus-within::after {
+  background: rgba(22, 21, 20, 0.74);
+  box-shadow: none;
+  -webkit-backdrop-filter: var(--glass-backdrop-thick);
+  backdrop-filter: var(--glass-backdrop-thick);
+}
 
 .chat-input-container textarea {
   flex: 1;
@@ -1535,16 +1547,22 @@ html[data-lens="on"] .link-card {
   color: #ABABAB;
 }
 
-/* Prompts Popup */
+/* Prompts Popup: the Ask bar's liquid glass (Grant, 2026-12-14), the same
+   tint as the bar's fill so the two read as one piece. The light along the
+   top edge moves up here from the bar, which would otherwise draw a line
+   across the join. A list of questions sits over whole paragraphs, so this
+   glass is thicker than a control's: more blur and more tint, or the page's
+   own words read through between the prompts. */
 .prompts-popup {
-  background: rgba(28, 27, 27, 0.97);
-  box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.35);
+  background: rgba(22, 21, 20, 0.74);
+  -webkit-backdrop-filter: var(--glass-backdrop-thick);
+  backdrop-filter: var(--glass-backdrop-thick);
+  box-shadow: var(--glass-rim), 0 -18px 40px rgba(0, 0, 0, 0.35);
   border-radius: 24px 24px 0 0;
   padding: 12px 8px 8px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  backdrop-filter: blur(20px);
   animation: promptsSlideUp 0.2s ease-out;
   position: relative;
 }
