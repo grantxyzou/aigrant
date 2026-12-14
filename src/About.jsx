@@ -20,7 +20,8 @@ const ELSEWHERE = [
 ]
 
 // Four photos from Grant (2026-12-14), cropped the way he framed them. They
-// share one height, so each one's width follows its own shape (w / h). The
+// share one height, so each one's width follows its own shape (w / h); on a
+// desktop the row reaches left into the empty column under the name. The
 // call photo's monitor notes and the other person's video tile are blurred
 // into the pixels, and re-encoding to webp drops the camera's location data.
 const PHOTOS = [
@@ -53,7 +54,7 @@ export default function About({ onNavigate, arriving = false }) {
               />
             </p>
           ))}
-          <div className="about-photos">
+          <div className="about-photos" style={{ '--ratios': PHOTOS.reduce((sum, photo) => sum + photo.w / photo.h, 0), '--gaps': PHOTOS.length - 1 }}>
             {PHOTOS.map((photo) => (
               <img key={photo.src} className="about-photo" src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} style={{ '--ar': photo.w / photo.h }} loading="lazy" decoding="async" />
             ))}

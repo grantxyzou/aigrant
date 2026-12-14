@@ -16,7 +16,7 @@
 
 .about {
   max-width: 780px;
-  container-type: inline-size;
+  container: about / inline-size;
 }
 
 /* The greeting: the same type as the name in the header (Grant, on the
@@ -36,28 +36,36 @@
 }
 .about-hello + .about-text { margin-top: 20px; }
 
-/* Four photos at one height. Each grows by its own width-to-height ratio
-   (--ar) from a zero basis, so the row fills the column and every photo comes
-   out the same height. On a phone the row would be too short to see, so it
-   becomes a strip you swipe, still one height. Fill only, rounded like the
-   cards. */
+/* The photos, one row at one height. Each is as wide as its own shape
+   (--ar, width over height). On a desktop the row reaches left into the empty
+   column under the name (Grant: "extend to the white space on the left, keep
+   the current height"): it ends where the text ends and grows leftward, 162px
+   tall, shrinking only if the row would not fit (--ratios, the shapes added
+   up, and --gaps). On a phone it becomes a strip you swipe, still one height.
+   Fill only, rounded like the cards. */
 .about-photos {
   display: flex;
+  justify-content: flex-end;
   gap: 10px;
   margin-top: 32px;
+  container-type: inline-size;
+}
+@media (min-width: 769px) {
+  .about-photos { margin-left: calc(var(--ask-left) - var(--ask-column)); }
 }
 .about-photo {
   display: block;
-  flex: var(--ar) 1 0;
-  min-width: 0;
-  height: auto;
+  flex: none;
+  height: min(162px, (100cqw - var(--gaps) * 10px) / var(--ratios));
+  width: auto;
   aspect-ratio: var(--ar);
   object-fit: cover;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.04);
 }
-@container (max-width: 520px) {
+@container about (max-width: 520px) {
   .about-photos {
+    justify-content: flex-start;
     gap: 8px;
     margin-right: calc(-1 * var(--page-padding));
     padding-right: var(--page-padding);
