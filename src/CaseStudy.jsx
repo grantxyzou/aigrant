@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BPM_STATS_URL } from './config'
 import CaseVisual from './CaseVisuals'
 import { highlightParts } from './highlights'
+import { PreviewLink } from './links'
 
 // Presentational case-study page. Framework-portable (no Vite/Next specifics),
 // so it survives the eventual Next.js migration — only the routing shim changes.
@@ -55,12 +56,12 @@ function Cites({ cites, onCite }) {
     <div className="cs-cites">
       <span className="cs-cites-label">Source</span>
       {cites.map((c) => (
-        <a
+        <PreviewLink
           key={c.href}
           href={c.href}
           className="cs-cite"
           onClick={(e) => { if (onCite) { e.preventDefault(); onCite(c.href) } }}
-        >{c.label}</a>
+        >{c.label}</PreviewLink>
       ))}
     </div>
   )

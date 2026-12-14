@@ -384,12 +384,9 @@
   letter-spacing: 0.05em;
 }
 .cs-cite {
-  color: var(--cs-accent);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 13px;
-  text-decoration: none;
 }
-.cs-cite:hover { text-decoration: underline; }
 
 /* Live numbers strip (BPM) ------------------------------------------------ */
 .cs-live {
