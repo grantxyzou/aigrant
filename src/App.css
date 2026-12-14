@@ -500,7 +500,8 @@ html[data-lens="on"] .ways-glass .ways-goo-here,
 html[data-lens="on"] .ways-back,
 html[data-lens="on"] .sidebar-card,
 html[data-lens="on"] .chat-input-container::after,
-html[data-lens="on"] .about-chip {
+html[data-lens="on"] .about-chip,
+html[data-lens="on"] .link-card {
   backdrop-filter: var(--glass-lens);
 }
 .ways-glass .ways-goo-bud,
@@ -661,19 +662,21 @@ html[data-lens="on"] .about-chip {
   text-decoration-color: rgba(220, 189, 100, 0.95);
 }
 
-/* Its card: liquid glass beside the link, the product's picture and name.
-   Placed by links.jsx (fixed, centred on the link's line), so it only fades
-   and slides the last few pixels toward the link. */
+/* Its card: the menu's liquid glass beside the link (Grant, 2026-12-14),
+   the product's picture and name. The text under it is still there to read
+   through the glass, so the tint is the Ask bar's stronger one. Placed by
+   links.jsx (fixed, centred on the link's line), so it only fades and slides
+   the last few pixels toward the link. */
 .link-card {
   position: fixed;
   z-index: 1000;
   display: block;
   padding: 8px 8px 12px;
   border-radius: 14px;
-  background: rgba(44, 44, 48, 0.55);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: rgba(22, 21, 20, 0.62);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim), 0 16px 48px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   opacity: 0;
   transform: translate(-6px, -50%) scale(0.98);
