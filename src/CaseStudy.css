@@ -509,7 +509,7 @@
   background: var(--c-0b0b0b);
   box-shadow: 0 18px 40px -16px var(--c-000000-70), 0 0 0 1px var(--c-ffffff-8);
   transform: rotate(-3deg);
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--dur) var(--ease-spring);
 }
 .cs-site:hover .cs-site-phone { transform: rotate(-1deg) translateY(-4px); }
 .cs-site-phone video {

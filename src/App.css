@@ -79,12 +79,19 @@ html, body {
   --content-max-width: 1440px;
 
   /* Motion. One curve for everything that moves (quick start, soft landing:
-     the curve of an iOS sheet), and three durations. See "Motion" at the end
+     the curve of an iOS sheet), and three durations. The glass shapes have
+     their own bounce, below. See "Motion" at the end
      of this file for how they are used. */
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-fast: 0.2s;
   --dur: 0.4s;
   --dur-slow: 0.6s;
+  /* The one exception to the curve: the gooey glass shapes (the Ways to
+     read toggle and its highlight, the send button lighting up) overshoot
+     a little and settle, like a drop of liquid. */
+  --ease-bounce: cubic-bezier(0.34, 1.45, 0.5, 1);
+  --ease-bounce-soft: cubic-bezier(0.3, 1.2, 0.5, 1);
+  --dur-glass: 0.62s;
 
   /* Surfaces. No container on this site has an outline: a card is a lighter
      fill than the page, and a shadow lifts it. Two heights: a card that sits
@@ -267,7 +274,6 @@ body {
   justify-content: space-between;
   align-items: flex-start;
   display: flex;
-  transition: padding 0.3s ease;
 }
 
 .header-inner {
@@ -292,7 +298,6 @@ body {
   font-weight: 600;
   line-height: 31.20px;
   word-wrap: break-word;
-  transition: font-size 0.3s ease, line-height 0.3s ease;
 }
 
 .header-name {
@@ -302,7 +307,6 @@ body {
   font-weight: 600;
   line-height: 31.20px;
   word-wrap: break-word;
-  transition: font-size 0.3s ease, line-height 0.3s ease;
 }
 
 .header-title {
@@ -323,7 +327,6 @@ body {
   font-size: 24px;
   font-family: 'IBM Plex Sans', sans-serif;
   line-height: 31.20px;
-  transition: font-size 0.3s ease, line-height 0.3s ease;
 }
 
 .header-a,
@@ -348,7 +351,6 @@ body {
   font-weight: 400;
   line-height: 31.20px;
   word-wrap: break-word;
-  transition: font-size 0.3s ease, line-height 0.3s ease;
 }
 
 .header-right {
@@ -497,8 +499,8 @@ html[data-theme-swap]::view-transition-new(root) {
   border-radius: 50%;
   background: var(--c-1b1a19);
   transition-property: top, left, width, height;
-  transition-duration: 0.62s;
-  transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
+  transition-duration: var(--dur-glass);
+  transition-timing-function: var(--ease-bounce);
 }
 .ways-with-pdf .ways-goo-bud { top: 0; left: 0; width: 100%; height: 100%; }
 
@@ -519,7 +521,7 @@ html[data-theme-swap]::view-transition-new(root) {
   box-shadow: var(--glass-rim), 0 1px 3px var(--c-000000-18), 0 12px 32px var(--c-000000-26);
   text-decoration: none;
   transform-origin: left center;
-  animation: ways-back-in 0.62s cubic-bezier(0.34, 1.45, 0.5, 1) both;
+  animation: ways-back-in var(--dur-glass) var(--ease-bounce) both;
 }
 .ways-back:hover .ways-option { color: var(--t-e8e4dc-90); }
 .ways-back:focus-visible { outline: 2px solid var(--t-c9a84c); outline-offset: 2px; }
@@ -549,8 +551,8 @@ html[data-theme-swap]::view-transition-new(root) {
   border-radius: 20px;
   background: var(--c-1b1a19);
   transition-property: top, left, width, height;
-  transition-duration: 0.62s;
-  transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
+  transition-duration: var(--dur-glass);
+  transition-timing-function: var(--ease-bounce);
 }
 .ways-with-here .ways-goo-here { top: 0; left: 0; width: 100%; height: 100%; }
 
@@ -627,13 +629,14 @@ html[data-lens="on"] .link-card {
   border-radius: 16px;
   background: var(--c-c9a84c);
   transition-property: top, left, width, height;
-  transition-duration: 0.62s;
-  transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
+  transition-duration: var(--dur-glass);
+  transition-timing-function: var(--ease-bounce);
 }
 .ways-hl-trail {
   --s: 0.7;
-  transition-duration: 0.8s;
-  transition-timing-function: cubic-bezier(0.3, 1.2, 0.5, 1);
+  /* The trail lags the highlight, a little softer. */
+  transition-duration: calc(var(--dur-glass) + var(--dur-fast));
+  transition-timing-function: var(--ease-bounce-soft);
 }
 @media (prefers-reduced-motion: reduce) {
   .ways-goo-bud,
@@ -1409,7 +1412,7 @@ html[data-lens="on"] .link-card {
   /* Not held at its end (no forwards): an animation held on opacity keeps
      the bar a backdrop root, so the glass inside it only ever saw the bar
      itself, never the page behind, and blurred nothing. */
-  animation: chatBarFadeIn 0.4s ease-out backwards;
+  animation: chatBarFadeIn var(--dur) var(--ease-spring) backwards;
 }
 
 @keyframes chatBarFadeIn {
@@ -1443,7 +1446,7 @@ html[data-lens="on"] .link-card {
   justify-content: center;
   color: var(--t-ababab);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .expand-chat-button:hover {
@@ -1501,7 +1504,7 @@ html[data-lens="on"] .link-card {
   backdrop-filter: var(--glass-backdrop-thick);
   box-shadow: var(--glass-rim), 0 -18px 40px var(--c-000000-35);
   pointer-events: none;
-  animation: promptsGlassIn 0.2s ease-out;
+  animation: promptsGlassIn var(--dur-fast) var(--ease-spring);
 }
 html[data-lens="on"] .chat-input-wrapper.prompts-open::before {
   backdrop-filter: var(--glass-lens);
@@ -1521,7 +1524,7 @@ html[data-lens="on"] .chat-input-wrapper.prompts-open::before {
   transition: box-shadow 0.2s ease;
   position: relative;
   z-index: 1;
-  animation: inputContainerFadeIn 0.4s ease-out 0.3s backwards;
+  animation: inputContainerFadeIn var(--dur) var(--ease-spring) var(--dur-fast) backwards;
 }
 
 @keyframes inputContainerFadeIn {
@@ -1534,14 +1537,15 @@ html[data-lens="on"] .chat-input-wrapper.prompts-open::before {
 }
 
 /* A soft glow behind the bar: it comes up once to point at the chat, then
-   goes. No ring around the bar; the fill and its shadow lift it. */
+   goes. It starts once the bar has faded in (--dur-fast + --dur). No ring
+   around the bar; the fill and its shadow lift it. */
 .chat-input-container::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   box-shadow: 0 0 30px var(--c-8fa2b0-50), 0 0 60px var(--c-beb293-30);
-  animation: inputGlowEntrance 1.5s ease-in-out 0.3s forwards;
+  animation: inputGlowEntrance calc(var(--dur-slow) * 2) ease-in-out var(--dur-slow) forwards;
   z-index: -1;
   opacity: 0;
   pointer-events: none;
@@ -1629,7 +1633,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   justify-content: center;
   color: var(--t-ffffff);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
   flex-shrink: 0;
 }
 
@@ -1654,7 +1658,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   justify-content: center;
   color: var(--t-888888);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
   flex-shrink: 0;
 }
 
@@ -1672,7 +1676,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   display: flex;
   flex-direction: column;
   gap: 4px;
-  animation: promptsSlideUp 0.2s ease-out;
+  animation: promptsSlideUp var(--dur-fast) var(--ease-spring);
   position: relative;
 }
 
@@ -1705,7 +1709,6 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   font-size: 0.9rem;
   text-align: left;
   cursor: pointer;
-  transition: all 0.15s ease;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1760,7 +1763,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   );
   border-radius: 24px 24px 0 0;
   opacity: 0;
-  transition: opacity 1s ease;
+  transition: opacity var(--dur) ease;
 }
 
 .chat-overlay.open::before {
@@ -1786,7 +1789,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   pointer-events: none;
   z-index: -1;
   opacity: 0;
-  transition: opacity 1s ease 0.3s;
+  transition: opacity var(--dur) ease;
 }
 
 .chat-overlay.open::after {
@@ -1904,7 +1907,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
   position: relative;
 }
 
@@ -1939,7 +1942,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
 .chat-overlay-messages .message {
   display: flex;
   max-width: 85%;
-  animation: messageSlideUp 0.3s ease-out;
+  animation: messageSlideUp var(--dur) var(--ease-spring);
 }
 
 @keyframes messageSlideUp {
@@ -2120,7 +2123,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   justify-content: center;
   color: var(--t-ffffff);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
   flex-shrink: 0;
 }
 
@@ -2145,7 +2148,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
 .chat-overlay-input button.send-ready {
   background: var(--c-c9a84c);
   color: var(--t-1b1a19);
-  animation: send-ready 0.45s cubic-bezier(0.34, 1.45, 0.5, 1);
+  animation: send-ready 0.45s var(--ease-bounce);
 }
 .chat-input-container button.send-ready:hover,
 .chat-overlay-input button.send-ready:hover {
@@ -2171,7 +2174,7 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   background: var(--c-000000-60);
   backdrop-filter: blur(4px);
   z-index: 150;
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeIn var(--dur) ease;
 }
 
 @keyframes fadeIn {
@@ -2432,10 +2435,10 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-timing-function: var(--ease-spring); animation-fill-mode: both; }
 
-html[data-nav="forward"]::view-transition-old(root) { animation-name: page-out-forward; animation-duration: 0.22s; }
-html[data-nav="forward"]::view-transition-new(root) { animation-name: page-in-forward; animation-duration: 0.5s; }
-html[data-nav="back"]::view-transition-old(root) { animation-name: page-out-back; animation-duration: 0.22s; }
-html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back; animation-duration: 0.5s; }
+html[data-nav="forward"]::view-transition-old(root) { animation-name: page-out-forward; animation-duration: var(--dur-fast); }
+html[data-nav="forward"]::view-transition-new(root) { animation-name: page-in-forward; animation-duration: var(--dur); }
+html[data-nav="back"]::view-transition-old(root) { animation-name: page-out-back; animation-duration: var(--dur-fast); }
+html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back; animation-duration: var(--dur); }
 
 /* The chat belongs to the window, not to a page: the bar, and the open card
    beside the page, stay put while the page changes. */
@@ -2444,8 +2447,10 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
    glass inside the bar from blurring the page behind it. */
 html[data-nav] .chat-input-bar { view-transition-name: ask-bar; }
 html[data-nav] .chat-overlay { view-transition-name: ask-card; }
+html[data-nav] .ask-card-shadow { view-transition-name: ask-card-shadow; }
 ::view-transition-group(ask-bar),
-::view-transition-group(ask-card) { animation-duration: var(--dur); animation-timing-function: var(--ease-spring); }
+::view-transition-group(ask-card),
+::view-transition-group(ask-card-shadow) { animation-duration: var(--dur); animation-timing-function: var(--ease-spring); }
 
 /* Arrival: the first page a visitor lands on settles in once, top to bottom,
    60ms apart. Moving between pages afterwards uses the page transition. */
@@ -2557,6 +2562,9 @@ html[data-nav] .chat-overlay { view-transition-name: ask-card; }
 
 .chat-empty-prompt { white-space: normal; }
 
+/* The docked card's shadow layer (below) exists only in that layout. */
+.ask-card-shadow { display: none; }
+
 /* Docked chat — every page, at the widths where there is a left column (the
    bio card is on the side, not on top). Narrower than this, the phone layout,
    the chat is the centred bar along the bottom and a sheet.
@@ -2616,7 +2624,11 @@ html[data-nav] .chat-overlay { view-transition-name: ask-card; }
     right: auto;
     bottom: var(--ask-bottom);
     width: var(--ask-width);
-    height: var(--ask-bar-h);
+    /* Always its full height, revealed from the bottom up like a blind going
+       up: animating the height laid the whole chat out again on every frame.
+       Closed, only a bar's height of it is uncovered (and it is see-through). */
+    height: var(--ask-h, 420px);
+    clip-path: inset(calc(100% - var(--ask-bar-h)) 0 0 0 round 24px);
     border-radius: 24px;
     /* The same glass as the bio card above it (Grant, 2026-12-02: "make it
        more translucent"), so the two read as one pair. */
@@ -2629,18 +2641,41 @@ html[data-nav] .chat-overlay { view-transition-name: ask-card; }
     pointer-events: none;
     z-index: 61;
     transition:
-      height var(--dur) var(--ease-spring),
+      clip-path var(--dur) var(--ease-spring),
       opacity var(--dur-fast) ease,
       visibility 0s linear var(--dur);
   }
   .chat-overlay.ask-docked.open {
-    height: var(--ask-h, 420px);
+    clip-path: inset(0 0 0 0 round 24px);
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transform: none;
+    transition: clip-path var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
+  }
+  /* The card's shadow lives on its own layer, because the reveal would clip
+     it. Same place, same reveal, with room left at the sides and bottom for
+     the shadow to fall into. */
+  .ask-card-shadow {
+    display: block;
+    position: fixed;
+    left: var(--ask-left);
+    bottom: var(--ask-bottom);
+    width: var(--ask-width);
+    height: var(--ask-h, 420px);
+    border-radius: 24px;
     box-shadow: var(--elev-float);
-    transition: height var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
+    pointer-events: none;
+    z-index: 60;
+    clip-path: inset(calc(100% - var(--ask-bar-h)) -48px -48px -48px);
+    opacity: 0;
+    transition:
+      clip-path var(--dur) var(--ease-spring),
+      opacity var(--dur-fast) ease;
+  }
+  .ask-card-shadow.open {
+    clip-path: inset(-48px -48px -48px -48px);
+    opacity: 1;
   }
 
   /* A card's worth of chrome, not a sheet's. */
@@ -2779,7 +2814,7 @@ html[data-nav] .chat-overlay { view-transition-name: ask-card; }
 .chat-tail { flex-shrink: 0; }
 .message-sources,
 .message-unsourced,
-.chat-forward { animation: chatSettleIn 0.35s ease-out both; }
+.chat-forward { animation: chatSettleIn var(--dur) var(--ease-spring) both; }
 @keyframes chatSettleIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
