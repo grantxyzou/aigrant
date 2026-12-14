@@ -34,6 +34,9 @@ const PHOTOS = [
 ]
 
 const BPM_SITE = 'https://www.motioncraft-bpm.com'
+// The marketing site's own front page (from the bpm-marketing repo), not the
+// case study's app screens: the card shows where the link goes.
+const BPM_SITE_PREVIEW = { src: '/about/bpm-site.webp', width: 800, height: 450, title: 'motioncraft-bpm.com', subtitle: 'BPM’s own site · opens in a new tab' }
 
 export default function About({ onNavigate, arriving = false }) {
   const [hello, ...paragraphs] = bio.paragraphs
@@ -80,7 +83,7 @@ export default function About({ onNavigate, arriving = false }) {
           <p className="about-text">{about.afterWork.text}</p>
           <p className="about-links">
             <PreviewLink href="/work/bpm" preview={previewFor('/work/bpm')} onClick={go('/work/bpm')}>Read the BPM story</PreviewLink>
-            <PreviewLink href={BPM_SITE} external preview={{ ...previewFor('/work/bpm'), title: 'motioncraft-bpm.com', subtitle: 'BPM’s own site' }}>
+            <PreviewLink href={BPM_SITE} external preview={BPM_SITE_PREVIEW}>
               motioncraft-bpm.com
             </PreviewLink>
           </p>

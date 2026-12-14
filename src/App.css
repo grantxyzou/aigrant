@@ -757,6 +757,14 @@ html[data-lens="on"] .link-card {
   font-weight: 500;
   line-height: 1.3;
 }
+.link-out {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-left: 0.28em;
+  vertical-align: 0.06em;
+}
+.link-card-title .link-out { width: 10px; height: 10px; margin-left: 5px; vertical-align: 0; opacity: 0.7; }
 .link-card-sub {
   margin-top: 3px;
   color: var(--t-ffffff-60);

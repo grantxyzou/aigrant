@@ -53,6 +53,40 @@
 @media (min-width: 769px) {
   .about-photos { margin-left: calc(var(--ask-left) - var(--ask-column)); }
 }
+/* A glass pane over the row (Grant, 2026-12-14): as wide as the text column,
+   so the photos inside it read clearly and the part of the row that reaches
+   left, under the name, sits behind frosted glass. One sheet in two parts
+   that meet on a straight line: ::before frosts the outside, ::after is the
+   clear pane; both lit along the top edge only. Only where the row reaches past the column. */
+@media (min-width: 769px) {
+  @container about (min-width: 521px) {
+    .about-photos { position: relative; --outside: calc(var(--ask-column) - var(--ask-left)); }
+    .about-photos::before,
+    .about-photos::after {
+      content: '';
+      position: absolute;
+      top: -10px;
+      bottom: -10px;
+      pointer-events: none;
+    }
+    .about-photos::before {
+      left: -10px;
+      width: calc(var(--outside) + 10px);
+      border-radius: 16px 0 0 16px;
+      background: var(--c-100f0f-20);
+      box-shadow: var(--glass-rim);
+      -webkit-backdrop-filter: blur(10px) saturate(115%);
+      backdrop-filter: blur(10px) saturate(115%);
+    }
+    .about-photos::after {
+      left: var(--outside);
+      right: -10px;
+      border-radius: 0 16px 16px 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 38%);
+      box-shadow: var(--glass-rim), var(--elev-card);
+    }
+  }
+}
 .about-photos:focus-visible { outline: 2px solid var(--t-c9a84c); outline-offset: 4px; border-radius: 12px; }
 .about-photo {
   display: block;
@@ -159,7 +193,17 @@
 }
 .about-chip:hover { background: var(--c-ffffff-9); }
 .about-chip-email { padding-right: 4px; }
-.about-elsewhere .gh-mini { max-width: 360px; margin-top: 16px; }
+/* The calendar runs the column's full width, like the cards above it (Grant,
+   2026-12-14); its squares grow with it. */
+.about-elsewhere .gh-mini {
+  margin-top: 24px;
+  /* Measured against the column (the about container): gaps and labels
+     grow with the squares, so the year reads at any width. */
+  --gh-gap: clamp(1px, 0.35cqw, 3px);
+}
+.about-elsewhere .gh-cell { border-radius: 2px; }
+.about-elsewhere .gh-week { padding-top: 18px; }
+.about-elsewhere .gh-month { font-size: clamp(8px, 1.4cqw, 11px); line-height: 14px; }
 
 .visually-hidden {
   position: absolute;

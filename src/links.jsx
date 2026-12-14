@@ -14,6 +14,14 @@ import { CONTACT_EMAIL } from './config'
 const CARD_W = 360
 const EDGE = 16
 
+// The out-of-site arrow: a link that leaves this site says so before it is
+// pressed, beside its text and on its preview card.
+const OutArrow = () => (
+  <svg className="link-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+    <path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
 const canHover = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
 
 export const PreviewLink = ({ href, preview, external, onClick, className = '', children }) => {
@@ -80,6 +88,7 @@ export const PreviewLink = ({ href, preview, external, onClick, className = '', 
         rel={external ? 'noopener noreferrer' : undefined}
       >
         {children}
+        {external && <OutArrow />}
         {external && <span className="visually-hidden"> (opens in a new tab)</span>}
       </a>
       {card && createPortal(
@@ -89,7 +98,7 @@ export const PreviewLink = ({ href, preview, external, onClick, className = '', 
           aria-hidden="true"
         >
           <img src={preview.src} width={preview.width} height={preview.height} alt="" />
-          <span className="link-card-title">{preview.title}</span>
+          <span className="link-card-title">{preview.title}{external && <OutArrow />}</span>
           {preview.subtitle && <span className="link-card-sub">{preview.subtitle}</span>}
         </span>,
         document.body,
