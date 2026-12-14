@@ -2148,13 +2148,17 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
-  /* No fade behind the bar on a phone: Safari (iOS 26) paints its own
-     toolbar in the colour of anything pinned to the bottom edge, so the
-     fade's solid end hid the page there. Without it the page runs on under
-     Safari's glass toolbar; the pill is glass and reads on its own. The
-     safe-area inset keeps the pill clear of the home indicator. */
+  /* On a phone the bar must not touch the bottom edge, not even with
+     invisible padding. Safari (iOS 26) looks for a pinned element 4px above
+     that edge (WebKit's LocalFrameView::fixedContainerEdges) and, when it
+     finds one, fills the area behind its toolbar with a solid colour, which
+     hides the page there. So the box itself is lifted (bottom, not padding)
+     and has no fade; the page runs on under Safari's glass toolbar, and the
+     pill, glass itself, sits where it did. The safe-area inset keeps it
+     clear of the home indicator. */
   .chat-input-bar {
-    padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 16px 0;
     background: none;
   }
 
