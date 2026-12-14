@@ -187,6 +187,8 @@
 
 /* Hero -------------------------------------------------------------------- */
 .cs-hero { margin-top: 40px; }
+/* Without the Back link above it, the title keeps its place on the page. */
+.cs-container > .cs-hero:first-child { margin-top: 84px; }
 
 .cs-title {
   margin: 0;

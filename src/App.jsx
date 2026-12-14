@@ -55,12 +55,16 @@ const readMinutes = (cs) => {
 // named for the page and lit, its fill growing as the visitor reads down
 // (Grant, 2026-12-14: Home lit there was "technically not correct"; option 3
 // of three). Home and About stay put and neither is lit.
+// Back rides with it (Grant, 2026-12-14, option 1 of three): the menu's left
+// bookend, the same dark capsule and type, level with it at the far left. It
+// returns to the page the visitor came from, like the browser's Back, or to
+// Home when they arrived on the case study directly.
 // The page the nav last showed. Each page mounts its own nav, so the new one
 // starts from here and then moves: the highlight slides over and the
 // download buds out instead of just appearing.
 let lastWay = null
 
-const WaysIn = ({ onNavigate, active, download = false, here = null }) => {
+const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = null }) => {
   const way = `${here ? 'case ways-with-here' : active}${download ? ' ways-with-pdf' : ''}`
   const nav = useRef(null)
   const hereLink = useRef(null)
@@ -129,6 +133,15 @@ const WaysIn = ({ onNavigate, active, download = false, here = null }) => {
           </filter>
         </defs>
       </svg>
+      {here && onBack && (
+        <a
+          href="/"
+          className="ways-back"
+          onClick={(e) => { e.preventDefault(); onBack() }}
+        >
+          <span className="ways-option">Back</span>
+        </a>
+      )}
       <span className="ways-goo" aria-hidden="true">
         <span className="ways-goo-pill">
           <span className="ways-goo-slot"><span className="ways-goo-bud" /></span>
@@ -331,13 +344,15 @@ export default function App(){
     const hash = url.hash.slice(1)
     if (pathKey(url.pathname) === pathRef.current) {
       // Same page: just travel to the section.
-      window.history.pushState(null, '', to)
+      window.history.pushState(window.history.state, '', to)
       const target = hash && document.getElementById(hash)
       if (target) target.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
       return
     }
     rememberScroll()
-    window.history.pushState(null, '', to)
+    // `from` marks an entry the site itself made, so the menu's Back knows
+    // the browser's Back stays on this site.
+    window.history.pushState({ from: pathRef.current }, '', to)
     // Going home from a deeper page reads as going back.
     const direction = pathKey(url.pathname) === '/' ? 'back' : 'forward'
     showPage(url.pathname, { direction, hash, instant })
@@ -448,6 +463,12 @@ export default function App(){
             label: caseStudies[caseSlug].tabLabel || caseStudies[caseSlug].navLabel || caseStudies[caseSlug].title,
             href: `/work/${caseSlug}`,
           }}
+          onBack={() => {
+            // Back to where they came from on this site; if they landed here
+            // from outside, Home.
+            if (window.history.state?.from) window.history.back()
+            else navigate('/')
+          }}
         />
         <CaseStudy
           data={caseStudies[caseSlug]}
@@ -457,6 +478,7 @@ export default function App(){
           onNavigate={navigate}
           others={others}
           recordRead
+          topBack={false}
           contactHref={CONTACT_HREF}
         />
         {/* The same chat as the homepage. The shared key keeps one chat (and

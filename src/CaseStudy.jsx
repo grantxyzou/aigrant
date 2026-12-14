@@ -182,7 +182,7 @@ function SiteCard({ site }) {
   )
 }
 
-export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [], recordRead = false, contactHref, arriving = false, manageScroll = true }) {
+export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [], recordRead = false, contactHref, arriving = false, manageScroll = true, topBack = true }) {
   // Restore scroll to top when a case study opens.
   // Open at the top, or at the section a link named (/work/<slug>#<id>):
   // the Ask chat's citations point at sections.
@@ -230,7 +230,9 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
   return (
     <div className={`cs-page cs-accent-${data.accent || 'gold'}${arriving ? ' cs-arrive' : ''}`}>
       <div className="cs-container">
-        <a href="/" className="cs-back" onClick={handleBack}>Back</a>
+        {/* On the site's own case studies the menu carries Back (topBack is
+            off); the story canvas keeps this one. */}
+        {topBack && <a href="/" className="cs-back" onClick={handleBack}>Back</a>}
 
         <header className="cs-hero">
           <h1 className="cs-title">{data.title}</h1>

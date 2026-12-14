@@ -458,6 +458,33 @@ body {
 }
 .ways-with-pdf .ways-goo-bud { top: 0; left: 0; width: 100%; height: 100%; }
 
+/* Back, on a case study: the menu's left bookend, a capsule of the same
+   material and type, level with the menu at the far left. It buds in with
+   the same spring as the case study's tab. */
+.ways-back {
+  position: fixed;
+  top: clamp(16px, 3vw, 40px);
+  left: max(var(--page-padding), calc((100vw - 1212px) / 2));
+  z-index: 120;
+  display: flex;
+  padding: 3px;
+  border-radius: 20px;
+  background: #1b1a19;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 12px 32px rgba(0, 0, 0, 0.26);
+  text-decoration: none;
+  transform-origin: left center;
+  animation: ways-back-in 0.62s cubic-bezier(0.34, 1.45, 0.5, 1) both;
+}
+.ways-back:hover .ways-option { color: rgba(232, 228, 220, 0.75); }
+.ways-back:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
+@keyframes ways-back-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ways-back { animation: none; }
+}
+
 /* A case study's tab: a capsule as wide as its name that buds out of the
    pill's left end like the download's circle, and lands the same 9px out. */
 .ways-goo-here-slot {
