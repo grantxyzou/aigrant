@@ -497,7 +497,10 @@ body {
 html[data-lens="on"] .ways-glass-fill,
 html[data-lens="on"] .ways-glass .ways-goo-bud,
 html[data-lens="on"] .ways-glass .ways-goo-here,
-html[data-lens="on"] .ways-back {
+html[data-lens="on"] .ways-back,
+html[data-lens="on"] .sidebar-card,
+html[data-lens="on"] .chat-input-container::after,
+html[data-lens="on"] .about-chip {
   backdrop-filter: var(--glass-lens);
 }
 .ways-glass .ways-goo-bud,
@@ -2353,16 +2356,18 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 
 
-/* The sidebar as a floating glass card: the bio and links lifted off the page,
-   in the same frosted material as the tooltip and the Ask bar. */
+/* The sidebar as a floating card in the menu's liquid glass (Grant,
+   2026-12-14: "apply the same liquid glass update"): what is behind shows
+   through under the tint, with light along the top edge, and the lens on
+   Chromium. */
 .sidebar-card {
   width: 100%;
   padding: 22px 24px 12px;
   border-radius: 18px;
-  background: var(--surface-float);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: var(--elev-float);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim), var(--elev-float);
 }
 
 /* Phones: the same card, in the page's flow; on Home it closes the page,

@@ -98,7 +98,12 @@
   gap: 2px;
   padding: 0 14px;
   border-radius: 999px;
+  /* The menu's liquid glass, kept a shade lighter than the page so each chip
+     still reads as something to press. */
   background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim);
   transition: background-color var(--dur-fast) ease;
 }
 .about-chip:hover { background: rgba(255, 255, 255, 0.09); }
