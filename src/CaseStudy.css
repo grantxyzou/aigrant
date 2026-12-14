@@ -474,15 +474,20 @@
    One card, all of it a link: the phone plays the app's sign-up loop, the
    copy is the site's own headline. BPM's green (its site's --accent) tints
    the card so it reads as the product, not as more of this page. Fill only,
-   no outline. On hover the phone rises a little. */
+   no outline. On hover the phone rises a little.
+   The phone and the copy are one group, centred in the card with the same
+   room either side (Grant, 2026-12-14: it sat "too pushed to the left", the
+   phone against the edge and the empty space all on the right). The copy is
+   held to a measure that sets the headline on two even lines. */
 .cs-site {
   --bpm-green: #4ade80;
   margin-top: 24px;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 20rem);
+  justify-content: center;
   align-items: center;
-  gap: 22px;
-  padding: 18px 22px 18px 18px;
+  column-gap: clamp(20px, 5vw, 48px);
+  padding: 22px clamp(18px, 4vw, 40px);
   border-radius: 22px;
   background:
     radial-gradient(120% 140% at 0% 0%, rgba(74, 222, 128, 0.16), transparent 60%),
@@ -559,7 +564,7 @@
 }
 
 @media (max-width: 480px) {
-  .cs-site { gap: 16px; padding: 14px 16px 14px 14px; }
+  .cs-site { column-gap: 16px; padding: 14px 16px; }
   .cs-site-phone { width: 92px; border-radius: 20px; padding: 4px; }
   .cs-site-phone video { border-radius: 16px; }
 }
