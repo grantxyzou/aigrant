@@ -12,8 +12,8 @@ import { previewFor } from './linkPreviews'
 // about, education, achievements and skills in the narrow right one. The PDF
 // also carries his name and contact lines across the top; on screen the page
 // around the resume shows those (the header and "How to reach me"), so they
-// are print-only here. Pieces marked screen-only are the reverse: the BPM
-// screens, the link to About, and the tools in place of the skills.
+// are print-only here. Pieces marked screen-only are the reverse: BPM's
+// numbers, the link to About, and the tools in place of the skills.
 function Entry({ entry, onNavigate }) {
   const go = (href) => (e) => { e.preventDefault(); onNavigate(new URL(href, window.location.origin).pathname) }
   return (
@@ -36,16 +36,22 @@ function Entry({ entry, onNavigate }) {
           )))}
         </p>
       ))}
-      {entry.shots && (
+      {entry.metrics && (
         <a
-          href={entry.shots.href}
-          className="project-shots resume-screen-only"
-          aria-label={`${entry.title}: the app’s screens. Open the case study`}
-          onClick={go(entry.shots.href)}
+          href={entry.metrics.href}
+          className="project-metrics resume-screen-only"
+          aria-label={`${entry.title}: ${entry.metrics.items.map((m) => `${m.value} ${m.label}`).join(', ')}, ${entry.metrics.caption.toLowerCase()}. Open the case study`}
+          onClick={go(entry.metrics.href)}
         >
-          {entry.shots.images.map((shot) => (
-            <img key={shot.src} src={shot.src} alt={shot.alt} className="project-shot" loading="lazy" width="585" height="1266" />
-          ))}
+          <span className="project-metrics-caption" aria-hidden="true">{entry.metrics.caption}</span>
+          <span className="project-metrics-row" aria-hidden="true">
+            {entry.metrics.items.map((m) => (
+              <span key={m.label} className="project-metric">
+                <span className="project-metric-value">{m.value}</span>
+                <span className="project-metric-label">{m.label}</span>
+              </span>
+            ))}
+          </span>
         </a>
       )}
     </div>

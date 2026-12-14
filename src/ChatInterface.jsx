@@ -3,6 +3,8 @@ import { API_URL, CONTACT_EMAIL, CONTACT_HREF, STORIES_ENABLED } from './config'
 import { caseStudies } from './caseStudies'
 import { ASK_EVENT, OPEN_EVENT } from './askGuide'
 import { isGrant, visitId } from './track.js'
+import { PepperInChat } from './pepper'
+import { pepperAnswer } from './pepperState'
 
 // The widths where the page has a left column (the bio card sits on the side,
 // not on top). Must match the "Docked chat" block in App.css and the block at
@@ -275,9 +277,17 @@ export default function ChatInterface({ onNavigate } = {}) {
 
     const userMessage = { role: 'user', content: text }
     const updatedMessages = [...messages, userMessage]
-    setMessages(updatedMessages)
+    // A question about Pepper, Grant's cat, is answered here with a sticker
+    // (pepper.jsx); it never reaches the model.
+    const aboutPepper = pepperAnswer(text)
+    setMessages(aboutPepper ? [...updatedMessages, aboutPepper] : updatedMessages)
     // A question from the page leaves a half-typed one alone.
     if (!fromPage) setInputValue('')
+    if (aboutPepper) {
+      setIsOverlayOpen(true)
+      scrollToQuestion.current = true
+      return
+    }
     setIsLoading(true)
     setIsOverlayOpen(true)
     scrollToQuestion.current = true
@@ -731,6 +741,7 @@ export default function ChatInterface({ onNavigate } = {}) {
                     ? formatMessage(tidyPartial(message.content), citedSoFar(message.content))
                     : formatMessage(message.content, message.sources))
                   : message.content}
+                {message.pepper && <PepperInChat id={message.pepper} />}
               </div>
               {message.role === 'assistant' && !message.plain && !message.streaming && (
                 message.sources?.length > 0 ? (

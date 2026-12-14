@@ -1,0 +1,195 @@
+/* Pepper's stickers (pepper.jsx). Each sticker carries its own thick white
+   rim and soft shadow in the image, so nothing here draws an outline. */
+
+.pepper-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* A hidden sticker you can pick up. */
+.pepper-spot { display: block; }
+.pepper-pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform var(--dur, 0.4s) var(--ease-spring, ease);
+}
+.pepper-pick:focus-visible { outline: 2px solid #c9a84c; outline-offset: 4px; border-radius: 16px; }
+@media (hover: hover) {
+  .pepper-lie .pepper-pick:hover { transform: translateY(-4px) rotate(-3deg); }
+}
+
+/* Peeking: only his top shows over an edge; hovering brings him up a little. */
+.pepper-peek {
+  height: 54px;
+  overflow: hidden;
+}
+.pepper-peek .pepper-pick { transform: translateY(12px); }
+@media (hover: hover) {
+  .pepper-peek .pepper-pick:hover { transform: translateY(2px); }
+}
+.pepper-peek.is-peeling { overflow: visible; }
+
+/* Picked up: he lifts, turns and shrinks away into the book. */
+.pepper-spot.is-peeling .pepper-img { animation: pepper-peel 460ms cubic-bezier(0.3, 0, 0.6, 1) forwards; }
+@keyframes pepper-peel {
+  0% { transform: none; opacity: 1; }
+  35% { transform: translateY(-14px) rotate(-10deg) scale(1.12); opacity: 1; }
+  100% { transform: translateY(-46px) rotate(16deg) scale(0.2); opacity: 0; }
+}
+
+/* On a case study: on the line above "More of what I do", at the right. */
+.cs-end { position: relative; }
+.pepper-on-end {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% - 7px);
+  width: 112px;
+}
+.pepper-on-end.pepper-peek { width: 76px; bottom: 100%; }
+
+/* On Home: peeking over the "How to reach me" card, at its right. On a
+   phone the card is in the page's flow, so it holds him; on a desktop the
+   card is fixed, which already does. */
+@media (max-width: 768px) {
+  .home-reach { position: relative; }
+}
+.pepper-on-reach {
+  position: absolute;
+  top: 0;
+  right: calc(var(--page-padding) + 24px);
+  width: 64px;
+  height: 46px;
+  transform: translateY(-100%);
+}
+@media (min-width: 769px) {
+  .pepper-on-reach {
+    right: 34px;
+    transition: transform var(--dur, 0.4s) var(--ease-spring, ease), opacity var(--dur-fast, 0.2s) ease;
+  }
+  /* He rides with the card when the chat opens, and steps aside with it. */
+  html[data-ask="open"] .pepper-on-reach { transform: translateY(calc(-100% + var(--ask-bar-h) - var(--ask-h))); }
+  html[data-ask="solo"] .pepper-on-reach { opacity: 0; pointer-events: none; }
+}
+
+/* Nap mode: from the bottom edge, behind the Ask bar on a phone. */
+.pepper-nap {
+  position: fixed;
+  right: max(var(--page-padding, 24px), calc((100vw - 1212px) / 2));
+  bottom: 76px;
+  z-index: 45;
+  width: 140px;
+  transform: translateY(120%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.9s var(--ease-spring, ease), opacity 0.3s ease;
+}
+.pepper-nap.is-up { transform: translateY(26%); opacity: 1; pointer-events: auto; }
+@media (min-width: 769px) {
+  .pepper-nap { bottom: 0; width: 170px; }
+}
+
+/* What you found: a note at the bottom, for a moment. */
+.pepper-toast-slot {
+  position: fixed;
+  left: 50%;
+  bottom: 110px;
+  z-index: 130;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+@media (min-width: 769px) {
+  .pepper-toast-slot { bottom: 28px; }
+}
+.pepper-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px 8px 10px;
+  border-radius: 999px;
+  background: var(--glass-tint, rgba(22, 21, 20, 0.72));
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim), 0 14px 36px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-family: 'IBM Plex Sans', sans-serif;
+  white-space: nowrap;
+  animation: pepper-toast 3.4s var(--ease-spring, ease) both;
+}
+.pepper-toast-img { width: 44px; }
+.pepper-toast-text { display: block; font-size: 14px; line-height: 20px; }
+.pepper-toast-hint { display: block; font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, 0.6); }
+@keyframes pepper-toast {
+  0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  10%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(6px); }
+}
+
+/* Slapped on the page where you clicked; click one to peel it off. */
+.pepper-slaps { position: absolute; top: 0; left: 0; z-index: 140; }
+.pepper-slap {
+  position: absolute;
+  width: 116px;
+  transform: translate(-50%, -50%) rotate(var(--turn));
+  animation: pepper-slap 340ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@keyframes pepper-slap {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(var(--turn)) scale(1.4); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(var(--turn)) scale(1); }
+}
+.header-name { user-select: none; }
+
+/* In a chat answer. */
+.pepper-chat { width: 120px; margin-top: 12px; }
+
+/* The sticker book on About. */
+.pepper-book-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container about (max-width: 520px) {
+  .pepper-book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.pepper-book-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 132px;
+  padding: 14px 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.pepper-book-slot .pepper-img { width: auto; max-width: 100%; max-height: 80px; }
+.pepper-book-slot:not(.is-found) .pepper-img { filter: brightness(0) invert(1); opacity: 0.1; }
+.pepper-book-where {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.pepper-book-slot.is-found .pepper-book-where { color: rgba(255, 255, 255, 0.8); }
+
+/* The 404 page: he is sitting on it. */
+.pepper-404 { width: 180px; margin: 0 0 18px; }
+.notfound-pepper { margin: 4px 0 0; color: rgba(255, 255, 255, 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pepper-pick, .pepper-nap, .pepper-on-reach { transition: opacity 0.2s ease; }
+  .pepper-nap { transform: translateY(26%); }
+  .pepper-toast, .pepper-slap { animation-duration: 1ms; }
+}

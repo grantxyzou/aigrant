@@ -497,7 +497,11 @@ body {
 html[data-lens="on"] .ways-glass-fill,
 html[data-lens="on"] .ways-glass .ways-goo-bud,
 html[data-lens="on"] .ways-glass .ways-goo-here,
-html[data-lens="on"] .ways-back {
+html[data-lens="on"] .ways-back,
+html[data-lens="on"] .sidebar-card,
+html[data-lens="on"] .chat-input-container::after,
+html[data-lens="on"] .about-chip,
+html[data-lens="on"] .link-card {
   backdrop-filter: var(--glass-lens);
 }
 .ways-glass .ways-goo-bud,
@@ -658,19 +662,21 @@ html[data-lens="on"] .ways-back {
   text-decoration-color: rgba(220, 189, 100, 0.95);
 }
 
-/* Its card: liquid glass beside the link, the product's picture and name.
-   Placed by links.jsx (fixed, centred on the link's line), so it only fades
-   and slides the last few pixels toward the link. */
+/* Its card: the menu's liquid glass beside the link (Grant, 2026-12-14),
+   the product's picture and name. The text under it is still there to read
+   through the glass, so the tint is the Ask bar's stronger one. Placed by
+   links.jsx (fixed, centred on the link's line), so it only fades and slides
+   the last few pixels toward the link. */
 .link-card {
   position: fixed;
   z-index: 1000;
   display: block;
   padding: 8px 8px 12px;
   border-radius: 14px;
-  background: rgba(44, 44, 48, 0.55);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: rgba(22, 21, 20, 0.62);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim), 0 16px 48px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   opacity: 0;
   transform: translate(-6px, -50%) scale(0.98);
@@ -2160,42 +2166,52 @@ html[data-lens="on"] .ways-back {
 .message-ask-grant:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
 .project { width: 100%; padding-top: 24px; }
 .project + .project { margin-top: 56px; border-top: 1px solid #3B3B3C; }
-.project .project-shots { margin-top: 24px; }
+.project .project-metrics { margin-top: 24px; }
 
-/* Project screenshots on a homepage card — a strip that links to the case
-   study. Each shot shows its top half and fades out, so the strip reads as a
-   glimpse, not a gallery. */
-.project-shots {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+/* Three numbers from a project's own use, under its entry on Home, linking to
+   the case study. Fill only, no outline; the numbers carry the site's gold. */
+.project-metrics {
+  display: block;
   width: 100%;
   max-width: 620px;
   margin-top: 18px;
+  padding: 16px 20px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
   text-decoration: none;
-  border-radius: 12px;
 }
-
-.project-shot {
+.project-metrics-caption {
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 585 / 760;
-  object-fit: cover;
-  object-position: top;
-  border-radius: 12px 12px 0 0;
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
-  transition: transform var(--dur) var(--ease-spring), opacity var(--dur-fast) ease;
-  opacity: 0.92;
+  margin-bottom: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
 }
-
-@media (hover: hover) {
-  .project-shots:hover .project-shot { opacity: 1; transform: translateY(-3px); }
+.project-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
+.project-metric { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.project-metric-value {
+  color: #c9a84c;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.project-metric-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.project-metrics:hover { background: rgba(255, 255, 255, 0.07); }
+.project-metrics:focus-visible { outline: 2px solid #c9a84c; outline-offset: 3px; }
 
 @media (max-width: 768px) {
-  .project-shots { gap: 8px; }
+  .project-metrics { padding: 14px 16px 16px; }
+  .project-metrics-row { gap: 10px; }
+  .project-metric-value { font-size: 24px; }
 }
 
 /* Touch screens: every link and button is at least a comfortable tap high. */
@@ -2312,7 +2328,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 /* Press and hover. Anything you can press gives a little under the finger and
    settles back; cards lift a little under the pointer. */
 .cs-more-card,
-.project-shots,
+.project-metrics,
 .ways-option,
 .chat-forward-link,
 .prompt-chip,
@@ -2326,7 +2342,7 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 }
 
 .cs-more-card:active,
-.project-shots:active,
+.project-metrics:active,
 .ways-option:active,
 .chat-forward-link:active,
 .prompt-chip:active { transform: scale(0.97); }
@@ -2353,16 +2369,18 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 
 
-/* The sidebar as a floating glass card: the bio and links lifted off the page,
-   in the same frosted material as the tooltip and the Ask bar. */
+/* The sidebar as a floating card in the menu's liquid glass (Grant,
+   2026-12-14: "apply the same liquid glass update"): what is behind shows
+   through under the tint, with light along the top edge, and the lens on
+   Chromium. */
 .sidebar-card {
   width: 100%;
   padding: 22px 24px 12px;
   border-radius: 18px;
-  background: var(--surface-float);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: var(--elev-float);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim), var(--elev-float);
 }
 
 /* Phones: the same card, in the page's flow; on Home it closes the page,

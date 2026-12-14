@@ -11,7 +11,7 @@ import { CONTACT_EMAIL } from './config'
 // right has no room. Hover and keyboard focus only: a touch goes straight to
 // the link. The card sits on <body> so no parent's overflow or transform can
 // clip or move it.
-const CARD_W = 280
+const CARD_W = 360
 const EDGE = 16
 
 const canHover = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches

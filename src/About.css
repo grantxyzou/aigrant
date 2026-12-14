@@ -16,7 +16,7 @@
 
 .about {
   max-width: 780px;
-  container-type: inline-size;
+  container: about / inline-size;
 }
 
 /* The greeting: the same type as the name in the header (Grant, on the
@@ -35,6 +35,52 @@
   line-height: 28px;
 }
 .about-hello + .about-text { margin-top: 20px; }
+
+/* The photos, one row at one height. Each is as wide as its own shape
+   (--ar, width over height). On a desktop the row reaches left into the empty
+   column under the name (Grant: "extend to the white space on the left, keep
+   the current height"): it ends where the text ends and grows leftward, 162px
+   tall, shrinking only if the row would not fit (--ratios, the shapes added
+   up, and --gaps). On a phone it becomes a strip you swipe, still one height.
+   Fill only, rounded like the cards. */
+.about-photos {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 32px;
+  container-type: inline-size;
+}
+@media (min-width: 769px) {
+  .about-photos { margin-left: calc(var(--ask-left) - var(--ask-column)); }
+}
+.about-photo {
+  display: block;
+  flex: none;
+  height: min(162px, (100cqw - var(--gaps) * 10px) / var(--ratios));
+  width: auto;
+  aspect-ratio: var(--ar);
+  object-fit: cover;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+@container about (max-width: 520px) {
+  .about-photos {
+    justify-content: flex-start;
+    gap: 8px;
+    margin-right: calc(-1 * var(--page-padding));
+    padding-right: var(--page-padding);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .about-photos::-webkit-scrollbar { display: none; }
+  .about-photo {
+    flex: none;
+    height: 220px;
+    width: auto;
+    scroll-snap-align: start;
+  }
+}
 
 .about-section { margin-top: 72px; scroll-margin-top: 120px; }
 
@@ -98,7 +144,12 @@
   gap: 2px;
   padding: 0 14px;
   border-radius: 999px;
+  /* The menu's liquid glass, kept a shade lighter than the page so each chip
+     still reads as something to press. */
   background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim);
   transition: background-color var(--dur-fast) ease;
 }
 .about-chip:hover { background: rgba(255, 255, 255, 0.09); }
