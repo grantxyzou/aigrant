@@ -291,7 +291,7 @@ const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = nu
           href={here.href}
           className="ways-option ways-here active"
           aria-current="page"
-          onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+          onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }) }}
         >
           <span className="ways-here-fill" aria-hidden="true" />
           <span className="ways-here-label">{here.label}</span>
@@ -303,7 +303,7 @@ const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = nu
         aria-current={active === 'home' && !here ? 'page' : undefined}
         onClick={(e) => {
           e.preventDefault()
-          if (window.location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
+          if (window.location.pathname === '/') window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
           else onNavigate('/')
         }}
       >Home</a>
@@ -347,7 +347,8 @@ const CASE_ORDER = [...resume.experience, ...resume.projects]
 
 const SITE_TITLE = 'Grant Zou · Product designer'
 
-// Visitors who ask their device for less motion get text at once, not typed.
+// Visitors who ask their device for less motion get text at once, not typed,
+// and a jump to the top rather than a glide.
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 

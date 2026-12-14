@@ -690,6 +690,7 @@ export default function ChatInterface({ onNavigate } = {}) {
       </div>
 
       {/* Chat Overlay */}
+      <div className={`ask-card-shadow ${isOverlayOpen ? 'open' : ''}`} aria-hidden="true" />
       <div ref={sheetRef} role="region" aria-label="Conversation" className={`chat-overlay ask-docked ${isOverlayOpen ? 'open' : ''}`} aria-hidden={!isOverlayOpen}>
         <div className="chat-overlay-bg-glow" />
 
