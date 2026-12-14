@@ -117,8 +117,8 @@
   letter-spacing: 0.04em;
 }
 
-/* One this visitor has started or read: at the card's foot, "Reading
-   progress", a bar filled to how far they got, and the percent. */
+/* Every card's foot: "Reading progress", a bar filled to how far this
+   visitor got (empty until they start), and the percent. */
 .cs-more-progress {
   display: flex;
   align-items: center;

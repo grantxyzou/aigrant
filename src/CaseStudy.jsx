@@ -271,8 +271,8 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
                 {others.map((o) => {
                   const part = progress[o.slug] || 0
                   const done = part >= 1
-                  // Under 5% is a glance at the top, not a start.
-                  const started = !done && part >= 0.05
+                  // Under 5% is a glance at the top, not a start: it reads 0%.
+                  const pct = done ? 100 : part >= 0.05 ? Math.round(part * 100) : 0
                   return (
                     <a
                       key={o.href}
@@ -283,22 +283,20 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
                       <span className="cs-more-skill">{o.skill}</span>
                       {o.line && <span className="cs-more-line">{o.line}</span>}
                       <span className="cs-more-meta">{o.project} · {o.minutes} min read</span>
-                      {(started || done) && (
-                        <span className="cs-more-progress">
-                          <span className="cs-more-progress-label">Reading progress</span>
-                          <span
-                            className="cs-more-progress-bar"
-                            role="progressbar"
-                            aria-label={`Reading progress, ${o.project}`}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={Math.round(Math.min(part, 1) * 100)}
-                          >
-                            <span style={{ width: `${Math.round(Math.min(part, 1) * 100)}%` }} />
-                          </span>
-                          <span className="cs-more-progress-value">{Math.round(Math.min(part, 1) * 100)}%</span>
+                      <span className="cs-more-progress">
+                        <span className="cs-more-progress-label">Reading progress</span>
+                        <span
+                          className="cs-more-progress-bar"
+                          role="progressbar"
+                          aria-label={`Reading progress, ${o.project}`}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={pct}
+                        >
+                          <span style={{ width: `${pct}%` }} />
                         </span>
-                      )}
+                        <span className="cs-more-progress-value">{pct}%</span>
+                      </span>
                     </a>
                   )
                 })}
