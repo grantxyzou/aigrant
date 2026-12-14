@@ -36,6 +36,44 @@
 }
 .about-hello + .about-text { margin-top: 20px; }
 
+/* Four photos at one height. Each grows by its own width-to-height ratio
+   (--ar) from a zero basis, so the row fills the column and every photo comes
+   out the same height. On a phone the row would be too short to see, so it
+   becomes a strip you swipe, still one height. Fill only, rounded like the
+   cards. */
+.about-photos {
+  display: flex;
+  gap: 10px;
+  margin-top: 32px;
+}
+.about-photo {
+  display: block;
+  flex: var(--ar) 1 0;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: var(--ar);
+  object-fit: cover;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+@container (max-width: 520px) {
+  .about-photos {
+    gap: 8px;
+    margin-right: calc(-1 * var(--page-padding));
+    padding-right: var(--page-padding);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .about-photos::-webkit-scrollbar { display: none; }
+  .about-photo {
+    flex: none;
+    height: 220px;
+    width: auto;
+    scroll-snap-align: start;
+  }
+}
+
 .about-section { margin-top: 72px; scroll-margin-top: 120px; }
 
 .about-label {

@@ -19,6 +19,17 @@ const ELSEWHERE = [
   { label: 'GitHub', href: 'https://github.com/grantxyzou', name: 'GitHub', Icon: FaGithub },
 ]
 
+// Four photos from Grant (2026-12-14), cropped the way he framed them. They
+// share one height, so each one's width follows its own shape (w / h). The
+// call photo's monitor notes and the other person's video tile are blurred
+// into the pixels, and re-encoding to webp drops the camera's location data.
+const PHOTOS = [
+  { src: '/about/racket.webp', w: 606, h: 480, alt: 'Grant and a friend, Grant holding up the first badminton racket he strung' },
+  { src: '/about/cat.webp', w: 445, h: 480, alt: 'Grant’s white cat lying on its back by the window, half of Grant’s face in the frame' },
+  { src: '/about/cat-held.webp', w: 495, h: 480, alt: 'Grant holding his white cat up to the camera on a video call' },
+  { src: '/about/running.webp', w: 360, h: 255, alt: 'Grant running a race in the sun' },
+]
+
 const BPM_SITE = 'https://www.motioncraft-bpm.com'
 
 export default function About({ onNavigate, arriving = false }) {
@@ -42,6 +53,11 @@ export default function About({ onNavigate, arriving = false }) {
               />
             </p>
           ))}
+          <div className="about-photos">
+            {PHOTOS.map((photo) => (
+              <img key={photo.src} className="about-photo" src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} style={{ '--ar': photo.w / photo.h }} loading="lazy" decoding="async" />
+            ))}
+          </div>
         </header>
 
         <section className="about-section rise" id={about.ai.id} style={{ '--i': 1 }}>
