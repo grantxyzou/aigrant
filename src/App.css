@@ -159,6 +159,18 @@ body {
 .bg-aurora.mood-tide   { --blob-a: var(--c-1b324d); --blob-b: var(--c-657e95); } /* slate stack */
 .bg-aurora.mood-hearth { --blob-a: var(--c-beb293); --blob-b: var(--c-c9a84c); } /* tan + mustard */
 
+/* Light mode: the weather, bold. On cream, 'screen' (which lights a dark
+   page) has almost nothing left to lighten, so the glow vanished. Here it
+   multiplies instead, like ink in water, in honey colours: high in red and
+   green, low in blue, so the glow is strong in colour while the page stays
+   light enough for every text colour to keep 4.5:1 at its deepest point.
+   Each mood's strength is set to that limit (slate darkens fastest). */
+:root[data-theme="light"] .bg-aurora::before,
+:root[data-theme="light"] .bg-aurora::after { mix-blend-mode: multiply; }
+:root[data-theme="light"] .bg-aurora.mood-dawn   { --weather: 0.7;  --blob-a: #f8dc78; --blob-b: #f4cf62; } /* honey + gold */
+:root[data-theme="light"] .bg-aurora.mood-tide   { --weather: 0.55; --blob-a: #b4cbe0; --blob-b: #c8d8e6; } /* sky + mist */
+:root[data-theme="light"] .bg-aurora.mood-hearth { --weather: 0.6;  --blob-a: #f6cf6e; --blob-b: #f4c35e; } /* amber + gold */
+
 /* Weather — bottom-anchored bell, color A. Both colors share the page and
    sweep past each other in a coordinated dance (same tempo, mirrored). */
 .bg-aurora::before {
