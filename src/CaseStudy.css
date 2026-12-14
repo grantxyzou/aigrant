@@ -76,6 +76,8 @@
 }
 
 .cs-more-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -115,6 +117,23 @@
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12px;
   letter-spacing: 0.04em;
+}
+
+/* One this visitor has started: a thin fill along the card's foot shows how
+   far they got. */
+.cs-more-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.cs-more-progress span {
+  display: block;
+  height: 100%;
+  background: var(--gz-mustard);
+  opacity: 0.7;
 }
 
 /* One this visitor has read: the card steps back a little and says so. */

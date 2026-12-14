@@ -4,7 +4,7 @@ import { BPM_STATS_URL } from './config'
 import CaseVisual from './CaseVisuals'
 import { highlightParts } from './highlights'
 import { PreviewLink } from './links'
-import { readSlugs, markRead } from './readState'
+import { readProgress, saveProgress } from './readState'
 
 // Presentational case-study page. Framework-portable (no Vite/Next specifics),
 // so it survives the eventual Next.js migration — only the routing shim changes.
@@ -195,21 +195,30 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
     else window.scrollTo(0, 0)
   }, [data?.slug, manageScroll])
 
-  // A case study counts as read once its end scrolls into view; the cards
-  // for the other case studies then say which of them this visitor has read.
+  // How far the visitor has read: how far down they have scrolled toward the
+  // end, kept at its furthest. It is 1 (read) once the end scrolls into view.
+  // Only real scrolling counts: opening a page is not reading it, and the
+  // page a reader arrives from must not lend its position to this one.
+  // The cards for the other case studies show it.
   const end = useRef(null)
-  const [read, setRead] = useState(readSlugs)
-  useEffect(() => { setRead(readSlugs()) }, [data?.slug])
+  const [progress, setProgress] = useState(readProgress)
+  useEffect(() => { setProgress(readProgress()) }, [data?.slug])
   useEffect(() => {
     const slug = data?.slug
-    if (!recordRead || !slug || !end.current || typeof IntersectionObserver === 'undefined') return
-    const watch = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      markRead(slug)
-      watch.disconnect()
-    })
-    watch.observe(end.current)
-    return () => watch.disconnect()
+    if (!recordRead || !slug) return
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      if (!end.current) return
+      const endTop = end.current.getBoundingClientRect().top + window.scrollY
+      saveProgress(slug, window.scrollY / Math.max(1, endTop - window.innerHeight))
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [data?.slug, recordRead])
 
   if (!data) return null
@@ -260,7 +269,10 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
               <h2 id="cs-more-label" className="cs-more-label">More of what I do</h2>
               <div className="cs-more-grid">
                 {others.map((o) => {
-                  const done = read.has(o.slug)
+                  const part = progress[o.slug] || 0
+                  const done = part >= 1
+                  // Under 5% is a glance at the top, not a start.
+                  const started = !done && part >= 0.05
                   return (
                     <a
                       key={o.href}
@@ -276,8 +288,13 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
                             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>
                             Read
                           </span>
-                        ) : `${o.minutes} min read`}
+                        ) : started ? `${Math.round(part * 100)}% read` : `${o.minutes} min read`}
                       </span>
+                      {started && (
+                        <span className="cs-more-progress" aria-hidden="true">
+                          <span style={{ width: `${Math.round(part * 100)}%` }} />
+                        </span>
+                      )}
                     </a>
                   )
                 })}
