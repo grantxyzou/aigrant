@@ -123,8 +123,12 @@ const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = nu
         <defs>
           <filter id="ways-goo">
             <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b" />
-            <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g" />
-            <feComposite in="SourceGraphic" in2="g" operator="atop" />
+            {/* Cut a touch inside the shapes' edges (-12, not -9), so the tint
+                never spills past the glass into a light ring. */}
+            <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -12" result="g" />
+            {/* The melted shape is only the glass's tint: it comes out at
+                part strength, and the glass layer above blurs what is behind. */}
+            <feColorMatrix in="g" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.45 0" />
           </filter>
           <filter id="ways-hl-goo">
             <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b" />
@@ -144,6 +148,20 @@ const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = nu
       )}
       <span className="ways-goo" aria-hidden="true">
         <span className="ways-goo-pill">
+          <span className="ways-goo-slot"><span className="ways-goo-bud" /></span>
+          <span className="ways-goo-here-slot"><span className="ways-goo-here" /></span>
+        </span>
+      </span>
+      {/* Liquid glass (Grant, 2026-12-14: "when content is below the UI on
+          top it should behave like Apple's liquid glass"): the same shapes
+          again, unblurred and unfilled, each bending what is behind it (a
+          backdrop blur, more colour) and catching light on its rim. They sit
+          over the melted tint, which is a flat colour, so blurring it changes
+          nothing. Not nested in one another: a backdrop blur inside another
+          sees nothing behind it. */}
+      <span className="ways-glass" aria-hidden="true">
+        <span className="ways-goo-pill">
+          <span className="ways-glass-fill" />
           <span className="ways-goo-slot"><span className="ways-goo-bud" /></span>
           <span className="ways-goo-here-slot"><span className="ways-goo-here" /></span>
         </span>
@@ -256,8 +274,11 @@ const SocialLinks = () => (
 
 // Grant's name, top left on Home and About. It reads "a product designer";
 // a semibold "ai" fades in over the "a" as the page scrolls (App's effect).
-const SiteHeader = ({ scrolled }) => (
-  <header className={`header-sticky ${scrolled ? 'scrolled' : ''}`}>
+// The name at the top of Home and About. It scrolls away with the page, as a
+// case study's top does: only the controls float (Grant, 2026-12-14, "the
+// blur on the top bar is inconsistent with the rest of the page now").
+const SiteHeader = () => (
+  <header className="header-sticky">
     <div className="header-container">
       <div className="header-inner">
         <div className="header-left">
@@ -278,7 +299,6 @@ const SiteHeader = ({ scrolled }) => (
 )
 
 export default function App(){
-  const [isScrolled, setIsScrolled] = useState(false)
 
   // Lightweight path-based routing for /work/<slug> case studies (no router dep).
   // The resume's old address shows Home under Home's own address.
@@ -400,7 +420,6 @@ export default function App(){
     }
 
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
       revealAi()
     }
 
@@ -491,7 +510,7 @@ export default function App(){
     return (
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
-        <SiteHeader scrolled={isScrolled} />
+        <SiteHeader />
         <WaysIn onNavigate={navigate} active="about" />
         <About onNavigate={navigate} arriving={arriving} />
         <ChatInterface key="ask" onNavigate={navigate} />
@@ -536,7 +555,7 @@ export default function App(){
   return (
     <>
       <div className="bg-aurora mood-dawn" aria-hidden="true" />
-      <SiteHeader scrolled={isScrolled} />
+      <SiteHeader />
       <WaysIn onNavigate={navigate} active="home" download />
       <Resume onNavigate={navigate} arriving={arriving} />
       {/* The card floats at the bottom of the left column on wide screens,

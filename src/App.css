@@ -93,6 +93,14 @@ html, body {
   --surface-float: rgba(255, 255, 255, 0.035); /* glass: goes with a backdrop blur */
   --elev-card: 0 1px 2px rgba(0, 0, 0, 0.18), 0 6px 16px rgba(0, 0, 0, 0.16);
   --elev-float: 0 1px 3px rgba(0, 0, 0, 0.18), 0 12px 32px rgba(0, 0, 0, 0.26);
+  /* Liquid glass, for the controls that float over the page (the menu, Back,
+     the Ask bar on a phone): what is behind shows through, blurred a little,
+     richer in colour and a touch darker so the labels hold; a dark tint; and
+     light caught along the top edge only. It is not an outline: a ring all
+     the way round read as one, so it was taken back to the top. */
+  --glass-tint: rgba(22, 21, 20, 0.45);
+  --glass-backdrop: blur(8px) saturate(185%) brightness(0.82);
+  --glass-rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.13);
 }
 
 /* Base styles */
@@ -199,68 +207,13 @@ body {
 
 /* Animations and Effects */
 
-/* Sticky Header Wrapper */
+/* The name at the top of Home and About: in the page, scrolling away with
+   it. Only the controls float. */
 .header-sticky {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 100;
   width: 100%;
   padding: clamp(16px, 3vw, 40px) var(--page-padding) 0;
-  transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* The header's backing, once the page has scrolled: the page colour and a
-   blur that both fade out below the header instead of ending on a hard edge.
-   It reaches --header-fade past the header's own bottom; the mask is what
-   makes the blur fade too (a plain backdrop-filter stops at a line). */
-.header-sticky::before {
-  --header-fade: 40px;
-  content: '';
-  position: absolute;
-  inset: 0 0 calc(-1 * var(--header-fade)) 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(16, 15, 15, 0.92) 0%,
-    rgba(16, 15, 15, 0.82) calc(100% - var(--header-fade)),
-    rgba(16, 15, 15, 0) 100%
-  );
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade)), transparent 100%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.header-sticky.scrolled::before {
-  opacity: 1;
-}
-
-.header-sticky.scrolled {
-  padding: clamp(10px, 1.5vw, 16px) var(--page-padding);
-}
-
-.header-sticky.scrolled .header-container {
-  padding-bottom: 0;
-}
-
-.header-sticky.scrolled .header-maybe,
-.header-sticky.scrolled .header-name {
-  font-size: clamp(16px, 2vw, 18px);
-  line-height: 1.3;
-}
-
-.header-sticky.scrolled .header-ai,
-.header-sticky.scrolled .header-designer {
-  font-size: clamp(16px, 2vw, 18px);
-  line-height: 1.3;
-}
-
-.header-sticky.scrolled .construction-text {
-  font-size: clamp(14px, 1.5vw, 16px);
-  line-height: 1.4;
 }
 
 /* Header Styles */
@@ -373,7 +326,9 @@ body {
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.04em;
-  color: rgba(232, 228, 220, 0.45);
+  /* Stronger than the page's quiet text: it sits on glass, over whatever
+     scrolls behind. */
+  color: rgba(232, 228, 220, 0.62);
   text-decoration: none; /* each item is a link */
   background: transparent;
   border: none;
@@ -469,13 +424,15 @@ body {
   display: flex;
   padding: 3px;
   border-radius: 20px;
-  background: #1b1a19;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 12px 32px rgba(0, 0, 0, 0.26);
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim), 0 1px 3px rgba(0, 0, 0, 0.18), 0 12px 32px rgba(0, 0, 0, 0.26);
   text-decoration: none;
   transform-origin: left center;
   animation: ways-back-in 0.62s cubic-bezier(0.34, 1.45, 0.5, 1) both;
 }
-.ways-back:hover .ways-option { color: rgba(232, 228, 220, 0.75); }
+.ways-back:hover .ways-option { color: rgba(232, 228, 220, 0.9); }
 .ways-back:focus-visible { outline: 2px solid #c9a84c; outline-offset: 2px; }
 @keyframes ways-back-in {
   from { opacity: 0; transform: scale(0.6); }
@@ -507,6 +464,39 @@ body {
   transition-timing-function: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 .ways-with-here .ways-goo-here { top: 0; left: 0; width: 100%; height: 100%; }
+
+/* The glass over the tint: the same frame as the goo layer, each shape
+   blurring what is behind it and lit along its rim. The download's circle
+   and the case study's capsule only show once they are out. */
+.ways-glass {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  bottom: -12px;
+  left: calc(-1 * var(--goo-reach));
+  pointer-events: none;
+}
+.ways-glass .ways-goo-pill { background: none; }
+.ways-glass-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+.ways-glass-fill,
+.ways-glass .ways-goo-bud,
+.ways-glass .ways-goo-here {
+  background: transparent;
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim);
+}
+.ways-glass .ways-goo-bud,
+.ways-glass .ways-goo-here {
+  opacity: 0;
+  transition-property: top, left, width, height, opacity;
+}
+.ways-with-pdf .ways-glass .ways-goo-bud,
+.ways-with-here .ways-glass .ways-goo-here { opacity: 1; }
 
 /* The lit highlight, drawn solid and faded as a layer so it can melt. It
    slides between Home and About with a short trail that stretches behind it
@@ -557,7 +547,7 @@ body {
 }
 
 .ways-option:hover {
-  color: rgba(232, 228, 220, 0.75);
+  color: rgba(232, 228, 220, 0.9);
 }
 
 /* The resume's download, on Home only (Home is the resume). It sits just left
@@ -1188,16 +1178,6 @@ body {
 
   .header-title { white-space: nowrap; }
 
-  /* Scrolled: the name and title stay stacked (the switch needs the room
-     beside them) and shrink, so the bar stays slim. */
-
-  .header-sticky.scrolled .header-name,
-  .header-sticky.scrolled .header-ai,
-  .header-sticky.scrolled .header-designer {
-    font-size: 15px;
-    line-height: 1.4;
-  }
-  
   /* Bio block at top on mobile */
   .sidebar {
     position: static;
@@ -1446,17 +1426,19 @@ body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* Glass: phone text scrolls under the bar, so it blurs what is behind. */
-  background: rgba(28, 27, 27, 0.8);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  /* Liquid glass, like the menu: phone text scrolls under the bar. A
+     stronger tint than the menu's, because a text field sits on it. */
+  background: rgba(22, 21, 20, 0.62);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-rim);
   z-index: -1;
   transition: background 0.2s ease;
 }
 
 /* In use: the fill brightens and a soft glow spreads; no ring. */
 .chat-input-container:focus-within::after {
-  background: rgba(36, 35, 35, 0.88);
+  background: rgba(30, 29, 28, 0.74);
 }
 
 .chat-input-container:focus-within {
