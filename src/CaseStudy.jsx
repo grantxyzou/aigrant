@@ -4,6 +4,7 @@ import { BPM_STATS_URL } from './config'
 import CaseVisual from './CaseVisuals'
 import { highlightParts } from './highlights'
 import { PreviewLink } from './links'
+import { readSlugs, markRead } from './readState'
 
 // Presentational case-study page. Framework-portable (no Vite/Next specifics),
 // so it survives the eventual Next.js migration — only the routing shim changes.
@@ -181,7 +182,7 @@ function SiteCard({ site }) {
   )
 }
 
-export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [], contactHref, arriving = false, manageScroll = true }) {
+export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [], recordRead = false, contactHref, arriving = false, manageScroll = true }) {
   // Restore scroll to top when a case study opens.
   // Open at the top, or at the section a link named (/work/<slug>#<id>):
   // the Ask chat's citations point at sections.
@@ -193,6 +194,23 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
     if (target) target.scrollIntoView({ block: 'start' })
     else window.scrollTo(0, 0)
   }, [data?.slug, manageScroll])
+
+  // A case study counts as read once its end scrolls into view; the cards
+  // for the other case studies then say which of them this visitor has read.
+  const end = useRef(null)
+  const [read, setRead] = useState(readSlugs)
+  useEffect(() => { setRead(readSlugs()) }, [data?.slug])
+  useEffect(() => {
+    const slug = data?.slug
+    if (!recordRead || !slug || !end.current || typeof IntersectionObserver === 'undefined') return
+    const watch = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      markRead(slug)
+      watch.disconnect()
+    })
+    watch.observe(end.current)
+    return () => watch.disconnect()
+  }, [data?.slug, recordRead])
 
   if (!data) return null
 
@@ -236,23 +254,33 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
 
         {/* The way onward: every other case study, each as the skill it shows
             (Grant, 2026-12-14), then a way to reach Grant, and home. */}
-        <footer className="cs-end">
+        <footer className="cs-end" ref={end}>
           {others.length > 0 && (
             <nav className="cs-more" aria-labelledby="cs-more-label">
               <h2 id="cs-more-label" className="cs-more-label">More of what I do</h2>
               <div className="cs-more-grid">
-                {others.map((o) => (
-                  <a
-                    key={o.href}
-                    href={o.href}
-                    className="cs-more-card"
-                    onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate(o.href) } }}
-                  >
-                    <span className="cs-more-skill">{o.skill}</span>
-                    {o.line && <span className="cs-more-line">{o.line}</span>}
-                    <span className="cs-more-meta">{o.project} · {o.minutes} min read</span>
-                  </a>
-                ))}
+                {others.map((o) => {
+                  const done = read.has(o.slug)
+                  return (
+                    <a
+                      key={o.href}
+                      href={o.href}
+                      className={`cs-more-card${done ? ' is-read' : ''}`}
+                      onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate(o.href) } }}
+                    >
+                      <span className="cs-more-skill">{o.skill}</span>
+                      {o.line && <span className="cs-more-line">{o.line}</span>}
+                      <span className="cs-more-meta">
+                        {o.project} · {done ? (
+                          <span className="cs-more-read">
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>
+                            Read
+                          </span>
+                        ) : `${o.minutes} min read`}
+                      </span>
+                    </a>
+                  )
+                })}
               </div>
             </nav>
           )}

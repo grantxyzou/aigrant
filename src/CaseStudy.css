@@ -117,6 +117,25 @@
   letter-spacing: 0.04em;
 }
 
+/* One this visitor has read: the card steps back a little and says so. */
+.cs-more-card.is-read .cs-more-skill { color: rgba(232, 228, 220, 0.72); }
+.cs-more-card.is-read .cs-more-line { color: rgba(255, 255, 255, 0.55); }
+.cs-more-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gz-mustard);
+}
+.cs-more-read svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .cs-end-actions {
   display: flex;
   flex-wrap: wrap;

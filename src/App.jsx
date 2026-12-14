@@ -374,6 +374,7 @@ export default function App(){
       .map((slug) => {
         const cs = caseStudies[slug]
         return {
+          slug,
           href: `/work/${slug}`,
           project: cs.navLabel || cs.title,
           skill: cs.skill?.label || cs.navLabel || cs.title,
@@ -392,6 +393,7 @@ export default function App(){
           onBack={() => navigate('/')}
           onNavigate={navigate}
           others={others}
+          recordRead
           contactHref={CONTACT_HREF}
         />
         {/* The same chat as the homepage. The shared key keeps one chat (and
