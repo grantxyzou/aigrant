@@ -109,7 +109,9 @@ function Section({ block, onCite }) {
   if (block.figure && block.images) {
     return (
       <figure className={`cs-figure-shots${block.wide ? ' cs-figure-wide' : ''}${block.pair ? ' cs-figure-pair' : ''}${block.flat ? ' cs-figure-flat' : ''}`}>
-        <div className="cs-shots-row">
+        {/* A row that scrolls sideways takes keyboard focus, so arrow keys can
+            scroll it; a pair never scrolls, so it does not. */}
+        <div className="cs-shots-row" {...(block.pair ? {} : { tabIndex: 0, role: 'region', 'aria-label': block.figure })}>
           {block.images.map((img) => (
             <img key={img.src} src={img.src} alt={img.alt} className="cs-shot" loading="lazy" />
           ))}

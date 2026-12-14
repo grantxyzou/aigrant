@@ -6,7 +6,7 @@
 .cv-caption {
   display: block;
   margin-top: 12px;
-  color: #6a6a6a;
+  color: var(--t-7d7d7d); /* the same as .cs-figure-caption: 4.6:1 */
   font-size: 12px;
   font-family: 'IBM Plex Mono', monospace;
   letter-spacing: 0.02em;

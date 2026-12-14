@@ -7,7 +7,7 @@
   z-index: 1;
   padding: 0 var(--page-padding) 150px; /* room for the Ask bar on phones */
   font-family: 'IBM Plex Sans', sans-serif;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--t-ffffff-75);
 }
 
 @media (min-width: 769px) {
@@ -23,7 +23,7 @@
    canvas: "Change to the same font as the left name"). */
 .about-hello {
   margin: 0;
-  color: #fff;
+  color: var(--t-ffffff);
   font-size: 24px;
   font-weight: 600;
   line-height: 30px;
@@ -38,7 +38,7 @@
 
 /* The photos, one row at one height. Each is as wide as its own shape
    (--ar, width over height). On a desktop the row reaches left into the empty
-   column under the name (Grant: "extend to the white space on the left, keep
+   column under the name (Grant: "extend to the var(--c-ffffff) space on the left, keep
    the current height"): it ends where the text ends and grows leftward, 162px
    tall, shrinking only if the row would not fit (--ratios, the shapes added
    up, and --gaps). On a phone it becomes a strip you swipe, still one height.
@@ -53,6 +53,7 @@
 @media (min-width: 769px) {
   .about-photos { margin-left: calc(var(--ask-left) - var(--ask-column)); }
 }
+.about-photos:focus-visible { outline: 2px solid var(--t-c9a84c); outline-offset: 4px; border-radius: 12px; }
 .about-photo {
   display: block;
   flex: none;
@@ -65,7 +66,7 @@
   aspect-ratio: var(--ar);
   object-fit: cover;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--c-ffffff-4);
 }
 @container about (max-width: 520px) {
   .about-photos {
@@ -90,7 +91,7 @@
 
 .about-label {
   margin: 0 0 16px;
-  color: rgba(232, 228, 220, 0.5);
+  color: var(--t-e8e4dc-52); /* 0.5 was 4.47:1, just short of 4.5 */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
   font-weight: 400;
@@ -110,18 +111,18 @@
 .about-card {
   padding: 22px 22px 24px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--c-ffffff-5);
 }
 .about-card-title {
   margin: 0 0 10px;
-  color: #fff;
+  color: var(--t-ffffff);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
 }
 .about-card-text {
   margin: 0;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--t-ffffff-70);
   font-size: 14px;
   line-height: 22px;
 }
@@ -150,13 +151,13 @@
   border-radius: 999px;
   /* The menu's liquid glass, kept a shade lighter than the page so each chip
      still reads as something to press. */
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--c-ffffff-6);
   -webkit-backdrop-filter: var(--glass-backdrop);
   backdrop-filter: var(--glass-backdrop);
   box-shadow: var(--glass-rim);
   transition: background-color var(--dur-fast) ease;
 }
-.about-chip:hover { background: rgba(255, 255, 255, 0.09); }
+.about-chip:hover { background: var(--c-ffffff-9); }
 .about-chip-email { padding-right: 4px; }
 .about-elsewhere .gh-mini { max-width: 360px; margin-top: 16px; }
 
