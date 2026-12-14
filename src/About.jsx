@@ -34,13 +34,16 @@ const PHOTOS = [
 ]
 
 const BPM_SITE = 'https://www.motioncraft-bpm.com'
+// The marketing site's own front page (from the bpm-marketing repo), not the
+// case study's app screens: the card shows where the link goes.
+const BPM_SITE_PREVIEW = { src: '/about/bpm-site.webp', width: 800, height: 450, title: 'motioncraft-bpm.com', subtitle: 'BPM’s own site · opens in a new tab' }
 
 export default function About({ onNavigate, arriving = false }) {
   const [hello, ...paragraphs] = bio.paragraphs
   const go = (href) => (e) => { e.preventDefault(); onNavigate(href) }
 
   return (
-    <div className={`about-page${arriving ? ' arrive' : ''}`}>
+    <main className={`about-page${arriving ? ' arrive' : ''}`}>
       <article className="about">
         <header className="about-intro rise" style={{ '--i': 0 }}>
           <h1 className="about-hello">
@@ -56,7 +59,7 @@ export default function About({ onNavigate, arriving = false }) {
               />
             </p>
           ))}
-          <div className="about-photos" style={{ '--ratios': PHOTOS.reduce((sum, photo) => sum + photo.w / photo.h, 0), '--gaps': PHOTOS.length - 1 }}>
+          <div className="about-photos" tabIndex={0} role="region" aria-label="Photos" style={{ '--ratios': PHOTOS.reduce((sum, photo) => sum + photo.w / photo.h, 0), '--gaps': PHOTOS.length - 1 }}>
             {PHOTOS.map((photo) => (
               <img key={photo.src} className="about-photo" src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} style={{ '--ar': photo.w / photo.h }} loading="lazy" decoding="async" />
             ))}
@@ -80,7 +83,7 @@ export default function About({ onNavigate, arriving = false }) {
           <p className="about-text">{about.afterWork.text}</p>
           <p className="about-links">
             <PreviewLink href="/work/bpm" preview={previewFor('/work/bpm')} onClick={go('/work/bpm')}>Read the BPM story</PreviewLink>
-            <PreviewLink href={BPM_SITE} external preview={{ ...previewFor('/work/bpm'), title: 'motioncraft-bpm.com', subtitle: 'BPM’s own site' }}>
+            <PreviewLink href={BPM_SITE} external preview={BPM_SITE_PREVIEW}>
               motioncraft-bpm.com
             </PreviewLink>
           </p>
@@ -102,6 +105,6 @@ export default function About({ onNavigate, arriving = false }) {
 
         <PepperBook />
       </article>
-    </div>
+    </main>
   )
 }

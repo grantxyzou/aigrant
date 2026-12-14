@@ -1,11 +1,11 @@
 /* The resume page. Colours are variables on .resume-page so the print rules at
    the end can turn the same markup into a light, one-page PDF. */
 .resume-page {
-  --r-ink: #e8e4dc;
-  --r-body: rgba(255, 255, 255, 0.8);
-  --r-muted: rgba(255, 255, 255, 0.5);
-  --r-rule: #3B3B3C;
-  --r-accent: #c9a84c;
+  --r-ink: var(--t-e8e4dc);
+  --r-body: var(--t-ffffff-80);
+  --r-muted: var(--t-ffffff-50);
+  --r-rule: var(--c-3b3b3c);
+  --r-accent: var(--t-c9a84c);
 
   position: relative;
   z-index: 1;
@@ -202,7 +202,7 @@
     font-size: 12.5px;
     letter-spacing: 0;
   }
-  .resume-text { margin-top: 12px; font-size: 14px; font-weight: 400; line-height: 23px; color: rgba(255, 255, 255, 0.72); }
+  .resume-text { margin-top: 12px; font-size: 14px; font-weight: 400; line-height: 23px; color: var(--t-ffffff-72); }
 }
 
 

@@ -84,6 +84,59 @@ if (typeof document !== 'undefined' && navigator.userAgentData?.brands?.some((b)
   document.documentElement.dataset.lens = 'on'
 }
 
+// Light and dark (Grant, 2026-12-14): a sun/moon button just right of
+// About, its own glass circle like Back. public/theme.js picks the theme
+// before the page paints (the visitor's choice, else their system setting);
+// this button flips it and remembers the choice. Choosing what the system
+// already asks for forgets the choice, so the page follows the system again.
+// The swap crossfades where the browser can and the visitor allows motion.
+const currentTheme = () => (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+const ThemeToggle = () => {
+  const [theme, setTheme] = useState(currentTheme)
+  useEffect(() => {
+    // The system can change it too (theme.js follows it until the visitor chooses).
+    const watch = new MutationObserver(() => setTheme(currentTheme()))
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => watch.disconnect()
+  }, [])
+  const next = theme === 'light' ? 'dark' : 'light'
+  const flip = () => {
+    const apply = () => {
+      document.documentElement.dataset.theme = next
+      const meta = document.querySelector('meta[name="theme-color"]')
+      if (meta) meta.content = next === 'light' ? '#f6f4ef' : '#100f0f'
+    }
+    try {
+      const system = window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+      if (next === system) localStorage.removeItem('theme')
+      else localStorage.setItem('theme', next)
+    } catch { /* private window: the choice lasts this visit only */ }
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (!still && document.startViewTransition) {
+      document.documentElement.dataset.themeSwap = ''
+      document.startViewTransition(() => flushSync(apply)).finished.finally(() => { delete document.documentElement.dataset.themeSwap })
+    } else apply()
+  }
+  return (
+    <button
+      type="button"
+      className="ways-option ways-theme"
+      onClick={flip}
+      aria-label={next === 'light' ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={next === 'light' ? 'Light mode' : 'Dark mode'}
+    >
+      {/* The sun in dark mode, the moon in light: the button shows where it goes. */}
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="ways-theme-sun">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+      </svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="ways-theme-moon">
+        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+      </svg>
+    </button>
+  )
+}
+
 const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = null }) => {
   const way = `${here ? 'case ways-with-here' : active}${download ? ' ways-with-pdf' : ''}`
   const nav = useRef(null)
@@ -166,6 +219,21 @@ const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = nu
               <feFuncB type="linear" slope="0.74" />
             </feComponentTransfer>
           </filter>
+          {/* The same lens for light mode: the glass brightens what it bends
+              instead of darkening it. */}
+          <filter id="ways-lens-light" primitiveUnits="objectBoundingBox" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+            <feImage href={LENS_ACROSS} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="across" />
+            <feImage href={LENS_DOWN} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="down" />
+            <feComposite in="across" in2="down" operator="arithmetic" k2="1" k3="1" result="map" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="0.004 0.02" result="soft" />
+            <feDisplacementMap in="soft" in2="map" scale="0.15" xChannelSelector="R" yChannelSelector="G" result="bent" />
+            <feColorMatrix in="bent" type="saturate" values="1.6" result="rich" />
+            <feComponentTransfer in="rich">
+              <feFuncR type="linear" slope="0.9" intercept="0.12" />
+              <feFuncG type="linear" slope="0.9" intercept="0.12" />
+              <feFuncB type="linear" slope="0.9" intercept="0.12" />
+            </feComponentTransfer>
+          </filter>
           <filter id="ways-hl-goo">
             <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b" />
             <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g" />
@@ -245,6 +313,7 @@ const WaysIn = ({ onNavigate, active, download = false, here = null, onBack = nu
         aria-current={active === 'about' ? 'page' : undefined}
         onClick={(e) => { e.preventDefault(); onNavigate('/about') }}
       >About</a>
+      <ThemeToggle />
     </nav>
   )
 }
@@ -574,7 +643,7 @@ export default function App(){
     return (
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
-        <div className="notfound">
+        <main className="notfound">
           <PepperSpot id="loaf" stay className="pepper-404" />
           <p className="notfound-code">404</p>
           <h1 className="notfound-title">This page doesn’t exist.</h1>
@@ -589,7 +658,7 @@ export default function App(){
             ))}
             <a href={CONTACT_HREF}>Email Grant</a>
           </nav>
-        </div>
+        </main>
         <ChatInterface key="ask" onNavigate={navigate} />
         <PepperLayer key="pepper" />
       </>

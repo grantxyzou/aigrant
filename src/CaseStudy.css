@@ -1,18 +1,18 @@
 /* Case-study page styles — colors from the authoritative Azure Brand token file.
    Token map (values inlined so this file is self-contained):
-     --gz-ink #e8e4dc · --gz-ink-subtle #ABABAB · --gz-border #3B3B3C
-     --gz-mustard #c9a84c (personal gold accent) · --gz-tan #BEB293
-     --az-brand #0078D4 · --az-brand-hi #4f9bea (legible on dark)
-     card surface --az-bg-dark-3 #1a1a1a · ground #100f0f
+     --gz-ink var(--c-e8e4dc) · --gz-ink-subtle var(--c-ababab) · --gz-border var(--c-3b3b3c)
+     --gz-mustard var(--c-c9a84c) (personal gold accent) · --gz-tan var(--c-beb293)
+     --az-brand var(--c-0078d4) · --az-brand-hi var(--c-4f9bea) (legible on dark)
+     card surface --az-bg-dark-3 var(--c-1a1a1a) · ground var(--c-100f0f)
    Accent is per case study via .cs-accent-gold / .cs-accent-azure.
    Orange is retired from these pages. Sits above the fixed .bg-aurora. */
 
 .cs-page {
-  --gz-ink: #e8e4dc;
-  --gz-ink-subtle: #ABABAB;
-  --gz-border: #3B3B3C;
-  --gz-mustard: #c9a84c;
-  --az-brand-hi: #4f9bea;
+  --gz-ink: var(--t-e8e4dc);
+  --gz-ink-subtle: var(--t-ababab);
+  --gz-border: var(--c-3b3b3c);
+  --gz-mustard: var(--t-c9a84c);
+  --az-brand-hi: var(--t-4f9bea);
   --cs-card: var(--surface); /* tokens: :root in App.css */
   --cs-accent: var(--gz-mustard); /* default: personal gold */
 
@@ -38,7 +38,7 @@
 /* Back links — muted utility nav ------------------------------------------ */
 .cs-back {
   display: inline-block;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--t-ffffff-55);
   font-size: 13px;
   font-family: 'IBM Plex Sans', sans-serif;
   font-weight: 400;
@@ -102,7 +102,7 @@
 
 .cs-more-line {
   flex: 1;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--t-ffffff-70);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 14px;
   line-height: 1.5;
@@ -132,7 +132,7 @@
   flex: 1;
   height: 4px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--c-ffffff-10);
   overflow: hidden;
 }
 .cs-more-progress-bar span {
@@ -148,8 +148,8 @@
 }
 
 /* One this visitor has read: the card steps back a little. */
-.cs-more-card.is-read .cs-more-skill { color: rgba(232, 228, 220, 0.72); }
-.cs-more-card.is-read .cs-more-line { color: rgba(255, 255, 255, 0.55); }
+.cs-more-card.is-read .cs-more-skill { color: var(--t-e8e4dc-72); }
+.cs-more-card.is-read .cs-more-line { color: var(--t-ffffff-55); }
 
 .cs-container > .cs-back {
   display: inline-flex;
@@ -174,7 +174,7 @@
 
 .cs-subtitle {
   margin: 12px 0 0;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--t-ffffff-80);
   font-size: clamp(17px, 2.2vw, 20px);
   font-family: 'IBM Plex Sans', sans-serif;
   font-weight: 400;
@@ -199,7 +199,7 @@
   column-gap: 16px;
 }
 .cs-highlights dt { font-weight: 600; color: var(--gz-ink); }
-.cs-highlights dd { margin: 0; color: rgba(255, 255, 255, 0.8); }
+.cs-highlights dd { margin: 0; color: var(--t-ffffff-80); }
 .cs-highlights b { font-weight: 600; color: var(--gz-ink); }
 @media (max-width: 480px) {
   .cs-highlight { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
@@ -221,7 +221,7 @@
 }
 .cs-meta-row dt {
   flex: 0 0 84px;
-  color: #888;
+  color: var(--t-888888);
   text-transform: lowercase;
 }
 .cs-meta-row dd {
@@ -242,7 +242,7 @@
   font-family: 'IBM Plex Mono', monospace;
   padding: 4px 10px;
   border-radius: 4px;
-  background: rgba(201, 168, 76, 0.16);
+  background: var(--c-c9a84c-16);
   letter-spacing: 0.01em;
   text-align: center;
 }
@@ -267,7 +267,7 @@
 
 .cs-body {
   margin: 0 0 14px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--t-ffffff-80);
   font-size: 16px;
   font-family: 'IBM Plex Sans', sans-serif;
   font-weight: 400;
@@ -286,7 +286,7 @@
 .cs-list li {
   position: relative;
   padding-left: 18px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--t-ffffff-72);
   font-size: 15px;
   font-family: 'IBM Plex Sans', sans-serif;
   line-height: 1.5;
@@ -299,7 +299,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--c-ffffff-45);
 }
 
 /* Callout — card surface, accent label ------------------------------------ */
@@ -320,7 +320,7 @@
 }
 .cs-callout-body {
   margin: 0 0 12px;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--t-ffffff-82);
   font-size: 15.5px;
   font-family: 'IBM Plex Sans', sans-serif;
   line-height: 1.6;
@@ -335,10 +335,10 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--c-ffffff-3);
 }
 .cs-figure-caption {
-  color: #6a6a6a;
+  color: var(--t-7d7d7d); /* #6a6a6a was 3.5:1 on the page; this is 4.6:1 */
   font-size: 12px;
   font-family: 'IBM Plex Mono', monospace;
   letter-spacing: 0.02em;
@@ -369,6 +369,7 @@
 
 /* Two desktop screenshots side by side (one above the other on a phone).
    Their lower part fades into the page, so the eye stays on the top of each. */
+.cs-shots-row:focus-visible { outline: 2px solid var(--t-c9a84c); outline-offset: 4px; border-radius: 10px; }
 .cs-figure-pair .cs-shots-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -404,7 +405,7 @@
   margin-top: 10px;
 }
 .cs-cites-label {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--t-ffffff-40);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
   text-transform: uppercase;
@@ -427,7 +428,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--t-ffffff-55);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12px;
   margin-bottom: 12px;
@@ -436,7 +437,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #52a850;
+  background: var(--c-52a850);
 }
 .cs-live-row {
   display: flex;
@@ -450,7 +451,7 @@
   line-height: 1.2;
 }
 .cs-live-text {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--t-ffffff-70);
   font-size: 13px;
 }
 
@@ -480,7 +481,7 @@
    phone against the edge and the empty space all on the right). The copy is
    held to a measure that sets the headline on two even lines. */
 .cs-site {
-  --bpm-green: #4ade80;
+  --bpm-green: var(--t-4ade80);
   margin-top: 24px;
   display: grid;
   grid-template-columns: auto minmax(0, 20rem);
@@ -490,13 +491,13 @@
   padding: 22px clamp(18px, 4vw, 40px);
   border-radius: 22px;
   background:
-    radial-gradient(120% 140% at 0% 0%, rgba(74, 222, 128, 0.16), transparent 60%),
-    rgba(255, 255, 255, 0.04);
+    radial-gradient(120% 140% at 0% 0%, var(--c-4ade80-16), transparent 60%),
+    var(--c-ffffff-4);
   color: inherit;
   text-decoration: none;
   transition: background-color 0.25s ease;
 }
-.cs-site:hover { background-color: rgba(255, 255, 255, 0.07); }
+.cs-site:hover { background-color: var(--c-ffffff-7); }
 .cs-site:focus-visible { outline: 2px solid var(--bpm-green); outline-offset: 3px; }
 
 .cs-site-phone {
@@ -504,8 +505,8 @@
   width: 116px;
   padding: 5px;
   border-radius: 24px;
-  background: #0b0b0b;
-  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: var(--c-0b0b0b);
+  box-shadow: 0 18px 40px -16px var(--c-000000-70), 0 0 0 1px var(--c-ffffff-8);
   transform: rotate(-3deg);
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -515,7 +516,7 @@
   width: 100%;
   aspect-ratio: 390 / 844;
   border-radius: 19px;
-  background: #100f0f;
+  background: var(--c-100f0f);
   object-fit: cover;
   object-position: top;
 }
@@ -541,14 +542,16 @@
   align-self: flex-start;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--bpm-green);
-  color: #052e16;
+  /* The bright green fill in both themes: --bpm-green turns dark for text in
+     light mode, and dark text on it would fail contrast. */
+  background: #4ade80;
+  color: var(--t-052e16);
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 14px;
   font-weight: 600;
 }
 .cs-site-domain {
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--t-ffffff-45);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 12px;
 }

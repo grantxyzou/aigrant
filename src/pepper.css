@@ -20,7 +20,7 @@
   cursor: pointer;
   transition: transform var(--dur, 0.4s) var(--ease-spring, ease);
 }
-.pepper-pick:focus-visible { outline: 2px solid #c9a84c; outline-offset: 4px; border-radius: 16px; }
+.pepper-pick:focus-visible { outline: 2px solid var(--t-c9a84c); outline-offset: 4px; border-radius: 16px; }
 @media (hover: hover) {
   .pepper-lie .pepper-pick:hover { transform: translateY(-4px) rotate(-3deg); }
 }
@@ -56,9 +56,11 @@
 
 /* On Home: peeking over the "How to reach me" card, at its right. On a
    phone the card is in the page's flow, so it holds him; on a desktop the
-   card is fixed, which already does. */
+   card is fixed, which already does. Relative would honour the desktop
+   rule's left offset, pushing the card 16px off a phone's right edge, so
+   it is cleared. */
 @media (max-width: 768px) {
-  .home-reach { position: relative; }
+  .home-reach { position: relative; left: 0; }
 }
 .pepper-on-reach {
   position: absolute;
@@ -113,18 +115,18 @@
   gap: 12px;
   padding: 8px 18px 8px 10px;
   border-radius: 999px;
-  background: var(--glass-tint, rgba(22, 21, 20, 0.72));
+  background: var(--glass-tint, var(--c-161514-72));
   -webkit-backdrop-filter: var(--glass-backdrop);
   backdrop-filter: var(--glass-backdrop);
-  box-shadow: var(--glass-rim), 0 14px 36px rgba(0, 0, 0, 0.45);
-  color: #fff;
+  box-shadow: var(--glass-rim), 0 14px 36px var(--c-000000-45);
+  color: var(--t-ffffff);
   font-family: 'IBM Plex Sans', sans-serif;
   white-space: nowrap;
   animation: pepper-toast 3.4s var(--ease-spring, ease) both;
 }
 .pepper-toast-img { width: 44px; }
 .pepper-toast-text { display: block; font-size: 14px; line-height: 20px; }
-.pepper-toast-hint { display: block; font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, 0.6); }
+.pepper-toast-hint { display: block; font-size: 12px; line-height: 16px; color: var(--t-ffffff-60); }
 @keyframes pepper-toast {
   0% { opacity: 0; transform: translateY(12px) scale(0.96); }
   10%, 88% { opacity: 1; transform: none; }
@@ -172,21 +174,21 @@
   min-height: 132px;
   padding: 14px 8px 10px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--c-ffffff-4);
 }
 .pepper-book-slot .pepper-img { width: auto; max-width: 100%; max-height: 80px; }
 .pepper-book-slot:not(.is-found) .pepper-img { filter: brightness(0) invert(1); opacity: 0.1; }
 .pepper-book-where {
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--t-ffffff-55);
   font-size: 12px;
   line-height: 16px;
   text-align: center;
 }
-.pepper-book-slot.is-found .pepper-book-where { color: rgba(255, 255, 255, 0.8); }
+.pepper-book-slot.is-found .pepper-book-where { color: var(--t-ffffff-80); }
 
 /* The 404 page: he is sitting on it. */
 .pepper-404 { width: 180px; margin: 0 0 18px; }
-.notfound-pepper { margin: 4px 0 0; color: rgba(255, 255, 255, 0.6); }
+.notfound-pepper { margin: 4px 0 0; color: var(--t-ffffff-60); }
 
 @media (prefers-reduced-motion: reduce) {
   .pepper-pick, .pepper-nap, .pepper-on-reach { transition: opacity 0.2s ease; }

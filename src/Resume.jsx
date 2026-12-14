@@ -1,6 +1,15 @@
 import './Resume.css'
 import { resume } from './resume.js'
 import { PreviewLink } from './links'
+
+// The About link's card: Grant at his controller, and what the page holds.
+const ABOUT_PREVIEW = {
+  src: '/about/music.webp',
+  width: 995,
+  height: 480,
+  title: 'About me',
+  subtitle: 'Badminton, mixing music, running, and Pepper my cat',
+}
 import { previewFor } from './linkPreviews'
 
 // The resume, which is the Home page (since 2026-12-13). Its print styles
@@ -70,7 +79,7 @@ function Section({ title, id, className = '', children }) {
 export default function Resume({ onNavigate, arriving = false }) {
   const entries = (list) => list.map((entry) => <Entry key={`${entry.title} ${entry.where}`} entry={entry} onNavigate={onNavigate} />)
   return (
-    <div className={`resume-page${arriving ? ' resume-arrive' : ''}`}>
+    <main className={`resume-page${arriving ? ' resume-arrive' : ''}`}>
       <article className="resume">
         <div className="resume-sheet">
           <header className="resume-header resume-print-only">
@@ -93,7 +102,7 @@ export default function Resume({ onNavigate, arriving = false }) {
             <Section title="About me" id="about">
               <p className="resume-text">{resume.about}</p>
               <p className="resume-text resume-screen-only">
-                <PreviewLink className="resume-more" href="/about" onClick={(e) => { e.preventDefault(); onNavigate('/about') }}>
+                <PreviewLink className="resume-more" href="/about" preview={ABOUT_PREVIEW} onClick={(e) => { e.preventDefault(); onNavigate('/about') }}>
                   More about me
                 </PreviewLink>
               </p>
@@ -114,6 +123,6 @@ export default function Resume({ onNavigate, arriving = false }) {
           </div>
         </div>
       </article>
-    </div>
+    </main>
   )
 }

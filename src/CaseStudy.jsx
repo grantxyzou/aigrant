@@ -109,7 +109,9 @@ function Section({ block, onCite }) {
   if (block.figure && block.images) {
     return (
       <figure className={`cs-figure-shots${block.wide ? ' cs-figure-wide' : ''}${block.pair ? ' cs-figure-pair' : ''}${block.flat ? ' cs-figure-flat' : ''}`}>
-        <div className="cs-shots-row">
+        {/* A row that scrolls sideways takes keyboard focus, so arrow keys can
+            scroll it; a pair never scrolls, so it does not. */}
+        <div className="cs-shots-row" {...(block.pair ? {} : { tabIndex: 0, role: 'region', 'aria-label': block.figure })}>
           {block.images.map((img) => (
             <img key={img.src} src={img.src} alt={img.alt} className="cs-shot" loading="lazy" />
           ))}
@@ -230,7 +232,7 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
   }
 
   return (
-    <div className={`cs-page cs-accent-${data.accent || 'gold'}${arriving ? ' cs-arrive' : ''}`}>
+    <main className={`cs-page cs-accent-${data.accent || 'gold'}${arriving ? ' cs-arrive' : ''}`}>
       <div className="cs-container">
         {/* On the site's own case studies the menu carries Back (topBack is
             off); the story canvas keeps this one. */}
@@ -315,6 +317,6 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
           </footer>
         )}
       </div>
-    </div>
+    </main>
   )
 }
