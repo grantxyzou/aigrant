@@ -2297,7 +2297,6 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
 
 /* Press and hover. Anything you can press gives a little under the finger and
    settles back; cards lift a little under the pointer. */
-.cs-contact,
 .cs-more-card,
 .project-shots,
 .ways-option,
@@ -2312,7 +2311,6 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: page-in-back;
     opacity var(--dur-fast) ease;
 }
 
-.cs-contact:active,
 .cs-more-card:active,
 .project-shots:active,
 .ways-option:active,

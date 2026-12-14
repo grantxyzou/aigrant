@@ -479,7 +479,6 @@ export default function App(){
           others={others}
           recordRead
           topBack={false}
-          contactHref={CONTACT_HREF}
         />
         {/* The same chat as the homepage. The shared key keeps one chat (and
             its conversation) alive as the reader moves between pages. */}

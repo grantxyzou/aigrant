@@ -3,6 +3,7 @@ import { knowledgePrompt } from './_lib/knowledge.js';
 import { sourcesPrompt, resolveCitations } from './_lib/sources.js';
 import { claude, MODEL, FALLBACKS, textOf, AnthropicClient } from './_lib/claude.js';
 import { logQuestion } from './_lib/store.js';
+import caseStudies from './_lib/caseStudies.generated.js';
 import { checkRateLimit, getClientIp, getCorsHeaders, sanitizeMessages, MAX_MESSAGE_LENGTH, toResponse } from './_lib/http.js';
 
 async function handle(request) {
@@ -141,6 +142,9 @@ ${knowledgePrompt}`;
                 // The same on every request, so it is cached: after the first
                 // question it is read from cache at a fraction of the price.
                 { type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } },
+                // Which page the visitor is on. After the cached block, so
+                // the cache still holds for every page.
+                ...(pageNote(asked.page) ? [{ type: 'text', text: pageNote(asked.page) }] : []),
             ],
             messages: conversationMessages || [{ role: 'user', content: userQuestion }],
         };
@@ -165,6 +169,22 @@ ${knowledgePrompt}`;
         console.error('Claude error:', error instanceof AnthropicClient.APIError ? error.status : '', error.message);
         return answer(generateFallbackResponse(userQuestion), true);
     }
+}
+
+// The page the question was asked from, told to the model so "this project",
+// "this page" or "here" mean it (Grant, 2026-12-14: "make the Ask page
+// aware"). Only known pages are named; anything else says nothing.
+function pageNote(page) {
+    if (!page) return null;
+    const path = page.replace(/\/+$/, '') || '/';
+    const slug = path.match(/^\/work\/([a-z0-9-]+)$/)?.[1];
+    const cs = slug && caseStudies[slug];
+    const where = cs ? `the ${cs.navLabel || cs.title} case study`
+        : path === '/' ? 'Home (the resume)'
+        : path === '/about' ? 'the About page'
+        : null;
+    if (!where) return null;
+    return `THE VISITOR IS READING ${where} while they ask. When a question says "this project", "this page", "here" or "it" without naming anything, it means ${where}: answer from it first. Questions about anything else are answered as usual. Don't mention that you know which page they are on.`;
 }
 
 // The answer as it is written, one JSON object per line:

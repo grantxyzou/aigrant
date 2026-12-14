@@ -31,6 +31,48 @@ const citedSoFar = (text) => {
   return ids.map((id) => ({ id, label: '', href: null }))
 }
 
+// What the chat offers depends on the page it sits on (Grant, 2026-12-14:
+// "make the Ask page aware, and have prompts show up contextually"). On a
+// case study the starter questions are about that project, each naming it so
+// the question stands on its own; the server is told the page too
+// (api/ask.js), so "this project" means it.
+const GENERAL_PROMPTS = [
+  'What does Grant do at Microsoft?',
+  'Is he a strong senior AI design hire?',
+  'How does he use AI in his work?',
+  'Walk me through the Storage Mover project',
+  'How does he work with engineers and PMs?',
+]
+const pageAsk = (path) => {
+  const slug = path.match(/^\/work\/([a-z0-9-]+)/)?.[1]
+  const cs = slug && caseStudies[slug]
+  if (cs) {
+    const name = cs.navLabel || cs.title
+    return {
+      name,
+      prompts: [
+        `Summarize ${name} in a few lines`,
+        `What was Grant's role on ${name}?`,
+        `What came out of ${name}?`,
+        `What does ${name} show about how he works?`,
+        'Is he a strong senior AI design hire?',
+      ],
+    }
+  }
+  if (path.replace(/\/+$/, '') === '/about') {
+    return {
+      name: null,
+      prompts: [
+        'What does Grant do outside of work?',
+        'How does he work with engineers and PMs?',
+        'How does he use AI in his work?',
+        'Is he a strong senior AI design hire?',
+      ],
+    }
+  }
+  return { name: null, prompts: GENERAL_PROMPTS }
+}
+
 // Two presentations of one chat:
 //  - docked (any page, whenever there is a left column): a bar at the bottom
 //    of that column, under the bio card on the homepage; clicking it grows it
@@ -118,14 +160,9 @@ export default function ChatInterface({ onNavigate } = {}) {
     return () => document.removeEventListener('keydown', onKey)
   }, [isOverlayOpen])
 
-  const defaultPrompts = [
-    "What does Grant do at Microsoft?",
-    "Is he a strong senior AI design hire?",
-    "How does he use AI in his work?",
-    "Walk me through the Storage Mover project",
-    "How does he work with engineers and PMs?"
-  ]
-  const suggestedPrompts = defaultPrompts
+  const here = pageAsk(path)
+  const suggestedPrompts = here.prompts
+  const askAbout = here.name ? `Ask about ${here.name}…` : "Ask about Grant's work…"
   // Where every answer points next
   const contact = { label: 'Get in touch', href: CONTACT_HREF }
 
@@ -600,7 +637,7 @@ export default function ChatInterface({ onNavigate } = {}) {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={isDocked && messages.length > 0 ? 'Back to your conversation…' : "Ask about Grant's work…"}
+              placeholder={isDocked && messages.length > 0 ? 'Back to your conversation…' : askAbout}
               disabled={isLoading}
               rows={1}
               onFocus={isDocked ? openDockedCard : undefined}
@@ -751,7 +788,7 @@ export default function ChatInterface({ onNavigate } = {}) {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={messages.length > 0 ? 'Ask a follow-up…' : "Ask about Grant's work…"}
+            placeholder={messages.length > 0 ? 'Ask a follow-up…' : askAbout}
             disabled={isLoading}
             rows={1}
           />

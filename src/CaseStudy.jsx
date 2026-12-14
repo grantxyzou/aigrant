@@ -182,7 +182,7 @@ function SiteCard({ site }) {
   )
 }
 
-export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [], recordRead = false, contactHref, arriving = false, manageScroll = true, topBack = true }) {
+export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [], recordRead = false, arriving = false, manageScroll = true, topBack = true }) {
   // Restore scroll to top when a case study opens.
   // Open at the top, or at the section a link named (/work/<slug>#<id>):
   // the Ask chat's citations point at sections.
@@ -264,9 +264,11 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
         </div>
 
         {/* The way onward: every other case study, each as the skill it shows
-            (Grant, 2026-12-14), then a way to reach Grant, and home. */}
-        <footer className="cs-end" ref={end}>
-          {others.length > 0 && (
+            (Grant, 2026-12-14). The Back and Get in touch row under it went
+            the same day: the menu carries Back, the Ask bar and Home carry
+            the contact. A page with no others (the story canvas) has no end. */}
+        {others.length > 0 && (
+          <footer className="cs-end" ref={end}>
             <nav className="cs-more" aria-labelledby="cs-more-label">
               <h2 id="cs-more-label" className="cs-more-label">More of what I do</h2>
               <div className="cs-more-grid">
@@ -304,13 +306,8 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
                 })}
               </div>
             </nav>
-          )}
-          <div className="cs-end-actions">
-            {/* Home first, then the contact button (Grant, 2026-12-02). */}
-            <a href="/" className="cs-back" onClick={handleBack}>Back to portfolio</a>
-            {contactHref && <a href={contactHref} className="cs-contact">Get in touch</a>}
-          </div>
-        </footer>
+          </footer>
+        )}
       </div>
     </div>
   )

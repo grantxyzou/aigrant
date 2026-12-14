@@ -47,7 +47,6 @@
   transition: color 0.15s ease;
 }
 .cs-back:hover { color: var(--gz-ink); }
-.cs-back-bottom { margin-top: 64px; }
 
 /* The end of a case study: what to read next, how to reach Grant, and home. */
 .cs-end {
@@ -152,33 +151,6 @@
 .cs-more-card.is-read .cs-more-skill { color: rgba(232, 228, 220, 0.72); }
 .cs-more-card.is-read .cs-more-line { color: rgba(255, 255, 255, 0.55); }
 
-.cs-end-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 28px;
-  margin-top: 24px;
-}
-
-.cs-contact {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 8px;
-  background: rgba(201, 168, 76, 0.16);
-  color: var(--cs-accent);
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background 0.15s ease;
-}
-
-.cs-contact:hover { background: rgba(201, 168, 76, 0.24); }
-
-.cs-end-actions .cs-back,
 .cs-container > .cs-back {
   display: inline-flex;
   align-items: center;
