@@ -643,7 +643,7 @@ export default function App(){
     return (
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
-        <div className="notfound">
+        <main className="notfound">
           <PepperSpot id="loaf" stay className="pepper-404" />
           <p className="notfound-code">404</p>
           <h1 className="notfound-title">This page doesn’t exist.</h1>
@@ -658,7 +658,7 @@ export default function App(){
             ))}
             <a href={CONTACT_HREF}>Email Grant</a>
           </nav>
-        </div>
+        </main>
         <ChatInterface key="ask" onNavigate={navigate} />
         <PepperLayer key="pepper" />
       </>

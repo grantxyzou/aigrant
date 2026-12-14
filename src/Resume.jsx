@@ -79,7 +79,7 @@ function Section({ title, id, className = '', children }) {
 export default function Resume({ onNavigate, arriving = false }) {
   const entries = (list) => list.map((entry) => <Entry key={`${entry.title} ${entry.where}`} entry={entry} onNavigate={onNavigate} />)
   return (
-    <div className={`resume-page${arriving ? ' resume-arrive' : ''}`}>
+    <main className={`resume-page${arriving ? ' resume-arrive' : ''}`}>
       <article className="resume">
         <div className="resume-sheet">
           <header className="resume-header resume-print-only">
@@ -123,6 +123,6 @@ export default function Resume({ onNavigate, arriving = false }) {
           </div>
         </div>
       </article>
-    </div>
+    </main>
   )
 }

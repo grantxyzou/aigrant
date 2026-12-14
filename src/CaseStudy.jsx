@@ -232,7 +232,7 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
   }
 
   return (
-    <div className={`cs-page cs-accent-${data.accent || 'gold'}${arriving ? ' cs-arrive' : ''}`}>
+    <main className={`cs-page cs-accent-${data.accent || 'gold'}${arriving ? ' cs-arrive' : ''}`}>
       <div className="cs-container">
         {/* On the site's own case studies the menu carries Back (topBack is
             off); the story canvas keeps this one. */}
@@ -317,6 +317,6 @@ export default function CaseStudy({ data, onBack, onCite, onNavigate, others = [
           </footer>
         )}
       </div>
-    </div>
+    </main>
   )
 }

@@ -625,7 +625,7 @@ export default function ChatInterface({ onNavigate } = {}) {
   return (
     <>
       {/* Fixed Bottom Input Bar */}
-      <div className={`chat-input-bar ask-docked ${isOverlayOpen ? 'hidden' : ''}`} onClickCapture={isDocked ? (e) => { e.stopPropagation(); openDockedCard() } : undefined}>
+      <div role="region" aria-label="Ask about Grant's work" className={`chat-input-bar ask-docked ${isOverlayOpen ? 'hidden' : ''}`} onClickCapture={isDocked ? (e) => { e.stopPropagation(); openDockedCard() } : undefined}>
         <div className={`chat-input-wrapper ${showPrompts ? 'prompts-open' : ''}`}>
           {/* Prompts popup */}
           {showPrompts && (
@@ -690,7 +690,7 @@ export default function ChatInterface({ onNavigate } = {}) {
       </div>
 
       {/* Chat Overlay */}
-      <div ref={sheetRef} className={`chat-overlay ask-docked ${isOverlayOpen ? 'open' : ''}`} aria-hidden={!isOverlayOpen}>
+      <div ref={sheetRef} role="region" aria-label="Conversation" className={`chat-overlay ask-docked ${isOverlayOpen ? 'open' : ''}`} aria-hidden={!isOverlayOpen}>
         <div className="chat-overlay-bg-glow" />
 
         <div

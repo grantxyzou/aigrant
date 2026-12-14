@@ -40,7 +40,7 @@ export default function About({ onNavigate, arriving = false }) {
   const go = (href) => (e) => { e.preventDefault(); onNavigate(href) }
 
   return (
-    <div className={`about-page${arriving ? ' arrive' : ''}`}>
+    <main className={`about-page${arriving ? ' arrive' : ''}`}>
       <article className="about">
         <header className="about-intro rise" style={{ '--i': 0 }}>
           <h1 className="about-hello">
@@ -102,6 +102,6 @@ export default function About({ onNavigate, arriving = false }) {
 
         <PepperBook />
       </article>
-    </div>
+    </main>
   )
 }
