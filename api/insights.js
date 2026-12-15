@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { store, QUESTIONS_KEY, EVENTS_TOTAL, eventsDayKey, day, VISITS, visitKey, visitLogKey } from './_lib/store.js';
+import { journeyOf, stepsOf, summarize } from './_lib/summary.js';
 import { checkRateLimit, getClientIp, getCorsHeaders, toResponse } from './_lib/http.js';
 
 // The private /insights page's data (api/_lib/store.js): the visits of the last
@@ -19,7 +20,8 @@ import { checkRateLimit, getClientIp, getCorsHeaders, toResponse } from './_lib/
 // POST {}                    → reads with the cookie, 401 { error: 'locked' } without
 // POST { "signOut": true }   → forgets this browser
 // Each answers { summary, pages, sources, places, devices, moves, entries,
-//   exits, journeys, questions, totals, days }
+//   exits, audience, compare, starts, journeys, questions, totals, days }
+// (the sums are in api/_lib/summary.js)
 
 const DAYS = 30;
 const QUESTIONS = 500;
@@ -45,101 +47,6 @@ function signedIn(request, key) {
     const [expires, signature] = (value || '').split('.');
     if (!signature || !(Number(expires) > Date.now())) return false;
     return timingSafeEqual(digest(signature), digest(sign(key, expires)));
-}
-
-const tally = (map, key, by = 1) => { if (key) map.set(key, (map.get(key) || 0) + by); };
-const top = (map, n = 12) => [...map].sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
-
-// Where a visit came from, in words: a campaign tag, the site that linked to
-// it, or "direct" (typed, bookmarked, or a link in an app or email).
-function sourceOf(meta) {
-    if (meta.utm_source) return meta.utm_source + (meta.utm_medium ? ` / ${meta.utm_medium}` : '');
-    return meta.from || 'direct';
-}
-
-const placeOf = (meta) => [meta.city, meta.region, meta.country].filter(Boolean).join(', ') || null;
-
-// Turns one visit's log into its steps: each page with its time on screen and
-// how far it was read, with the questions and clicks made on the way.
-function stepsOf(log) {
-    const steps = [];
-    let current = null;
-    for (const e of log) {
-        if (e.t === 'view') {
-            current = { t: 'page', path: e.path, at: e.at, ms: 0, scroll: 0 };
-            steps.push(current);
-        } else if (e.t === 'time') {
-            const target = current?.path === e.path ? current : [...steps].reverse().find((s) => s.t === 'page' && s.path === e.path);
-            if (target) { target.ms += e.ms; target.scroll = Math.max(target.scroll, e.scroll || 0); }
-        } else if (e.t === 'ask' || e.t === 'click') {
-            steps.push({ t: e.t, at: e.at, ...(e.q && { q: e.q }), ...(e.name && { name: e.name }) });
-        }
-    }
-    return steps;
-}
-
-function summarize(visits) {
-    const pages = new Map();
-    const sources = new Map(), places = new Map(), countries = new Map(), devices = new Map();
-    const moves = new Map(), entries = new Map(), exits = new Map();
-    const perDay = new Map();
-    let totalMs = 0, onePage = 0, returning = 0, asked = 0, clicked = 0;
-
-    for (const v of visits) {
-        const views = v.steps.filter((s) => s.t === 'page');
-        const ms = views.reduce((n, s) => n + s.ms, 0);
-        totalMs += ms;
-        if (views.length <= 1) onePage += 1;
-        if (v.meta.returning === '1') returning += 1;
-        if (v.steps.some((s) => s.t === 'ask')) asked += 1;
-        if (v.steps.some((s) => s.t === 'click')) clicked += 1;
-        if (Number(v.meta.start)) tally(perDay, day(new Date(Number(v.meta.start))));
-        tally(sources, sourceOf(v.meta));
-        tally(places, placeOf(v.meta));
-        tally(countries, v.meta.country);
-        tally(devices, v.meta.device);
-        if (views[0]) tally(entries, views[0].path);
-        if (views.at(-1)) tally(exits, views.at(-1).path);
-        views.forEach((s, i) => {
-            const p = pages.get(s.path) || { path: s.path, views: 0, visits: new Set(), ms: 0, scroll: 0, timed: 0 };
-            p.views += 1;
-            p.visits.add(v.id);
-            p.ms += s.ms;
-            if (s.ms > 0) { p.timed += 1; p.scroll += s.scroll; }
-            pages.set(s.path, p);
-            if (i > 0 && views[i - 1].path !== s.path) tally(moves, `${views[i - 1].path} → ${s.path}`);
-        });
-    }
-
-    const n = visits.length;
-    return {
-        summary: {
-            visits: n,
-            avgVisitMs: n ? Math.round(totalMs / n) : 0,
-            onePageShare: n ? Math.round((onePage / n) * 100) : 0,
-            returningShare: n ? Math.round((returning / n) * 100) : 0,
-            askedShare: n ? Math.round((asked / n) * 100) : 0,
-            clickedShare: n ? Math.round((clicked / n) * 100) : 0,
-            sampled: n >= VISITS_READ,
-        },
-        pages: [...pages.values()]
-            .map((p) => ({
-                path: p.path,
-                views: p.views,
-                visitors: p.visits.size,
-                avgMs: p.views ? Math.round(p.ms / p.views) : 0,
-                avgScroll: p.timed ? Math.round(p.scroll / p.timed) : null,
-            }))
-            .sort((a, b) => b.views - a.views),
-        sources: top(sources),
-        places: top(places, 15),
-        countries: top(countries),
-        devices: top(devices, 3),
-        moves: top(moves, 10),
-        entries: top(entries, 40),
-        exits: top(exits, 40),
-        perDay,
-    };
 }
 
 async function readVisits() {
@@ -204,21 +111,13 @@ async function handle(request) {
         const p = store.pipeline().lrange(QUESTIONS_KEY, 0, QUESTIONS - 1).hgetall(EVENTS_TOTAL);
         dayList.forEach((d) => p.hgetall(eventsDayKey(d)));
         const [[questions, totals, ...eventDays], visits] = await Promise.all([p.exec(), readVisits()]);
-        const { perDay, ...summary } = summarize(visits);
+        const { perDay, ...summary } = summarize(visits, { sampleAt: VISITS_READ });
         return {
             status: 200,
             headers,
             jsonBody: {
                 ...summary,
-                journeys: visits.slice(0, JOURNEYS).map((v) => ({
-                    id: v.id,
-                    start: Number(v.meta.start) || null,
-                    source: sourceOf(v.meta),
-                    place: placeOf(v.meta),
-                    device: v.meta.device || null,
-                    returning: v.meta.returning === '1',
-                    steps: v.steps,
-                })),
+                journeys: visits.slice(0, JOURNEYS).map(journeyOf),
                 // The client turns the stored JSON back into objects; a string
                 // here is one it couldn't read, so it is skipped.
                 questions: (questions || []).filter((q) => q && typeof q === 'object'),

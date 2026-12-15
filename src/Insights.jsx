@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react'
 import './Insights.css'
 import { isGrant, markAsGrant } from './track.js'
 import { caseStudies } from './caseStudies'
-import { DailyColumns, Meter, RankedBars } from './InsightsCharts.jsx'
+import { DailyColumns, HeatTable, Meter, RankedBars, SessionStrip } from './InsightsCharts.jsx'
+import { BLOCK_HOURS, WEEKDAYS, blockLabel, blockRange, duration, improvements, patterns, story, weekGrid, whoGroup, whoTitle } from './insightsRead.js'
 
 // Grant's private page (api/insights.js): how visitors use the site over the
-// last 30 days, as one dashboard. The figures up top, visits per day, then
-// pages, where visitors come from and go, and the recent visits and questions
-// in one panel with tabs.
+// last 30 days, as one dashboard. The figures up top; what stands out and
+// what to improve, read off the numbers by rule (insightsRead.js); visits per
+// day and when in the week they come; who the visitors could be; pages and
+// how far each is read; where visitors come from and go; and the recent
+// visits, each told as a story, with the questions in the same panel.
 //
 // Only Grant gets in. The passcode (INSIGHTS_KEY, set by Grant in Vercel) is
 // typed once per browser; the server then keeps that browser signed in with
@@ -53,15 +56,6 @@ const readable = (text) => String(text || '').replace(/\[\[([^\]]+)\]\]/g, (_, i
 const when = (at) => new Date(at).toLocaleString(undefined, {
   month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
 })
-
-// 75000 → "1m 15s"; under a second, "–".
-function duration(ms) {
-  const s = Math.round((ms || 0) / 1000)
-  if (s < 1) return '–'
-  if (s < 60) return `${s}s`
-  const m = Math.floor(s / 60)
-  return s % 60 ? `${m}m ${s % 60}s` : `${m}m`
-}
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 const countOf = (rows, key) => rows?.find((r) => r.name === key)?.count || 0
@@ -139,20 +133,23 @@ function PagesTable({ pages, entries, exits }) {
   )
 }
 
+// One visit: who it could be, a strip of its pages, and what happened as a
+// sentence. Opens to each step with the time on it.
 function Visit({ v }) {
   const pages = v.steps.filter((s) => s.t === 'page')
   const total = pages.reduce((n, s) => n + s.ms, 0)
-  const asked = v.steps.filter((s) => s.t === 'ask').length
+  const longest = Math.max(...pages.map((s) => s.ms), 1)
   return (
     <li className="insights-item">
       <details>
         <summary>
-          <span className="insights-item-title">{v.place || 'Unknown place'}</span>
+          <span className="insights-item-title">{whoTitle(v.who)}</span>
           <span className="insights-item-meta">
-            {[v.start && when(v.start), `from ${v.source}`, v.device, plural(pages.length, 'page'), duration(total)].filter(Boolean).join(' · ')}
-            {asked > 0 && <span className="insights-tag">asked {asked}</span>}
-            {v.returning && <span className="insights-tag">came back</span>}
+            {[v.start && when(v.start), v.place || 'Unknown place', plural(pages.length, 'page'), duration(total)].filter(Boolean).join(' · ')}
+            {(v.who?.why || []).map((w) => <span className="insights-tag" key={w}>{w}</span>)}
           </span>
+          <SessionStrip steps={v.steps} />
+          <span className="insights-item-story">{story(v, { pageName, clickName })}</span>
         </summary>
         <ol className="insights-steps">
           {v.steps.map((s, i) => (
@@ -160,7 +157,11 @@ function Visit({ v }) {
               {s.t === 'page' && (
                 <>
                   <span className="insights-step-name">{pageName(s.path)}</span>
-                  <span className="insights-step-meta">{duration(s.ms)}{s.ms > 0 && s.scroll ? ` · read ${s.scroll}%` : ''}</span>
+                  <span className="insights-step-time">
+                    <span className="viz-bar" style={{ '--share': s.ms / longest }} aria-hidden="true" />
+                    <span className="viz-value">{duration(s.ms)}</span>
+                  </span>
+                  <span className="insights-step-meta">{s.ms > 0 && s.scroll ? `read ${s.scroll}%` : ''}</span>
                 </>
               )}
               {s.t === 'ask' && <span className="insights-step-name">Asked “{s.q}”</span>}
@@ -192,15 +193,18 @@ function Question({ q }) {
   )
 }
 
-// Recent visits and questions share one panel, a tab each, ten at a time.
+// Recent visits and questions share one panel, a tab each, a few at a time.
+// A visit takes more room than a question, so fewer show at once.
+const PAGE = { visits: 5, questions: 10 }
+
 function Activity({ journeys, questions }) {
   const [tab, setTab] = useState('visits')
-  const [shown, setShown] = useState(10)
+  const [shown, setShown] = useState(PAGE.visits)
   const [showMine, setShowMine] = useState(false)
   const theirs = questions.filter((q) => showMine || !q.self)
   const mine = questions.filter((q) => q.self).length
   const rows = tab === 'visits' ? journeys : theirs
-  const pickTab = (t) => { setTab(t); setShown(10) }
+  const pickTab = (t) => { setTab(t); setShown(PAGE[t]) }
   return (
     <section className="insights-card insights-span-12" aria-labelledby="insights-activity">
       <div className="viz-card-head">
@@ -230,11 +234,67 @@ function Activity({ journeys, questions }) {
           </ol>
         )}
       {rows.length > shown && (
-        <button type="button" className="viz-more" onClick={() => setShown((n) => n + 10)}>
-          Show {Math.min(10, rows.length - shown)} more
+        <button type="button" className="viz-more" onClick={() => setShown((n) => n + PAGE[tab])}>
+          Show {Math.min(PAGE[tab], rows.length - shown)} more
         </button>
       )}
     </section>
+  )
+}
+
+// Observations or suggestions, each with the figure it rests on.
+function Notes({ id, title, sub, notes, empty }) {
+  return (
+    <section className="insights-card insights-span-6" aria-labelledby={id}>
+      <div className="viz-card-head">
+        <h2 id={id}>{title}</h2>
+        <p className="viz-sub">{sub}</p>
+      </div>
+      {!notes.length ? <p className="viz-empty">{empty}</p> : (
+        <ol className="insights-notes">
+          {notes.map((n) => (
+            <li key={n.head}>
+              <p className="insights-notes-head">{n.head}</p>
+              <p className="insights-notes-detail">{n.detail}</p>
+              {n.why && <p className="insights-notes-why">{n.why}</p>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+}
+
+// When in the week visits start: weekday by three-hour block.
+function WeekHeat({ starts }) {
+  const grid = weekGrid(starts)
+  const max = Math.max(...grid.flat(), 0)
+  if (!max) return <p className="viz-empty">No visits yet.</p>
+  return (
+    <HeatTable
+      caption="Visits started, by weekday and time of day"
+      corner="Day"
+      cols={grid[0].map((_, b) => blockLabel(b))}
+      rows={WEEKDAYS.map((label, d) => ({ label, cells: grid[d] }))}
+      max={max}
+      describe={(r, b, v) => `${r.label}, ${blockRange(b)}: ${plural(v, 'visit')}`}
+    />
+  )
+}
+
+// How far down each page is read: the share of readers who got to each tenth.
+function DepthHeat({ pages }) {
+  const read = (pages || []).filter((p) => p.timed >= 3 && p.depth)
+  if (!read.length) return <p className="viz-empty">Not enough reading yet.</p>
+  return (
+    <HeatTable
+      caption="Share of readers who reached each tenth of the page"
+      corner="Page"
+      cols={Array.from({ length: 10 }, (_, d) => `${(d + 1) * 10}%`)}
+      rows={read.map((p) => ({ label: pageName(p.path), cells: p.depth.map((c) => Math.round((c / p.timed) * 100)) }))}
+      max={100}
+      describe={(r, d, v) => `${r.label}: ${v}% of readers got ${(d + 1) * 10}% of the way down`}
+    />
   )
 }
 
@@ -249,6 +309,8 @@ function Dashboard({ data, loading, error, onRefresh, onSignOut }) {
   }, {})).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }))
   const deviceTotal = (data.devices || []).reduce((n, d) => n + d.count, 0)
   const multiPage = s.visits ? 100 - s.onePageShare : 0
+  const audience = (data.audience || []).map((a) => ({ name: whoGroup(a.name), count: a.count }))
+  const few = (s.visits || 0) < 20
 
   return (
     <main className={`insights${loading ? ' is-loading' : ''}`} aria-busy={loading}>
@@ -274,6 +336,21 @@ function Dashboard({ data, loading, error, onRefresh, onSignOut }) {
           <Tile label="Clicked out" value={`${s.clickedShare ?? 0}%`} share={s.clickedShare ?? 0} note={plural(clickCount, 'click')} />
         </section>
 
+        <Notes
+          id="insights-patterns"
+          title="What stands out"
+          sub={few ? 'Early signs: there are still few visits.' : 'Patterns in this month’s visits.'}
+          notes={patterns(data, { pageName })}
+          empty="Nothing stands out yet. Patterns show once there are more visits."
+        />
+        <Notes
+          id="insights-improve"
+          title="What to improve"
+          sub="Each suggestion with the figure behind it."
+          notes={improvements(data, { pageName })}
+          empty="Nothing in these numbers asks for a change."
+        />
+
         <section className="insights-card insights-span-8" aria-label="Visits per day">
           <DailyColumns days={days} />
         </section>
@@ -298,6 +375,20 @@ function Dashboard({ data, loading, error, onRefresh, onSignOut }) {
           <RankedBars rows={data.places} limit={5} label="Places" />
         </section>
 
+        <section className="insights-card insights-span-8" aria-labelledby="insights-when">
+          <div className="viz-card-head">
+            <h2 id="insights-when">When they visit</h2>
+            <p className="viz-sub">Visits started, in your time, in {BLOCK_HOURS}-hour blocks.</p>
+          </div>
+          <WeekHeat starts={data.starts} />
+        </section>
+
+        <section className="insights-card insights-span-4" aria-labelledby="insights-who">
+          <h2 id="insights-who">Who it could be</h2>
+          <RankedBars rows={audience} limit={9} label="Who the visitors could be" empty="No visits yet." />
+          <p className="viz-sub">A guess from what each visit did: where it came from, what it read and what it clicked. The site never knows who anyone is.</p>
+        </section>
+
         <section className="insights-card insights-span-8" aria-labelledby="insights-pages">
           <div className="viz-card-head">
             <h2 id="insights-pages">Pages</h2>
@@ -312,14 +403,19 @@ function Dashboard({ data, loading, error, onRefresh, onSignOut }) {
           <p className="viz-sub">“direct” is a typed address, a bookmark, or a link in an app or email.</p>
         </section>
 
-        <section className="insights-card insights-span-6" aria-labelledby="insights-moves">
-          <h2 id="insights-moves">Where they go next</h2>
-          <RankedBars rows={data.moves} name={(r) => move(r.name)} empty="No one has moved between pages yet." label="Moves between pages" />
+        <section className="insights-card insights-span-8" aria-labelledby="insights-depth">
+          <div className="viz-card-head">
+            <h2 id="insights-depth">How far they read</h2>
+            <p className="viz-sub">The share of readers who got to each tenth of the page.</p>
+          </div>
+          <DepthHeat pages={data.pages} />
         </section>
 
-        <section className="insights-card insights-span-6" aria-labelledby="insights-clicks">
-          <h2 id="insights-clicks">Clicks out</h2>
-          <RankedBars rows={clicks} name={(r) => clickName(r.name)} empty="No clicks yet." label="Clicks out" />
+        <section className="insights-card insights-span-4" aria-labelledby="insights-moves">
+          <h2 id="insights-moves">Where they go next</h2>
+          <RankedBars rows={data.moves} limit={5} name={(r) => move(r.name)} empty="No one has moved between pages yet." label="Moves between pages" />
+          <h2 className="insights-card-subhead">Clicks out</h2>
+          <RankedBars rows={clicks} limit={5} name={(r) => clickName(r.name)} empty="No clicks yet." label="Clicks out" />
         </section>
 
         <Activity journeys={data.journeys || []} questions={data.questions || []} />

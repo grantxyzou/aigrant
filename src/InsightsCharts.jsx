@@ -48,6 +48,7 @@ export function DailyColumns({ days }) {
   }
 
   const d = shown == null ? null : days[shown]
+  if (!days.length) return <><h2>Visits per day</h2><p className="viz-empty">No visits yet.</p></>
   return (
     <div className="viz-daily">
       <div className="viz-card-head">
@@ -167,6 +168,56 @@ export function Meter({ value, label }) {
   return (
     <span className="viz-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v)} aria-label={label}>
       <span style={{ width: `${v}%` }} />
+    </span>
+  )
+}
+
+// A heatmap as a real table: one hue, paler for less and stronger for more,
+// in five steps, with the figure printed in every cell so nothing depends on
+// telling two shades apart. `max` is the value that earns the strongest step.
+export function HeatTable({ caption, corner, cols, rows, max, format = (v) => v, describe }) {
+  const step = (v) => (v > 0 && max > 0 ? Math.min(5, Math.max(1, Math.ceil((v / max) * 5))) : 0)
+  return (
+    <div className="viz-heat-wrap">
+      <table className="viz-heat">
+        <caption className="visually-hidden">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span className={corner ? undefined : 'visually-hidden'}>{corner || 'Row'}</span></th>
+            {cols.map((c) => <th scope="col" key={c}>{c}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label}>
+              <th scope="row">{r.label}</th>
+              {r.cells.map((v, i) => (
+                <td key={cols[i]} data-step={step(v)} title={describe ? describe(r, i, v) : undefined}>
+                  {v > 0 ? format(v) : <span className="visually-hidden">0</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="viz-heat-scale" aria-hidden="true">
+        Fewer
+        {[1, 2, 3, 4, 5].map((s) => <span key={s} data-step={s} />)}
+        More
+      </p>
+    </div>
+  )
+}
+
+// One visit at a glance: a thin bar cut into its pages, each as wide as the
+// time spent on it. The sentence beside it says the same in words.
+export function SessionStrip({ steps }) {
+  const views = (steps || []).filter((s) => s.t === 'page')
+  const total = views.reduce((n, s) => n + s.ms, 0)
+  if (!views.length) return null
+  return (
+    <span className="viz-strip" aria-hidden="true">
+      {views.map((s, i) => <span key={i} style={{ flexGrow: total ? Math.max(s.ms / total, 0.04) : 1 }} />)}
     </span>
   )
 }
