@@ -1744,6 +1744,10 @@ html[data-lens="on"] .chat-input-container.prompts-open::after,
   overflow: hidden;
 }
 
+/* Focus moves to the sheet itself when it opens on a phone (it is a
+   dialog); the sheet needs no ring of its own. */
+.chat-overlay:focus { outline: none; }
+
 /* Glowing border effect for overlay */
 .chat-overlay::before {
   content: '';

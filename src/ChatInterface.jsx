@@ -23,6 +23,16 @@ const tidyPartial = (text) => {
   return t.replace(/\n[ \t]*(?:[-•]|\d+[.)]?)[ \t]*$/, '')
 }
 
+// An answer as a screen reader should hear it: no [[source]] markers, no
+// **bold** marks or list bullets.
+const spoken = (text) => text
+  .replace(/\[\[[^\]]*\]\]/g, '')
+  .replace(/\*\*/g, '')
+  .replace(/^[ \t]*(?:[-•*]|\d+[.)])[ \t]+/gm, '')
+  .replace(/[ \t]+([.,;:!?])/g, '$1')
+  .replace(/\s+/g, ' ')
+  .trim()
+
 // The sources an answer cites so far, numbered in the order they first appear
 // (as the server numbers them once the answer is done).
 const citedSoFar = (text) => {
@@ -87,6 +97,9 @@ export default function ChatInterface({ onNavigate } = {}) {
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isOverlayOpen, setIsOverlayOpen] = useState(false)
+  // Read aloud by screen readers (the live region at the end): "Thinking…"
+  // while an answer is on its way, then the answer once it is finished.
+  const [announcement, setAnnouncement] = useState('')
   const [showPrompts, setShowPrompts] = useState(false)
   const messagesEndRef = useRef(null)
   const messagesRef = useRef(null)
@@ -161,6 +174,49 @@ export default function ChatInterface({ onNavigate } = {}) {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [isOverlayOpen])
+
+  // A screen reader can't see the answer being written, so it is told: once
+  // when the question is sent, and once with the whole answer when it has
+  // finished (not word by word as it writes itself in).
+  const announced = useRef(0)
+  useEffect(() => {
+    if (isLoading && !messages.at(-1)?.streaming) setAnnouncement('Thinking…')
+  }, [isLoading, messages])
+  useEffect(() => {
+    if (!messages.length) { announced.current = 0; setAnnouncement(''); return }
+    const last = messages.at(-1)
+    if (last.role !== 'assistant' || last.streaming || announced.current === messages.length) return
+    announced.current = messages.length
+    setAnnouncement(`Answer: ${spoken(last.content)}`)
+  }, [messages])
+
+  // On a phone the chat is a sheet over the page, so it behaves as a dialog:
+  // the page behind can't be reached with Tab or a screen reader while it is
+  // open, focus moves into the sheet (not the text box, which would raise
+  // the keyboard over the answer), and goes back where it was when it closes.
+  useEffect(() => {
+    const sheet = sheetRef.current
+    if (isDocked || !isOverlayOpen || !sheet) return
+    const opener = document.activeElement
+    const muted = []
+    for (const parent of [sheet.parentElement, document.body]) {
+      for (const el of parent?.children || []) {
+        if (el.contains(sheet) || el.inert || el.matches('.chat-overlay, .chat-backdrop, .chat-live, script')) continue
+        el.inert = true
+        muted.push(el)
+      }
+    }
+    const frame = requestAnimationFrame(() => sheet.focus({ preventScroll: true }))
+    return () => {
+      cancelAnimationFrame(frame)
+      muted.forEach((el) => { el.inert = false })
+      // Back to what opened it; if that has gone (a suggested question in the
+      // popup), to the way back into the conversation, or the prompts button.
+      const back = [opener, document.querySelector('.expand-chat-button'), document.querySelector('.chat-input-bar .prompts-toggle-button')]
+        .find((el) => el instanceof HTMLElement && el.isConnected && el !== document.body && !sheet.contains(el))
+      if (sheet.contains(document.activeElement) || document.activeElement === document.body) back?.focus({ preventScroll: true })
+    }
+  }, [isDocked, isOverlayOpen])
 
   const here = pageAsk(path)
   const suggestedPrompts = here.prompts
@@ -257,7 +313,12 @@ export default function ChatInterface({ onNavigate } = {}) {
     if (!(isDocked && isOverlayOpen)) return
     let second = 0
     const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => cardInputRef.current?.focus({ preventScroll: true }))
+      second = requestAnimationFrame(() => {
+        const el = cardInputRef.current
+        if (!el) return
+        el.focus({ preventScroll: true })
+        el.setSelectionRange(el.value.length, el.value.length)
+      })
     })
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(second) }
   }, [isDocked, isOverlayOpen])
@@ -452,6 +513,7 @@ export default function ChatInterface({ onNavigate } = {}) {
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
+      if (isDocked && !isOverlayOpen && !inputValue.trim()) { openDockedCard(); return }
       sendMessage()
     }
   }
@@ -660,12 +722,17 @@ export default function ChatInterface({ onNavigate } = {}) {
             <textarea
               ref={inputRef}
               value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
+              onChange={(e) => {
+                setInputValue(e.target.value)
+                // Docked, typing here carries on in the card. Only typing, a
+                // click or Enter opens it: Tab passing through the bar doesn't.
+                if (isDocked) openDockedCard()
+              }}
               onKeyDown={handleKeyDown}
               placeholder={isDocked && messages.length > 0 ? 'Back to your conversation…' : askAbout}
+              aria-label={askAbout.replace('…', '')}
               disabled={isLoading}
               rows={1}
-              onFocus={isDocked ? openDockedCard : undefined}
             />
             <button
               className={ready ? 'send-ready' : undefined}
@@ -691,7 +758,15 @@ export default function ChatInterface({ onNavigate } = {}) {
 
       {/* Chat Overlay */}
       <div className={`ask-card-shadow ${isOverlayOpen ? 'open' : ''}`} aria-hidden="true" />
-      <div ref={sheetRef} role="region" aria-label="Conversation" className={`chat-overlay ask-docked ${isOverlayOpen ? 'open' : ''}`} aria-hidden={!isOverlayOpen}>
+      <div
+        ref={sheetRef}
+        role={isDocked ? 'region' : 'dialog'}
+        aria-modal={isDocked ? undefined : true}
+        aria-label="Conversation"
+        tabIndex={-1}
+        className={`chat-overlay ask-docked ${isOverlayOpen ? 'open' : ''}`}
+        aria-hidden={!isOverlayOpen}
+      >
         <div className="chat-overlay-bg-glow" />
 
         <div
@@ -737,6 +812,7 @@ export default function ChatInterface({ onNavigate } = {}) {
           {messages.map((message, index) => (
             <div key={index} className={`message ${message.role}`}>
               <div className="message-content">
+                <span className="visually-hidden">{message.role === 'user' ? 'You: ' : 'Answer: '}</span>
                 {message.role === 'assistant'
                   ? (message.streaming
                     ? formatMessage(tidyPartial(message.content), citedSoFar(message.content))
@@ -786,7 +862,7 @@ export default function ChatInterface({ onNavigate } = {}) {
           {isLoading && !messages.at(-1)?.streaming && (
             <div className="message assistant loading">
               <div className="message-content">
-                <span className="typing-indicator">
+                <span className="typing-indicator" aria-hidden="true">
                   <span></span>
                   <span></span>
                   <span></span>
@@ -817,6 +893,7 @@ export default function ChatInterface({ onNavigate } = {}) {
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={messages.length > 0 ? 'Ask a follow-up…' : askAbout}
+            aria-label={messages.length > 0 ? 'Ask a follow-up' : askAbout.replace('…', '')}
             disabled={isLoading}
             rows={1}
           />
@@ -830,6 +907,8 @@ export default function ChatInterface({ onNavigate } = {}) {
           </button>
         </div>
       </div>
+
+      <div className="chat-live visually-hidden" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
 
       {/* Backdrop */}
       {isOverlayOpen && !isDocked && <div className="chat-backdrop" onClick={closeOverlay} />}

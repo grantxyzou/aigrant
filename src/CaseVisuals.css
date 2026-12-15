@@ -223,3 +223,31 @@
   .gs-paper, .gs-pill i, .pq-paper, .pq-pill i, .wf-bar rect, .wf-bar .wf-v { animation: none; }
   .wf { transition: none; }
 }
+
+/* Pause and play, for the pictures that loop and the BPM phone video: a small
+   dark disc in the corner, the same over a light or a dark picture. */
+.media-pause {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+.media-pause:hover { opacity: 1; background: rgba(0, 0, 0, 0.78); }
+.media-pause:focus-visible { opacity: 1; outline: 2px solid var(--t-c9a84c); outline-offset: 2px; }
+.cv-loops { position: relative; }
+.cv-pause { position: absolute; top: 10px; right: 10px; z-index: 11; }
+.cv.is-paused *,
+.cv.is-paused *::before,
+.cv.is-paused *::after { animation-play-state: paused !important; }
+/* Asked for less motion, the pictures already rest on their first frame. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-pause { display: none; }
+}

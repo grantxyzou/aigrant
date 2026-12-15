@@ -1,7 +1,7 @@
 import './CaseStudy.css'
 import { useEffect, useRef, useState } from 'react'
 import { BPM_STATS_URL } from './config'
-import CaseVisual from './CaseVisuals'
+import CaseVisual, { PauseButton } from './CaseVisuals'
 import { highlightParts } from './highlights'
 import { PreviewLink } from './links'
 import { readProgress, saveProgress } from './readState'
@@ -151,38 +151,56 @@ function Section({ block, onCite }) {
 // its first frame.
 function SiteCard({ site }) {
   const video = useRef(null)
+  const [playing, setPlaying] = useState(false)
   useEffect(() => {
     const v = video.current
     if (!v) return
     v.muted = true // React does not set the attribute, and phones only autoplay muted video
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     const apply = () => (still?.matches ? v.pause() : v.play().catch(() => {}))
+    const sync = () => setPlaying(!v.paused)
+    v.addEventListener('play', sync)
+    v.addEventListener('pause', sync)
     apply()
     still?.addEventListener('change', apply)
-    return () => still?.removeEventListener('change', apply)
+    return () => {
+      still?.removeEventListener('change', apply)
+      v.removeEventListener('play', sync)
+      v.removeEventListener('pause', sync)
+    }
   }, [])
+  // The loop can be stopped (anything that moves for more than five seconds
+  // must have a way to stop it). The whole card is still the link: the link
+  // stretches over it, and only this button sits above it.
+  const toggle = () => {
+    const v = video.current
+    if (!v) return
+    if (v.paused) v.play().catch(() => {})
+    else v.pause()
+  }
   return (
-    <a
-      className="cs-site"
-      href={site.href}
-      target="_blank"
-      rel="noopener"
-      aria-label={`${site.cta}: ${site.domain} (opens in a new tab)`}
-    >
-      <span className="cs-site-phone" aria-hidden="true">
-        <video ref={video} poster={site.poster} muted loop playsInline autoPlay preload="metadata">
+    <div className="cs-site">
+      <span className="cs-site-phone">
+        <video ref={video} poster={site.poster} muted loop playsInline autoPlay preload="metadata" aria-hidden="true">
           {site.sources.map((s) => <source key={s.src} src={s.src} type={s.type} />)}
         </video>
+        <PauseButton playing={playing} onToggle={toggle} what="the video" className="cs-site-pause" />
       </span>
-      <span className="cs-site-copy">
+      <a
+        className="cs-site-copy cs-site-link"
+        href={site.href}
+        target="_blank"
+        rel="noopener"
+        aria-label={`${site.cta}: ${site.domain} (opens in a new tab)`}
+      >
         <span className="cs-site-kicker">{site.kicker}</span>
         <span className="cs-site-headline">{site.headline}</span>
         <span className="cs-site-cta">
           {site.cta}
         </span>
         <span className="cs-site-domain">{site.domain}</span>
-      </span>
-    </a>
+      </a>
+    </div>
   )
 }
 
