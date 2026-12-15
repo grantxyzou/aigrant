@@ -1,4 +1,5 @@
 import './App.css'
+import { lensMap } from './lensMap'
 import { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react'
 import { flushSync } from 'react-dom'
 import { FaLinkedinIn, FaRegEnvelope } from 'react-icons/fa'
@@ -72,12 +73,6 @@ let lastWay = null
 // in the middle moves nothing, and the ends pull the picture in from the rim.
 // Only Chromium can put an SVG filter behind an element, so only there does
 // the page turn it on; Safari and Firefox keep the plain frosted glass.
-const lensMap = (axis, channel) => {
-  const stops = [[0, 255], [0.08, 200], [0.25, 128], [0.75, 128], [0.92, 56], [1, 0]]
-    .map(([o, v]) => `<stop offset='${o}' stop-color='${channel(v)}'/>`).join('')
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' preserveAspectRatio='none'><linearGradient id='g' ${axis}>${stops}</linearGradient><rect width='100' height='100' fill='url(#g)'/></svg>`
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`
-}
 const LENS_ACROSS = lensMap("x2='1' y2='0'", (v) => `rgb(${v},0,0)`)
 const LENS_DOWN = lensMap("x2='0' y2='1'", (v) => `rgb(0,${v},0)`)
 if (typeof document !== 'undefined' && navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium')) {

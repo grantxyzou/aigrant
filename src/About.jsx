@@ -1,5 +1,6 @@
 import './About.css'
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { lensMap } from './lensMap'
 import { FaInstagram, FaGithub, FaLinkedinIn, FaRegEnvelope } from 'react-icons/fa'
 import GitHubActivity from './GitHubActivity'
 import { CONTACT_EMAIL, CONTACT_HREF } from './config'
@@ -42,7 +43,30 @@ const PHOTOS = [
 // starts. Drag it, or focus it and use the arrow keys. The blur is only
 // paint: every photo keeps its description for a screen reader wherever the
 // lens is. On a phone there is no glass and the row is a strip you swipe.
+//
+// The lens is liquid glass (Grant, 2026-12-15: "make it liquid glass"), the
+// menu's material without the smoke: its middle is true, so the photos read,
+// and its rim bends what is behind it inward, the way a thick pane does.
+// The bend is an SVG filter behind the lens, which only Chromium can draw
+// (App.jsx sets data-lens there); elsewhere the lens is clear glass, lit the
+// same. The rim is a fixed width in pixels, so the filter is drawn for the
+// lens's measured size.
 const LENS_STEP = 0.1
+const LENS_BEND = 18 // px the picture moves at the lens's left and right edges
+const LENS_RIM = 26 // px of those edges that bend
+// Top and bottom, the lens overhangs the photos by 18px of empty sheet. The
+// bend there stays inside that margin, so it never stretches the photos'
+// rounded corners up into the rim.
+const LENS_LIP = { rim: 14, bend: 9 }
+
+// A rim's worth of bend at each end and none between: steep at the edge and
+// easing out, like the roll of a glass edge. `bend` is how far the picture
+// moves at the very edge, as a share of LENS_BEND.
+const rimStops = (length, rimPx = LENS_RIM, bend = LENS_BEND) => {
+  const rim = Math.min(0.5, rimPx / length)
+  const pull = (share) => Math.round(127 * share * (bend / LENS_BEND))
+  return [[0, 128 + pull(1)], [rim * 0.35, 128 + pull(0.38)], [rim, 128], [1 - rim, 128], [1 - rim * 0.35, 128 - pull(0.38)], [1, 128 - pull(1)]]
+}
 
 function PhotoRow() {
   const [at, setAt] = useState(1)
@@ -51,6 +75,23 @@ function PhotoRow() {
   const lens = useRef(null)
   const grab = useRef(null)
   const [inView, setInView] = useState('')
+  const [size, setSize] = useState(null)
+
+  useEffect(() => {
+    const el = lens.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const measure = () => setSize(el.offsetWidth && el.offsetHeight ? { w: el.offsetWidth, h: el.offsetHeight } : null)
+    const watch = new ResizeObserver(measure)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+
+  const bend = useMemo(() => size && {
+    across: lensMap("x2='1' y2='0'", (v) => `rgb(${v},0,0)`, rimStops(size.w)),
+    down: lensMap("x2='0' y2='1'", (v) => `rgb(0,${v},0)`, rimStops(size.h, LENS_LIP.rim, LENS_LIP.bend)),
+    // The filter measures in fractions of the lens; this is LENS_BEND either way.
+    scale: (2 * LENS_BEND) / Math.sqrt((size.w * size.w + size.h * size.h) / 2),
+  }, [size])
 
   const travel = () => (glass.current && lens.current ? glass.current.clientWidth - lens.current.offsetWidth : 0)
 
@@ -104,11 +145,24 @@ function PhotoRow() {
         <img key={photo.src} className="about-photo" src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} style={{ '--ar': photo.w / photo.h }} loading="lazy" decoding="async" />
       ))}
       <div ref={glass} className={`about-glass${dragging ? ' is-dragging' : ''}`} style={{ '--lens-at': at }}>
+        {bend && (
+          <svg className="about-lens-defs" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="about-lens-bend" primitiveUnits="objectBoundingBox" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+                <feImage href={bend.across} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="across" />
+                <feImage href={bend.down} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="down" />
+                <feComposite in="across" in2="down" operator="arithmetic" k2="1" k3="1" result="map" />
+                <feDisplacementMap in="SourceGraphic" in2="map" scale={bend.scale} xChannelSelector="R" yChannelSelector="G" result="bent" />
+                <feColorMatrix in="bent" type="saturate" values="1.15" />
+              </filter>
+            </defs>
+          </svg>
+        )}
         <span className="about-frost about-frost-left" aria-hidden="true" />
         <span className="about-frost about-frost-right" aria-hidden="true" />
         <div
           ref={lens}
-          className="about-lens"
+          className={`about-lens${bend ? ' bends' : ''}`}
           role="slider"
           tabIndex={0}
           aria-label="Photo lens"

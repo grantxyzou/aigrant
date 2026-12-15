@@ -64,7 +64,17 @@
    of the sheet top and bottom, which is where its rounded corners and its
    grip sit, clear of the photos. Lit along the top edge only. Only where
    the row reaches past the column; a phone has no glass. */
-.about-glass { display: none; }
+.about-glass {
+  display: none;
+  --lens-shine: rgba(255, 255, 255, 0.12);
+  --lens-glow: rgba(255, 255, 255, 0.05);
+  --lens-lift: 0 2px 6px rgba(0, 0, 0, 0.22), 0 22px 48px rgba(0, 0, 0, 0.36);
+}
+html[data-theme="light"] .about-glass {
+  --lens-shine: rgba(255, 255, 255, 0.5);
+  --lens-glow: rgba(255, 255, 255, 0.28);
+  --lens-lift: 0 2px 6px rgba(60, 50, 30, 0.12), 0 22px 48px rgba(60, 50, 30, 0.2);
+}
 @media (min-width: 769px) {
   @container about (min-width: 521px) {
     .about-photos { position: relative; }
@@ -75,6 +85,7 @@
       pointer-events: none;
       --track: calc(var(--ask-column) - var(--ask-left) + 10px);
     }
+    .about-lens-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
     .about-frost {
       position: absolute;
       top: 0;
@@ -94,22 +105,37 @@
       width: calc(var(--track) * (1 - var(--lens-at)));
       border-radius: 0 16px 16px 0;
     }
+    /* Liquid glass: clear in the middle, richer in colour, lit along the top
+       edge and faintly from below. Where the browser can (Chromium), its rim
+       bends the photos behind it (About.jsx draws the filter). Picked up, it
+       swells a little and settles, like a drop. */
     .about-lens {
       position: absolute;
       top: -8px;
       bottom: -8px;
       left: calc(var(--track) * var(--lens-at));
       width: calc(100% - var(--track));
-      border-radius: 14px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 38%);
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, var(--lens-shine), transparent 34%),
+        linear-gradient(0deg, var(--lens-glow), transparent 22%);
+      -webkit-backdrop-filter: saturate(115%);
+      backdrop-filter: saturate(115%);
       box-shadow: var(--glass-rim), var(--elev-float);
       pointer-events: auto;
       cursor: grab;
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
+      transition: transform var(--dur-fast) var(--ease-bounce), box-shadow var(--dur-fast) ease;
     }
-    .is-dragging .about-lens { cursor: grabbing; }
+    html[data-lens="on"] .about-lens.bends { backdrop-filter: url(#about-lens-bend); }
+    .is-dragging .about-lens {
+      cursor: grabbing;
+      /* Taller only: wider would lap over the frost either side. */
+      transform: scaleY(1.05);
+      box-shadow: var(--glass-rim), var(--lens-lift);
+    }
     /* The grip: a short bar in the lens's lower lip, under the photos. */
     .about-lens::after {
       content: '';
@@ -124,11 +150,13 @@
     }
     .about-lens:focus-visible { outline: 2px solid var(--t-c9a84c); outline-offset: 3px; }
     /* A key press glides the lens to its next stop; a drag follows the hand. */
-    .about-glass:not(.is-dragging) .about-lens { transition: left var(--dur-fast) var(--ease-spring); }
+    .about-glass:not(.is-dragging) .about-lens { transition: left var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-bounce), box-shadow var(--dur-fast) ease; }
     .about-glass:not(.is-dragging) .about-frost { transition: width var(--dur-fast) var(--ease-spring); }
     @media (prefers-reduced-motion: reduce) {
+      .about-lens,
       .about-glass:not(.is-dragging) .about-lens,
       .about-glass:not(.is-dragging) .about-frost { transition: none; }
+      .is-dragging .about-lens { transform: none; }
     }
   }
 }
