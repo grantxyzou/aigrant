@@ -1,4 +1,5 @@
 import './About.css'
+import { useRef, useState } from 'react'
 import { FaInstagram, FaGithub, FaLinkedinIn, FaRegEnvelope } from 'react-icons/fa'
 import GitHubActivity from './GitHubActivity'
 import { CONTACT_EMAIL, CONTACT_HREF } from './config'
@@ -26,12 +27,108 @@ const ELSEWHERE = [
 // call photo's monitor notes and the other person's video tile are blurred
 // into the pixels, and re-encoding to webp drops the camera's location data.
 const PHOTOS = [
-  { src: '/about/racket.webp', w: 606, h: 480, alt: 'Grant and a friend, Grant holding up the first badminton racket he strung' },
-  { src: '/about/cat.webp', w: 445, h: 480, alt: 'Grant’s white cat lying on its back by the window, half of Grant’s face in the frame' },
-  { src: '/about/cat-held.webp', w: 495, h: 480, alt: 'Grant holding his white cat up to the camera on a video call' },
-  { src: '/about/running.webp', w: 360, h: 255, alt: 'Grant running a race in the sun' },
-  { src: '/about/music.webp', w: 995, h: 480, alt: 'Grant in headphones mixing on a controller, in a room lit purple' },
+  { src: '/about/racket.webp', w: 606, h: 480, name: 'the racket', alt: 'Grant and a friend, Grant holding up the first badminton racket he strung' },
+  { src: '/about/cat.webp', w: 445, h: 480, name: 'the cat', alt: 'Grant’s white cat lying on its back by the window, half of Grant’s face in the frame' },
+  { src: '/about/cat-held.webp', w: 495, h: 480, name: 'the cat on a call', alt: 'Grant holding his white cat up to the camera on a video call' },
+  { src: '/about/running.webp', w: 360, h: 255, name: 'the race', alt: 'Grant running a race in the sun' },
+  { src: '/about/music.webp', w: 995, h: 480, name: 'the music', alt: 'Grant in headphones mixing on a controller, in a room lit purple' },
 ]
+
+// The photo row and its lens (Grant, 2026-12-15: "the clear part to look like
+// a lens that user can grab and slide so where ever the lense lands it will
+// show the pictires"). On a desktop the row sits under a sheet of frosted
+// glass with one clear lens in it, as wide as the text column. `at` is where
+// the lens is along its track: 0 at the left end, 1 at the right, where it
+// starts. Drag it, or focus it and use the arrow keys. The blur is only
+// paint: every photo keeps its description for a screen reader wherever the
+// lens is. On a phone there is no glass and the row is a strip you swipe.
+const LENS_STEP = 0.1
+
+function PhotoRow() {
+  const [at, setAt] = useState(1)
+  const [dragging, setDragging] = useState(false)
+  const glass = useRef(null)
+  const lens = useRef(null)
+  const grab = useRef(null)
+  const [inView, setInView] = useState('')
+
+  const travel = () => (glass.current && lens.current ? glass.current.clientWidth - lens.current.offsetWidth : 0)
+
+  // Which photos the lens shows, for the slider's spoken value: a photo
+  // counts when its middle is under the lens. Worked out from where the lens
+  // is going, not where a transition has it right now.
+  const describe = (next) => {
+    const sheet = glass.current?.getBoundingClientRect()
+    if (!sheet || !lens.current) return ''
+    const left = sheet.left + travel() * next
+    const right = left + lens.current.offsetWidth
+    const names = [...glass.current.parentElement.querySelectorAll('.about-photo')]
+      .map((img, n) => ({ mid: img.getBoundingClientRect().left + img.offsetWidth / 2, name: PHOTOS[n].name }))
+      .filter((photo) => photo.mid >= left && photo.mid <= right)
+      .map((photo) => photo.name)
+    return names.length ? `Showing ${names.join(', ')}` : ''
+  }
+
+  const moveTo = (next) => {
+    const clamped = Math.min(1, Math.max(0, next))
+    setAt(clamped)
+    setInView(describe(clamped))
+  }
+
+  const onPointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    const room = travel()
+    if (room <= 0) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    grab.current = { x: e.clientX, at, room }
+    setDragging(true)
+  }
+  const onPointerMove = (e) => {
+    if (!grab.current) return
+    moveTo(grab.current.at + (e.clientX - grab.current.x) / grab.current.room)
+  }
+  const release = () => {
+    grab.current = null
+    setDragging(false)
+  }
+  const onKeyDown = (e) => {
+    const steps = { ArrowLeft: -LENS_STEP, ArrowDown: -LENS_STEP, ArrowRight: LENS_STEP, ArrowUp: LENS_STEP, PageDown: -0.5, PageUp: 0.5, Home: -1, End: 1 }
+    if (!(e.key in steps)) return
+    e.preventDefault()
+    moveTo(at + steps[e.key])
+  }
+
+  return (
+    <div className="about-photos" tabIndex={0} role="region" aria-label="Photos" style={{ '--ratios': PHOTOS.reduce((sum, photo) => sum + photo.w / photo.h, 0), '--gaps': PHOTOS.length - 1 }}>
+      {PHOTOS.map((photo) => (
+        <img key={photo.src} className="about-photo" src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} style={{ '--ar': photo.w / photo.h }} loading="lazy" decoding="async" />
+      ))}
+      <div ref={glass} className={`about-glass${dragging ? ' is-dragging' : ''}`} style={{ '--lens-at': at }}>
+        <span className="about-frost about-frost-left" aria-hidden="true" />
+        <span className="about-frost about-frost-right" aria-hidden="true" />
+        <div
+          ref={lens}
+          className="about-lens"
+          role="slider"
+          tabIndex={0}
+          aria-label="Photo lens"
+          aria-orientation="horizontal"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(at * 100)}
+          aria-valuetext={inView || undefined}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={release}
+          onPointerCancel={release}
+          onLostPointerCapture={release}
+          onKeyDown={onKeyDown}
+          onFocus={() => setInView(describe(at))}
+        />
+      </div>
+    </div>
+  )
+}
 
 const BPM_SITE = 'https://www.motioncraft-bpm.com'
 // The marketing site's own front page (from the bpm-marketing repo), not the
@@ -59,11 +156,7 @@ export default function About({ onNavigate, arriving = false }) {
               />
             </p>
           ))}
-          <div className="about-photos" tabIndex={0} role="region" aria-label="Photos" style={{ '--ratios': PHOTOS.reduce((sum, photo) => sum + photo.w / photo.h, 0), '--gaps': PHOTOS.length - 1 }}>
-            {PHOTOS.map((photo) => (
-              <img key={photo.src} className="about-photo" src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} style={{ '--ar': photo.w / photo.h }} loading="lazy" decoding="async" />
-            ))}
-          </div>
+          <PhotoRow />
         </header>
 
         <section className="about-section rise" id={about.ai.id} style={{ '--i': 1 }}>
