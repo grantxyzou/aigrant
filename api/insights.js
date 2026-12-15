@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { store, QUESTIONS_KEY, EVENTS_TOTAL, eventsDayKey, day, VISITS, visitKey, visitLogKey } from './_lib/store.js';
 import { checkRateLimit, getClientIp, getCorsHeaders, toResponse } from './_lib/http.js';
 
@@ -9,14 +9,43 @@ import { checkRateLimit, getClientIp, getCorsHeaders, toResponse } from './_lib/
 // he sets himself in Vercel → aigrant → Settings → Environment Variables as
 // INSIGHTS_KEY. It is never written in the code, the chat or a file.
 //
-// POST { "key": "..." } → { summary, pages, sources, places, devices, moves,
-//   journeys, questions, totals, days }
+// The passcode is typed once per browser: a right one sets a signed cookie
+// that keeps that browser signed in for 30 days. The cookie is HttpOnly (the
+// page's own code can't read it), sent only to this endpoint, and signed with
+// INSIGHTS_KEY itself, so changing the passcode in Vercel signs every browser
+// out at once.
+//
+// POST { "key": "..." }      → checks the passcode, signs this browser in
+// POST {}                    → reads with the cookie, 401 { error: 'locked' } without
+// POST { "signOut": true }   → forgets this browser
+// Each answers { summary, pages, sources, places, devices, moves, entries,
+//   exits, journeys, questions, totals, days }
 
 const DAYS = 30;
 const QUESTIONS = 500;
 // Enough for a personal site's month; the summary says when it is a sample.
 const VISITS_READ = 600;
 const JOURNEYS = 100;
+
+const COOKIE = 'gz_insights';
+const SIGNED_IN_FOR = 30 * 864e5;
+const cookieBase = 'Path=/api/insights; HttpOnly; Secure; SameSite=Strict';
+
+const sign = (key, expires) => createHmac('sha256', key).update(`insights:${expires}`).digest('base64url');
+
+function signedInCookie(key) {
+    const expires = Date.now() + SIGNED_IN_FOR;
+    return `${COOKIE}=${expires}.${sign(key, expires)}; Max-Age=${SIGNED_IN_FOR / 1000}; ${cookieBase}`;
+}
+
+// True when the request carries an unexpired cookie this server signed.
+function signedIn(request, key) {
+    const cookies = request.headers.get('cookie') || '';
+    const value = cookies.split(';').map((c) => c.trim()).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+    const [expires, signature] = (value || '').split('.');
+    if (!signature || !(Number(expires) > Date.now())) return false;
+    return timingSafeEqual(digest(signature), digest(sign(key, expires)));
+}
 
 const tally = (map, key, by = 1) => { if (key) map.set(key, (map.get(key) || 0) + by); };
 const top = (map, n = 12) => [...map].sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
@@ -53,6 +82,7 @@ function summarize(visits) {
     const pages = new Map();
     const sources = new Map(), places = new Map(), countries = new Map(), devices = new Map();
     const moves = new Map(), entries = new Map(), exits = new Map();
+    const perDay = new Map();
     let totalMs = 0, onePage = 0, returning = 0, asked = 0, clicked = 0;
 
     for (const v of visits) {
@@ -63,6 +93,7 @@ function summarize(visits) {
         if (v.meta.returning === '1') returning += 1;
         if (v.steps.some((s) => s.t === 'ask')) asked += 1;
         if (v.steps.some((s) => s.t === 'click')) clicked += 1;
+        if (Number(v.meta.start)) tally(perDay, day(new Date(Number(v.meta.start))));
         tally(sources, sourceOf(v.meta));
         tally(places, placeOf(v.meta));
         tally(countries, v.meta.country);
@@ -105,8 +136,9 @@ function summarize(visits) {
         countries: top(countries),
         devices: top(devices, 3),
         moves: top(moves, 10),
-        entries: top(entries, 6),
-        exits: top(exits, 6),
+        entries: top(entries, 40),
+        exits: top(exits, 40),
+        perDay,
     };
 }
 
@@ -132,23 +164,36 @@ async function handle(request) {
     const headers = { ...getCorsHeaders(request), 'Cache-Control': 'no-store' };
     if (request.method === 'OPTIONS') return { status: 204, headers };
 
-    // Before the passcode is looked at, so guessing is slow.
-    const clientIp = getClientIp(request)
-        || (process.env.NODE_ENV !== 'production' ? '127.0.0.1' : null);
-    if (!clientIp) return { status: 400, headers, jsonBody: { error: 'Unable to identify client.' } };
-    const rate = checkRateLimit(`insights:${clientIp}`, { limit: 10, windowMs: 15 * 60 * 1000 });
-    if (!rate.allowed) {
-        return { status: 429, headers: { ...headers, 'Retry-After': String(rate.retryAfter) }, jsonBody: { error: 'too_many' } };
-    }
-
     const expected = process.env.INSIGHTS_KEY;
     if (!expected) return { status: 503, headers, jsonBody: { error: 'no_key' } };
 
     const body = await request.json().catch(() => ({}));
-    // Both sides hashed first, so the comparison takes the same time whatever
-    // the length of the guess.
-    if (!timingSafeEqual(digest(body?.key ?? ''), digest(expected))) {
-        return { status: 401, headers, jsonBody: { error: 'wrong_key' } };
+    if (body?.signOut) {
+        return { status: 204, headers: { ...headers, 'Set-Cookie': `${COOKIE}=; Max-Age=0; ${cookieBase}` } };
+    }
+
+    // Before anything is checked, so guessing is slow. A passcode gets 10
+    // tries per 15 minutes; a signed-in browser reading gets more.
+    const clientIp = getClientIp(request)
+        || (process.env.NODE_ENV !== 'production' ? '127.0.0.1' : null);
+    if (!clientIp) return { status: 400, headers, jsonBody: { error: 'Unable to identify client.' } };
+    const typed = typeof body?.key === 'string' && body.key !== '';
+    const rate = typed
+        ? checkRateLimit(`insights:${clientIp}`, { limit: 10, windowMs: 15 * 60 * 1000 })
+        : checkRateLimit(`insights-read:${clientIp}`, { limit: 60, windowMs: 15 * 60 * 1000 });
+    if (!rate.allowed) {
+        return { status: 429, headers: { ...headers, 'Retry-After': String(rate.retryAfter) }, jsonBody: { error: 'too_many' } };
+    }
+
+    if (typed) {
+        // Both sides hashed first, so the comparison takes the same time
+        // whatever the length of the guess.
+        if (!timingSafeEqual(digest(body.key), digest(expected))) {
+            return { status: 401, headers, jsonBody: { error: 'wrong_key' } };
+        }
+        headers['Set-Cookie'] = signedInCookie(expected);
+    } else if (!signedIn(request, expected)) {
+        return { status: 401, headers, jsonBody: { error: 'locked' } };
     }
 
     if (!store) return { status: 503, headers, jsonBody: { error: 'no_store' } };
@@ -158,12 +203,13 @@ async function handle(request) {
         const dayList = Array.from({ length: DAYS }, (_, i) => day(new Date(today.getTime() - i * 864e5)));
         const p = store.pipeline().lrange(QUESTIONS_KEY, 0, QUESTIONS - 1).hgetall(EVENTS_TOTAL);
         dayList.forEach((d) => p.hgetall(eventsDayKey(d)));
-        const [[questions, totals, ...perDay], visits] = await Promise.all([p.exec(), readVisits()]);
+        const [[questions, totals, ...eventDays], visits] = await Promise.all([p.exec(), readVisits()]);
+        const { perDay, ...summary } = summarize(visits);
         return {
             status: 200,
             headers,
             jsonBody: {
-                ...summarize(visits),
+                ...summary,
                 journeys: visits.slice(0, JOURNEYS).map((v) => ({
                     id: v.id,
                     start: Number(v.meta.start) || null,
@@ -177,7 +223,8 @@ async function handle(request) {
                 // here is one it couldn't read, so it is skipped.
                 questions: (questions || []).filter((q) => q && typeof q === 'object'),
                 totals: totals || {},
-                days: dayList.map((d, i) => ({ day: d, counts: perDay[i] || {} })),
+                // Newest first; visits per day come from the visits read above.
+                days: dayList.map((d, i) => ({ day: d, visits: perDay.get(d) || 0, counts: eventDays[i] || {} })),
             },
         };
     } catch (error) {
