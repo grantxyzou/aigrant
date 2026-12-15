@@ -496,8 +496,9 @@ export default function App(){
     document.title = route.kind === 'case' ? `${cs.navLabel || cs.title} · Grant Zou`
       : route.kind === 'story' ? `${cs.navLabel || cs.title}, a story · Grant Zou`
       : route.kind === 'about' ? 'About · Grant Zou'
-      : route.kind === 'notfound' ? 'Page not found · Grant Zou'
-      : route.kind === 'insights' ? 'Insights · Grant Zou'
+      // /insights names itself only once it knows the visitor is Grant
+      // (Insights.jsx); to anyone else it is a page that doesn't exist.
+      : route.kind === 'notfound' || route.kind === 'insights' ? 'Page not found · Grant Zou'
       : SITE_TITLE
     // A missing page should not be indexed as if it were the homepage, nor
     // the private one at all.
@@ -631,11 +632,36 @@ export default function App(){
     )
   }
 
+  // The missing page's content, under the aurora both routes below draw.
+  const notFoundContent = () => (
+    <>
+      <main className="notfound">
+        <PepperSpot id="loaf" stay className="pepper-404" />
+        <p className="notfound-code">404</p>
+        <h1 className="notfound-title">This page doesn’t exist.</h1>
+        <p className="notfound-pepper">Pepper is sitting on this page.</p>
+        <p className="notfound-body">The address may be mistyped, or the page may have moved. Here is what is here:</p>
+        <nav className="notfound-links" aria-label="Pages on this site">
+          <a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Home</a>
+          {CASE_ORDER.map((slug) => (
+            <a key={slug} href={`/work/${slug}`} onClick={(e) => { e.preventDefault(); navigate(`/work/${slug}`) }}>
+              {caseStudies[slug].navLabel || caseStudies[slug].title}
+            </a>
+          ))}
+          <a href={CONTACT_HREF}>Email Grant</a>
+        </nav>
+      </main>
+      <ChatInterface key="ask" onNavigate={navigate} />
+      <PepperLayer key="pepper" />
+    </>
+  )
+
+  // To anyone but Grant, /insights is this same missing page (Insights.jsx).
   if (route.kind === 'insights') {
     return (
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
-        <Suspense fallback={null}><Insights /></Suspense>
+        <Suspense fallback={null}><Insights notFound={notFoundContent} /></Suspense>
       </>
     )
   }
@@ -644,24 +670,7 @@ export default function App(){
     return (
       <>
         <div className="bg-aurora mood-dawn" aria-hidden="true" />
-        <main className="notfound">
-          <PepperSpot id="loaf" stay className="pepper-404" />
-          <p className="notfound-code">404</p>
-          <h1 className="notfound-title">This page doesn’t exist.</h1>
-          <p className="notfound-pepper">Pepper is sitting on this page.</p>
-          <p className="notfound-body">The address may be mistyped, or the page may have moved. Here is what is here:</p>
-          <nav className="notfound-links" aria-label="Pages on this site">
-            <a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Home</a>
-            {CASE_ORDER.map((slug) => (
-              <a key={slug} href={`/work/${slug}`} onClick={(e) => { e.preventDefault(); navigate(`/work/${slug}`) }}>
-                {caseStudies[slug].navLabel || caseStudies[slug].title}
-              </a>
-            ))}
-            <a href={CONTACT_HREF}>Email Grant</a>
-          </nav>
-        </main>
-        <ChatInterface key="ask" onNavigate={navigate} />
-        <PepperLayer key="pepper" />
+        {notFoundContent()}
       </>
     )
   }
