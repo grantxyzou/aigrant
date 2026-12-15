@@ -1,5 +1,5 @@
 import './CaseVisuals.css'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { copilotParti, profitWaterfall } from './caseVisualsMarkup'
 
 // The live pictures on the case study pages, ported from Grant's proposal
@@ -121,12 +121,32 @@ const VISUALS = {
   'profit-waterfall': ProfitWaterfall,
 }
 
+// Pause and play for anything that loops (WCAG 2.2.2: what moves on its own
+// for more than five seconds can be stopped). Shared with the BPM phone video.
+export function PauseButton({ playing, onToggle, what, className = '' }) {
+  return (
+    <button type="button" className={`media-pause ${className}`} onClick={onToggle} aria-label={`${playing ? 'Pause' : 'Play'} ${what}`}>
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
+        {playing
+          ? <path d="M4 2.5h2.6v11H4zM9.4 2.5H12v11H9.4z" fill="currentColor" />
+          : <path d="M4.5 2.2v11.6L13.5 8z" fill="currentColor" />}
+      </svg>
+    </button>
+  )
+}
+
+// The pictures that loop, and so get a pause button.
+const LOOPING = new Set(['get-started', 'prerequisites', 'profit-waterfall'])
+
 export default function CaseVisual({ name, caption }) {
+  const [paused, setPaused] = useState(false)
   const Visual = VISUALS[name]
   if (!Visual) return null
+  const loops = LOOPING.has(name)
   return (
-    <figure className="cv">
+    <figure className={`cv${loops ? ' cv-loops' : ''}${paused ? ' is-paused' : ''}`}>
       <Visual />
+      {loops && <PauseButton playing={!paused} onToggle={() => setPaused(!paused)} what="the animation" className="cv-pause" />}
       {caption && <figcaption className="cv-caption">{caption}</figcaption>}
     </figure>
   )
