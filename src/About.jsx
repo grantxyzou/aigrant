@@ -62,8 +62,10 @@ const PHOTOS = [
 // The lens also changes width (Grant, 2026-12-16: "increase and decrease in
 // width by snapping to the images"). Each side has an edge to pull. It
 // follows the hand, and when let go it settles on the nearest gap between
-// two photos, so the lens frames whole pictures. Sliding the lens stays free.
-const LENS_STEP = 0.1
+// two photos, so the lens frames whole pictures. Sliding does the same (his
+// pick the same day, "snap sliding too"): the lens follows the hand, and let
+// go it settles over the nearest run of as many photos as it held, taking
+// their width. So at rest, once touched, it always frames whole photos.
 const LENS_NUDGE = 64 // px the lens moves to show it can
 const LENS_MIN = 72 // px: the lens is never pulled narrower than this
 // The hidden line. It is a sentence from the introduction on Home
@@ -109,6 +111,14 @@ const layoutOf = (sheet) => {
   }
 }
 const nearestMark = (marks, x) => marks.reduce((best, mark, n) => (Math.abs(mark - x) < Math.abs(marks[best] - x) ? n : best), 0)
+// The run of `count` whole photos whose middle is nearest `centre`: the mark
+// it starts on.
+const runNear = (marks, count, centre) => {
+  const middle = (n) => (marks[n] + marks[n + count]) / 2
+  let best = 0
+  for (let n = 1; n + count < marks.length; n += 1) if (Math.abs(middle(n) - centre) < Math.abs(middle(best) - centre)) best = n
+  return best
+}
 
 function PhotoRow() {
   // The lens's two edges, as shares of the sheet's width. Null until the
@@ -235,11 +245,21 @@ function PhotoRow() {
     setSpan(next)
     say(next)
   }
-  // Slide the lens, keeping its width.
+  // Slide the lens under the hand, keeping its width.
   const moveTo = (left, width) => {
     const l = clamp(left, 0, 1 - width)
     place({ l, r: l + width })
   }
+  // The photos the lens holds: the mark it starts on and how many. An edge
+  // that rests on no mark counts as on the nearest one.
+  const held = (now, marks) => {
+    const rest = snapped.current
+    const l = rest.l ?? nearestMark(marks, now.l)
+    const count = Math.max(1, (rest.r ?? nearestMark(marks, now.r)) - l)
+    return { first: Math.min(l, marks.length - 1 - count), count }
+  }
+  // Put the lens over `count` whole photos, starting at a mark.
+  const frame = (first, count, marks) => place({ l: marks[first], r: marks[first + count] }, { l: first, r: first + count })
   // The marks an edge may settle on: any that leave the lens wide enough.
   const openMarks = (side, now, marks) => {
     const least = LENS_MIN / glass.current.clientWidth - 1e-6
@@ -254,41 +274,51 @@ function PhotoRow() {
     if (!from || !width) return
     takeOver()
     e.currentTarget.setPointerCapture(e.pointerId)
-    grab.current = { kind, x: e.clientX, from, width }
+    // How many photos the lens holds is read now: a slide unsettles its edges.
+    grab.current = { kind, x: e.clientX, from, width, count: held(from, layoutOf(glass.current).marks).count, moved: false }
     setHold(kind)
   }
   const drag = (e) => {
-    const held = grab.current
-    if (!held) return
-    const { from } = held
-    const by = (e.clientX - held.x) / held.width
-    const least = LENS_MIN / held.width
-    if (held.kind === 'move') moveTo(from.l + by, from.r - from.l)
-    else if (held.kind === 'l') place({ l: clamp(from.l + by, 0, from.r - least), r: from.r }, { ...snapped.current, l: null })
+    const pulled = grab.current
+    if (!pulled) return
+    const { from } = pulled
+    const by = (e.clientX - pulled.x) / pulled.width
+    const least = LENS_MIN / pulled.width
+    pulled.moved = true
+    if (pulled.kind === 'move') moveTo(from.l + by, from.r - from.l)
+    else if (pulled.kind === 'l') place({ l: clamp(from.l + by, 0, from.r - least), r: from.r }, { ...snapped.current, l: null })
     else place({ l: from.l, r: clamp(from.r + by, from.l + least, 1) }, { ...snapped.current, r: null })
   }
   const release = () => {
-    const held = grab.current
-    if (!held) return
+    const pulled = grab.current
+    if (!pulled) return
     grab.current = null
     setHold('')
     const now = live.current
-    if (held.kind === 'move' || !now) return
-    // Let go of an edge and it settles on the nearest mark.
+    if (!pulled.moved || !now) return
     const { marks } = layoutOf(glass.current)
-    const open = openMarks(held.kind, now, marks)
+    // Let go of the lens and it settles over the nearest photos, as many as
+    // it held.
+    if (pulled.kind === 'move') {
+      frame(runNear(marks, pulled.count, (now.l + now.r) / 2), pulled.count, marks)
+      return
+    }
+    // Let go of an edge and it settles on the nearest mark.
+    const open = openMarks(pulled.kind, now, marks)
     if (!open.length) return
-    const to = open.reduce((best, n) => (Math.abs(marks[n] - now[held.kind]) < Math.abs(marks[best] - now[held.kind]) ? n : best))
-    settle(held.kind, to, now, marks)
+    const to = open.reduce((best, n) => (Math.abs(marks[n] - now[pulled.kind]) < Math.abs(marks[best] - now[pulled.kind]) ? n : best))
+    settle(pulled.kind, to, now, marks)
   }
+  // On the lens, an arrow key slides it one photo along.
   const onKeyDown = (e) => {
-    const steps = { ArrowLeft: -LENS_STEP, ArrowDown: -LENS_STEP, ArrowRight: LENS_STEP, ArrowUp: LENS_STEP, PageDown: -0.5, PageUp: 0.5, Home: -1, End: 1 }
+    const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -2, PageUp: 2, Home: -Infinity, End: Infinity }
     const now = edges()
     if (!(e.key in steps) || !now) return
     e.preventDefault()
     takeOver()
-    const width = now.r - now.l
-    moveTo(now.l + steps[e.key] * (1 - width), width)
+    const { marks } = layoutOf(glass.current)
+    const { first, count } = held(now, marks)
+    frame(clamp(first + steps[e.key], 0, marks.length - 1 - count), count, marks)
   }
   // On an edge, an arrow key moves it to the next mark that way.
   const onEdgeKey = (side) => (e) => {
@@ -306,14 +336,16 @@ function PhotoRow() {
           : open.find((n) => marks[n] > now[side] + 1e-4)
     if (to !== undefined) settle(side, to, now, marks)
   }
-  // A click on the frost brings the lens there, its middle on the click.
+  // A click on the frost brings the lens there: over the photos nearest the
+  // click, as many as it held.
   const bringTo = (e) => {
     const now = edges()
     if (!now) return
     takeOver()
     const box = glass.current.getBoundingClientRect()
-    const width = now.r - now.l
-    moveTo((e.clientX - box.left) / box.width - width / 2, width)
+    const { marks } = layoutOf(glass.current)
+    const { count } = held(now, marks)
+    frame(runNear(marks, count, (e.clientX - box.left) / box.width), count, marks)
   }
 
   const room = span ? 1 - (span.r - span.l) : 1
