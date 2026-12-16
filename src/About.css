@@ -64,6 +64,11 @@
    of the sheet top and bottom, which is where its rounded corners and its
    grip sit, clear of the photos. Lit along the top edge only. Only where
    the row reaches past the column; a phone has no glass. */
+/* The line hidden in the frost: a label on the first photo, the far end of
+   the lens's track. Under the frost it is a smudge; under the lens it reads.
+   Its colours are fixed because it sits on a photo, not on the page. Never
+   wider than that photo. A phone has no glass, so it has no note. */
+.about-note { display: none; }
 .about-glass {
   display: none;
   --lens-shine: rgba(255, 255, 255, 0.12);
@@ -78,6 +83,23 @@ html[data-theme="light"] .about-glass {
 @media (min-width: 769px) {
   @container about (min-width: 521px) {
     .about-photos { position: relative; }
+    .about-note {
+      display: block;
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      max-width: calc((100cqw - var(--gaps) * 10px) / var(--ratios) * var(--first) - 16px);
+      margin: 0;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: rgba(16, 15, 15, 0.84);
+      color: #fff;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      line-height: 14px;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
     .about-glass {
       display: block;
       position: absolute;
@@ -94,6 +116,9 @@ html[data-theme="light"] .about-glass {
       box-shadow: var(--glass-rim);
       -webkit-backdrop-filter: blur(10px) saturate(115%);
       backdrop-filter: blur(10px) saturate(115%);
+      /* A click on a frosted photo brings the lens to it. */
+      pointer-events: auto;
+      cursor: pointer;
     }
     .about-frost-left {
       left: 0;
@@ -152,6 +177,9 @@ html[data-theme="light"] .about-glass {
     /* A key press glides the lens to its next stop; a drag follows the hand. */
     .about-glass:not(.is-dragging) .about-lens { transition: left var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-bounce), box-shadow var(--dur-fast) ease; }
     .about-glass:not(.is-dragging) .about-frost { transition: width var(--dur-fast) var(--ease-spring); }
+    /* The hint on arrival: out a little and back, slower and with a bounce. */
+    .about-glass.is-nudging .about-lens { transition: left 0.45s var(--ease-bounce-soft); }
+    .about-glass.is-nudging .about-frost { transition: width 0.45s var(--ease-bounce-soft); }
     @media (prefers-reduced-motion: reduce) {
       .about-lens,
       .about-glass:not(.is-dragging) .about-lens,

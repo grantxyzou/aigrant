@@ -51,7 +51,21 @@ const PHOTOS = [
 // (App.jsx sets data-lens there); elsewhere the lens is clear glass, lit the
 // same. The rim is a fixed width in pixels, so the filter is drawn for the
 // lens's measured size.
+//
+// Two things tell a visitor the lens moves (Grant, 2026-12-16: "missing
+// something like affordance"): the first time the row is on screen the lens
+// slides a little way left and springs back, like a drawer popping open a
+// finger's width, and a click on a frosted photo brings the lens to it.
+// And one thing rewards the visitor who slides it all the way (his pick of
+// "a note hidden in the frost"): a line on the first photo, a smudge under
+// the frost and readable only under the lens.
 const LENS_STEP = 0.1
+const LENS_NUDGE = 64 // px the lens moves to show it can
+// The hidden line. It is a sentence from the introduction on Home
+// (profile.js), chosen because it is what the lens does; it is Grant's to
+// replace with any line he likes.
+const LENS_NOTE = 'Complex systems need clear state.'
+let nudged = false // once per visit to the site, not once per visit to About
 const LENS_BEND = 18 // px the picture moves at the lens's left and right edges
 const LENS_RIM = 26 // px of those edges that bend
 // Top and bottom, the lens overhangs the photos by 18px of empty sheet. The
@@ -76,6 +90,38 @@ function PhotoRow() {
   const grab = useRef(null)
   const [inView, setInView] = useState('')
   const [size, setSize] = useState(null)
+  const [nudging, setNudging] = useState(false)
+  const touched = useRef(false)
+  const timers = useRef([])
+
+  // Once the visitor has moved the lens, the hint has nothing left to say.
+  const takeOver = () => {
+    touched.current = true
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    setNudging(false)
+  }
+
+  useEffect(() => {
+    const sheet = glass.current
+    if (nudged || !sheet || typeof IntersectionObserver === 'undefined') return undefined
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
+    const watch = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      watch.disconnect()
+      // A phone has no glass, so the sheet has no width and nothing moves.
+      const room = lens.current ? sheet.clientWidth - lens.current.offsetWidth : 0
+      if (nudged || touched.current || room <= 0) return
+      nudged = true
+      later(() => { setNudging(true); setAt(1 - Math.min(0.5, LENS_NUDGE / room)) }, 700)
+      later(() => setAt(1), 1150)
+      later(() => setNudging(false), 1800)
+    }, { threshold: 0.9 })
+    watch.observe(sheet.parentElement)
+    const pending = timers.current
+    return () => { watch.disconnect(); pending.forEach(clearTimeout) }
+  }, [])
 
   useEffect(() => {
     const el = lens.current
@@ -120,6 +166,7 @@ function PhotoRow() {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     const room = travel()
     if (room <= 0) return
+    takeOver()
     e.currentTarget.setPointerCapture(e.pointerId)
     grab.current = { x: e.clientX, at, room }
     setDragging(true)
@@ -136,15 +183,24 @@ function PhotoRow() {
     const steps = { ArrowLeft: -LENS_STEP, ArrowDown: -LENS_STEP, ArrowRight: LENS_STEP, ArrowUp: LENS_STEP, PageDown: -0.5, PageUp: 0.5, Home: -1, End: 1 }
     if (!(e.key in steps)) return
     e.preventDefault()
+    takeOver()
     moveTo(at + steps[e.key])
+  }
+  // A click on the frost brings the lens there, its middle on the click.
+  const bringTo = (e) => {
+    const room = travel()
+    if (room <= 0) return
+    takeOver()
+    moveTo((e.clientX - glass.current.getBoundingClientRect().left - lens.current.offsetWidth / 2) / room)
   }
 
   return (
-    <div className="about-photos" tabIndex={0} role="region" aria-label="Photos" style={{ '--ratios': PHOTOS.reduce((sum, photo) => sum + photo.w / photo.h, 0), '--gaps': PHOTOS.length - 1 }}>
+    <div className="about-photos" tabIndex={0} role="region" aria-label="Photos" style={{ '--ratios': PHOTOS.reduce((sum, photo) => sum + photo.w / photo.h, 0), '--gaps': PHOTOS.length - 1, '--first': PHOTOS[0].w / PHOTOS[0].h }}>
       {PHOTOS.map((photo) => (
         <img key={photo.src} className="about-photo" src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} style={{ '--ar': photo.w / photo.h }} loading="lazy" decoding="async" />
       ))}
-      <div ref={glass} className={`about-glass${dragging ? ' is-dragging' : ''}`} style={{ '--lens-at': at }}>
+      <p className="about-note">{LENS_NOTE}</p>
+      <div ref={glass} className={`about-glass${dragging ? ' is-dragging' : ''}${nudging ? ' is-nudging' : ''}`} style={{ '--lens-at': at }}>
         {bend && (
           <svg className="about-lens-defs" aria-hidden="true" focusable="false">
             <defs>
@@ -158,8 +214,8 @@ function PhotoRow() {
             </defs>
           </svg>
         )}
-        <span className="about-frost about-frost-left" aria-hidden="true" />
-        <span className="about-frost about-frost-right" aria-hidden="true" />
+        <span className="about-frost about-frost-left" aria-hidden="true" onClick={bringTo} />
+        <span className="about-frost about-frost-right" aria-hidden="true" onClick={bringTo} />
         <div
           ref={lens}
           className={`about-lens${bend ? ' bends' : ''}`}
