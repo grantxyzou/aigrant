@@ -3,10 +3,12 @@ import { resume } from './resume.js'
 import { PreviewLink } from './links'
 
 // The About link's card: Grant at his controller, and what the page holds.
+// The light theme shows a daylight portrait in its place.
 const ABOUT_PREVIEW = {
   src: '/about/music.webp',
   width: 995,
   height: 480,
+  light: { src: '/about/grant-light.webp', width: 720, height: 450 },
   title: 'About me',
   subtitle: 'Badminton, mixing music, running, and Pepper my cat',
 }

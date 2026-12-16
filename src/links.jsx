@@ -24,16 +24,20 @@ const OutArrow = () => (
 
 const canHover = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
 
+// A preview may carry a second picture for the light theme (preview.light).
+const pictureFor = (preview) =>
+  (preview.light && document.documentElement.dataset.theme === 'light' ? preview.light : preview)
+
 export const PreviewLink = ({ href, preview, external, onClick, className = '', children }) => {
   const ref = useRef(null)
-  const [card, setCard] = useState(null) // { left, top, side }
+  const [card, setCard] = useState(null) // { left, top, side, pic }
   const [open, setOpen] = useState(false)
 
   // Fetch the picture before the first hover, so the card opens whole.
   useEffect(() => {
     if (!preview || !canHover()) return
     const img = new Image()
-    img.src = preview.src
+    img.src = pictureFor(preview).src
   }, [preview])
 
   // A fixed card would drift from its link on scroll, so scrolling closes it.
@@ -67,9 +71,10 @@ export const PreviewLink = ({ href, preview, external, onClick, className = '', 
       side = 'left'
     }
     left = Math.max(EDGE, left)
-    const half = (CARD_W * (preview.height / preview.width) + 70) / 2
+    const pic = pictureFor(preview)
+    const half = (CARD_W * (pic.height / pic.width) + 70) / 2
     const top = Math.min(Math.max(line.top + line.height / 2, EDGE + half), window.innerHeight - EDGE - half)
-    setCard({ left, top, side })
+    setCard({ left, top, side, pic })
   }
   const hide = () => { setOpen(false); setCard(null) }
 
@@ -97,7 +102,7 @@ export const PreviewLink = ({ href, preview, external, onClick, className = '', 
           style={{ left: card.left, top: card.top, width: CARD_W }}
           aria-hidden="true"
         >
-          <img src={preview.src} width={preview.width} height={preview.height} alt="" />
+          <img src={card.pic.src} width={card.pic.width} height={card.pic.height} alt="" />
           <span className="link-card-title">{preview.title}{external && <OutArrow />}</span>
           {preview.subtitle && <span className="link-card-sub">{preview.subtitle}</span>}
         </span>,
