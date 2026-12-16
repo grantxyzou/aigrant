@@ -56,11 +56,12 @@
 /* A sheet of glass over the row with one clear lens in it (Grant,
    2026-12-15: "the clear part to look like a lens that user can grab and
    slide"). The sheet (.about-glass) is 10px larger than the row all round.
-   The lens is as wide as the text column and starts over it, at the right
-   end; --lens-at (0 to 1, set by About.jsx) is how far along its track it
-   is, and the track is the part of the row that reaches left, under the
-   name (--track). Frost fills the sheet either side of the lens, so the two
-   frosted parts meet the lens on straight lines. The lens stands 8px proud
+   The lens starts as wide as the text column and over it, at the right end:
+   --lens-left and --lens-right are how far its two edges are from the
+   sheet's, and they start at the part of the row that reaches left, under
+   the name (--track), and at nothing. About.jsx sets them once the visitor
+   moves the lens or pulls an edge. Frost fills the sheet either side of the
+   lens, so the two frosted parts meet the lens on straight lines. The lens stands 8px proud
    of the sheet top and bottom, which is where its rounded corners and its
    grip sit, clear of the photos. Lit along the top edge only. Only where
    the row reaches past the column; a phone has no glass. */
@@ -106,6 +107,8 @@ html[data-theme="light"] .about-glass {
       inset: -10px;
       pointer-events: none;
       --track: calc(var(--ask-column) - var(--ask-left) + 10px);
+      --lens-left: var(--track);
+      --lens-right: 0px;
     }
     .about-lens-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
     .about-frost {
@@ -122,12 +125,12 @@ html[data-theme="light"] .about-glass {
     }
     .about-frost-left {
       left: 0;
-      width: calc(var(--track) * var(--lens-at));
+      width: var(--lens-left);
       border-radius: 16px 0 0 16px;
     }
     .about-frost-right {
       right: 0;
-      width: calc(var(--track) * (1 - var(--lens-at)));
+      width: var(--lens-right);
       border-radius: 0 16px 16px 0;
     }
     /* Liquid glass: clear in the middle, richer in colour, lit along the top
@@ -138,8 +141,8 @@ html[data-theme="light"] .about-glass {
       position: absolute;
       top: -8px;
       bottom: -8px;
-      left: calc(var(--track) * var(--lens-at));
-      width: calc(100% - var(--track));
+      left: var(--lens-left);
+      right: var(--lens-right);
       border-radius: 18px;
       background:
         linear-gradient(180deg, var(--lens-shine), transparent 34%),
@@ -174,16 +177,59 @@ html[data-theme="light"] .about-glass {
       background: var(--t-ffffff-50);
     }
     .about-lens:focus-visible { outline: 2px solid var(--t-c9a84c); outline-offset: 3px; }
-    /* A key press glides the lens to its next stop; a drag follows the hand. */
-    .about-glass:not(.is-dragging) .about-lens { transition: left var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-bounce), box-shadow var(--dur-fast) ease; }
-    .about-glass:not(.is-dragging) .about-frost { transition: width var(--dur-fast) var(--ease-spring); }
+    /* The lens's two edges, to pull it wider or narrower: a strip down each
+       side, over the lens, with a short upright bar to match the grip. The
+       bars sit on the photos, so their colour is fixed, like the note's. */
+    .about-lens-edge {
+      position: absolute;
+      z-index: 1;
+      top: -8px;
+      bottom: -8px;
+      width: 24px;
+      pointer-events: auto;
+      cursor: ew-resize;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .about-lens-edge-left { left: var(--lens-left); border-radius: 18px 6px 6px 18px; }
+    .about-lens-edge-right { right: var(--lens-right); border-radius: 6px 18px 18px 6px; }
+    .about-lens-edge::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 4px;
+      height: 28px;
+      margin-top: -14px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+      transition: height var(--dur-fast) var(--ease-spring), margin-top var(--dur-fast) var(--ease-spring);
+    }
+    .about-lens-edge-left::after { left: 8px; }
+    .about-lens-edge-right::after { right: 8px; }
+    .about-lens-edge:hover::after,
+    .about-lens-edge:focus-visible::after { height: 40px; margin-top: -20px; }
+    .about-lens-edge:focus-visible { outline: 2px solid var(--t-c9a84c); outline-offset: -2px; }
+    /* A key press glides the lens to its next stop, and an edge let go glides
+       to the gap it settles on; a drag follows the hand. */
+    .about-glass:not(.is-held) .about-lens { transition: left var(--dur-fast) var(--ease-spring), right var(--dur-fast) var(--ease-spring), transform var(--dur-fast) var(--ease-bounce), box-shadow var(--dur-fast) ease; }
+    .about-glass:not(.is-held) .about-lens-edge { transition: left var(--dur-fast) var(--ease-spring), right var(--dur-fast) var(--ease-spring); }
+    .about-glass:not(.is-held) .about-frost { transition: width var(--dur-fast) var(--ease-spring); }
     /* The hint on arrival: out a little and back, slower and with a bounce. */
-    .about-glass.is-nudging .about-lens { transition: left 0.45s var(--ease-bounce-soft); }
+    .about-glass.is-nudging .about-lens,
+    .about-glass.is-nudging .about-lens-edge { transition: left 0.45s var(--ease-bounce-soft), right 0.45s var(--ease-bounce-soft); }
     .about-glass.is-nudging .about-frost { transition: width 0.45s var(--ease-bounce-soft); }
     @media (prefers-reduced-motion: reduce) {
+      /* Named outright, held or not: the site's reduced-motion rule would
+         otherwise leave the frost a frame behind the lens in a drag. */
       .about-lens,
-      .about-glass:not(.is-dragging) .about-lens,
-      .about-glass:not(.is-dragging) .about-frost { transition: none; }
+      .about-frost,
+      .about-lens-edge,
+      .about-lens-edge::after,
+      .about-glass:not(.is-held) .about-lens,
+      .about-glass:not(.is-held) .about-lens-edge,
+      .about-glass:not(.is-held) .about-frost { transition: none; }
       .is-dragging .about-lens { transform: none; }
     }
   }

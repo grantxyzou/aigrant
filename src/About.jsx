@@ -38,9 +38,8 @@ const PHOTOS = [
 // The photo row and its lens (Grant, 2026-12-15: "the clear part to look like
 // a lens that user can grab and slide so where ever the lense lands it will
 // show the pictires"). On a desktop the row sits under a sheet of frosted
-// glass with one clear lens in it, as wide as the text column. `at` is where
-// the lens is along its track: 0 at the left end, 1 at the right, where it
-// starts. Drag it, or focus it and use the arrow keys. The blur is only
+// glass with one clear lens in it, which starts as wide as the text column
+// and over it. Drag it, or focus it and use the arrow keys. The blur is only
 // paint: every photo keeps its description for a screen reader wherever the
 // lens is. On a phone there is no glass and the row is a strip you swipe.
 //
@@ -59,8 +58,14 @@ const PHOTOS = [
 // And one thing rewards the visitor who slides it all the way (his pick of
 // "a note hidden in the frost"): a line on the first photo, a smudge under
 // the frost and readable only under the lens.
+//
+// The lens also changes width (Grant, 2026-12-16: "increase and decrease in
+// width by snapping to the images"). Each side has an edge to pull. It
+// follows the hand, and when let go it settles on the nearest gap between
+// two photos, so the lens frames whole pictures. Sliding the lens stays free.
 const LENS_STEP = 0.1
 const LENS_NUDGE = 64 // px the lens moves to show it can
+const LENS_MIN = 72 // px: the lens is never pulled narrower than this
 // The hidden line. It is a sentence from the introduction on Home
 // (profile.js), chosen because it is what the lens does; it is Grant's to
 // replace with any line he likes.
@@ -76,19 +81,47 @@ const LENS_LIP = { rim: 14, bend: 9 }
 // A rim's worth of bend at each end and none between: steep at the edge and
 // easing out, like the roll of a glass edge. `bend` is how far the picture
 // moves at the very edge, as a share of LENS_BEND.
-const rimStops = (length, rimPx = LENS_RIM, bend = LENS_BEND) => {
+const rimPull = (share, bend = LENS_BEND) => Math.round(127 * share * (bend / LENS_BEND))
+const rimStops = (length, rimPx, bend) => {
   const rim = Math.min(0.5, rimPx / length)
-  const pull = (share) => Math.round(127 * share * (bend / LENS_BEND))
-  return [[0, 128 + pull(1)], [rim * 0.35, 128 + pull(0.38)], [rim, 128], [1 - rim, 128], [1 - rim * 0.35, 128 - pull(0.38)], [1, 128 - pull(1)]]
+  return [[0, 128 + rimPull(1, bend)], [rim * 0.35, 128 + rimPull(0.38, bend)], [rim, 128], [1 - rim, 128], [1 - rim * 0.35, 128 - rimPull(0.38, bend)], [1, 128 - rimPull(1, bend)]]
 }
+// The left and right rims are two fixed pictures, each a rim wide, laid at
+// the lens's two ends over a still middle. The lens's width changes while an
+// edge is pulled, and this way only where the pictures sit changes with it:
+// nothing is redrawn on the way.
+const across = (stops) => lensMap("x2='1' y2='0'", (v) => `rgb(${v},0,0)`, stops)
+const RIM_LEFT = across([[0, 128 + rimPull(1)], [0.35, 128 + rimPull(0.38)], [1, 128]])
+const RIM_RIGHT = across([[0, 128], [0.65, 128 - rimPull(0.38)], [1, 128 - rimPull(1)]])
+
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
+
+// Where things are on the sheet, as shares of its width: `marks` are the
+// places an edge can settle (the sheet's two ends and the middle of each gap
+// between photos), `mids` the middle of each photo.
+const layoutOf = (sheet) => {
+  const box = sheet.getBoundingClientRect()
+  const photos = [...sheet.parentElement.querySelectorAll('.about-photo')].map((img) => img.getBoundingClientRect())
+  const share = (x) => (x - box.left) / box.width
+  return {
+    marks: [0, ...photos.slice(1).map((photo, n) => share((photos[n].right + photo.left) / 2)), 1],
+    mids: photos.map((photo) => share((photo.left + photo.right) / 2)),
+  }
+}
+const nearestMark = (marks, x) => marks.reduce((best, mark, n) => (Math.abs(mark - x) < Math.abs(marks[best] - x) ? n : best), 0)
 
 function PhotoRow() {
-  const [at, setAt] = useState(1)
-  const [dragging, setDragging] = useState(false)
+  // The lens's two edges, as shares of the sheet's width. Null until the
+  // visitor moves it: until then the stylesheet has it over the text column.
+  const [span, setSpan] = useState(null)
+  const [hold, setHold] = useState('') // 'move', 'l' or 'r' while a pointer has it
   const glass = useRef(null)
   const lens = useRef(null)
   const grab = useRef(null)
+  const live = useRef(null) // the span as last placed, for the handlers
+  const snapped = useRef({ l: null, r: null }) // the mark each edge rests on, if any
   const [inView, setInView] = useState('')
+  const [ends, setEnds] = useState({ l: 0, r: PHOTOS.length })
   const [size, setSize] = useState(null)
   const [nudging, setNudging] = useState(false)
   const touched = useRef(false)
@@ -102,6 +135,16 @@ function PhotoRow() {
     setNudging(false)
   }
 
+  // Where the lens is now: as placed, or as the stylesheet (or the hint,
+  // part-way through) has it.
+  const edges = () => {
+    if (live.current) return live.current
+    const width = glass.current?.clientWidth
+    const el = lens.current
+    if (!width || !el) return null
+    return { l: el.offsetLeft / width, r: (el.offsetLeft + el.offsetWidth) / width }
+  }
+
   useEffect(() => {
     const sheet = glass.current
     if (nudged || !sheet || typeof IntersectionObserver === 'undefined') return undefined
@@ -111,11 +154,17 @@ function PhotoRow() {
       if (!entry.isIntersecting) return
       watch.disconnect()
       // A phone has no glass, so the sheet has no width and nothing moves.
-      const room = lens.current ? sheet.clientWidth - lens.current.offsetWidth : 0
-      if (nudged || touched.current || room <= 0) return
+      const width = sheet.clientWidth
+      const el = lens.current
+      if (nudged || touched.current || live.current || !width || !el) return
+      const room = width - el.offsetWidth
+      if (room <= 0) return
       nudged = true
-      later(() => { setNudging(true); setAt(1 - Math.min(0.5, LENS_NUDGE / room)) }, 700)
-      later(() => setAt(1), 1150)
+      const by = Math.min(room / 2, LENS_NUDGE) / width
+      const l = el.offsetLeft / width
+      const r = (el.offsetLeft + el.offsetWidth) / width
+      later(() => { setNudging(true); setSpan({ l: l - by, r: r - by }) }, 700)
+      later(() => setSpan(null), 1150)
       later(() => setNudging(false), 1800)
     }, { threshold: 0.9 })
     watch.observe(sheet.parentElement)
@@ -132,67 +181,146 @@ function PhotoRow() {
     return () => watch.disconnect()
   }, [])
 
-  const bend = useMemo(() => size && {
-    across: lensMap("x2='1' y2='0'", (v) => `rgb(${v},0,0)`, rimStops(size.w)),
-    down: lensMap("x2='0' y2='1'", (v) => `rgb(0,${v},0)`, rimStops(size.h, LENS_LIP.rim, LENS_LIP.bend)),
+  // The photos change size with the page, and the gaps between them do not,
+  // so an edge resting on a gap is put back on it when the row resizes. The
+  // photos are watched as well as the sheet: they take their size from it a
+  // moment later.
+  useEffect(() => {
+    const sheet = glass.current
+    if (!sheet || typeof ResizeObserver === 'undefined') return undefined
+    const watch = new ResizeObserver(() => {
+      const width = sheet.clientWidth
+      const el = lens.current
+      if (!width || !el) return
+      const { marks } = layoutOf(sheet)
+      const now = live.current
+      const rest = snapped.current
+      const next = now
+        ? { l: rest.l === null ? now.l : marks[rest.l], r: rest.r === null ? now.r : marks[rest.r] }
+        : { l: el.offsetLeft / width, r: (el.offsetLeft + el.offsetWidth) / width }
+      if (now && (next.l !== now.l || next.r !== now.r)) {
+        live.current = next
+        setSpan(next)
+      }
+      const l = nearestMark(marks, next.l)
+      const r = nearestMark(marks, next.r)
+      setEnds((was) => (was.l === l && was.r === r ? was : { l, r }))
+    })
+    watch.observe(sheet)
+    sheet.parentElement.querySelectorAll('.about-photo').forEach((img) => watch.observe(img))
+    return () => watch.disconnect()
+  }, [])
+
+  const height = size?.h
+  const down = useMemo(() => height && lensMap("x2='0' y2='1'", (v) => `rgb(0,${v},0)`, rimStops(height, LENS_LIP.rim, LENS_LIP.bend)), [height])
+  const bend = size && down && {
+    down,
+    rim: Math.min(0.5, LENS_RIM / size.w),
     // The filter measures in fractions of the lens; this is LENS_BEND either way.
     scale: (2 * LENS_BEND) / Math.sqrt((size.w * size.w + size.h * size.h) / 2),
-  }, [size])
-
-  const travel = () => (glass.current && lens.current ? glass.current.clientWidth - lens.current.offsetWidth : 0)
-
-  // Which photos the lens shows, for the slider's spoken value: a photo
-  // counts when its middle is under the lens. Worked out from where the lens
-  // is going, not where a transition has it right now.
-  const describe = (next) => {
-    const sheet = glass.current?.getBoundingClientRect()
-    if (!sheet || !lens.current) return ''
-    const left = sheet.left + travel() * next
-    const right = left + lens.current.offsetWidth
-    const names = [...glass.current.parentElement.querySelectorAll('.about-photo')]
-      .map((img, n) => ({ mid: img.getBoundingClientRect().left + img.offsetWidth / 2, name: PHOTOS[n].name }))
-      .filter((photo) => photo.mid >= left && photo.mid <= right)
-      .map((photo) => photo.name)
-    return names.length ? `Showing ${names.join(', ')}` : ''
   }
 
-  const moveTo = (next) => {
-    const clamped = Math.min(1, Math.max(0, next))
-    setAt(clamped)
-    setInView(describe(clamped))
+  // What the lens shows, for the sliders' spoken values: a photo counts when
+  // its middle is under the lens.
+  const say = (next) => {
+    const { marks, mids } = layoutOf(glass.current)
+    const names = PHOTOS.filter((photo, n) => mids[n] >= next.l && mids[n] <= next.r).map((photo) => photo.name)
+    setInView(names.length ? `Showing ${names.join(', ')}` : '')
+    setEnds({ l: nearestMark(marks, next.l), r: nearestMark(marks, next.r) })
   }
+  // Put the lens somewhere. `rest` is the mark each edge rests on.
+  const place = (next, rest = { l: null, r: null }) => {
+    live.current = next
+    snapped.current = rest
+    setSpan(next)
+    say(next)
+  }
+  // Slide the lens, keeping its width.
+  const moveTo = (left, width) => {
+    const l = clamp(left, 0, 1 - width)
+    place({ l, r: l + width })
+  }
+  // The marks an edge may settle on: any that leave the lens wide enough.
+  const openMarks = (side, now, marks) => {
+    const least = LENS_MIN / glass.current.clientWidth - 1e-6
+    return marks.map((mark, n) => n).filter((n) => (side === 'l' ? now.r - marks[n] >= least : marks[n] - now.l >= least))
+  }
+  const settle = (side, to, now, marks) => place({ ...now, [side]: marks[to] }, { ...snapped.current, [side]: to })
 
-  const onPointerDown = (e) => {
+  const start = (kind) => (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
-    const room = travel()
-    if (room <= 0) return
+    const from = edges()
+    const width = glass.current?.clientWidth
+    if (!from || !width) return
     takeOver()
     e.currentTarget.setPointerCapture(e.pointerId)
-    grab.current = { x: e.clientX, at, room }
-    setDragging(true)
+    grab.current = { kind, x: e.clientX, from, width }
+    setHold(kind)
   }
-  const onPointerMove = (e) => {
-    if (!grab.current) return
-    moveTo(grab.current.at + (e.clientX - grab.current.x) / grab.current.room)
+  const drag = (e) => {
+    const held = grab.current
+    if (!held) return
+    const { from } = held
+    const by = (e.clientX - held.x) / held.width
+    const least = LENS_MIN / held.width
+    if (held.kind === 'move') moveTo(from.l + by, from.r - from.l)
+    else if (held.kind === 'l') place({ l: clamp(from.l + by, 0, from.r - least), r: from.r }, { ...snapped.current, l: null })
+    else place({ l: from.l, r: clamp(from.r + by, from.l + least, 1) }, { ...snapped.current, r: null })
   }
   const release = () => {
+    const held = grab.current
+    if (!held) return
     grab.current = null
-    setDragging(false)
+    setHold('')
+    const now = live.current
+    if (held.kind === 'move' || !now) return
+    // Let go of an edge and it settles on the nearest mark.
+    const { marks } = layoutOf(glass.current)
+    const open = openMarks(held.kind, now, marks)
+    if (!open.length) return
+    const to = open.reduce((best, n) => (Math.abs(marks[n] - now[held.kind]) < Math.abs(marks[best] - now[held.kind]) ? n : best))
+    settle(held.kind, to, now, marks)
   }
   const onKeyDown = (e) => {
     const steps = { ArrowLeft: -LENS_STEP, ArrowDown: -LENS_STEP, ArrowRight: LENS_STEP, ArrowUp: LENS_STEP, PageDown: -0.5, PageUp: 0.5, Home: -1, End: 1 }
-    if (!(e.key in steps)) return
+    const now = edges()
+    if (!(e.key in steps) || !now) return
     e.preventDefault()
     takeOver()
-    moveTo(at + steps[e.key])
+    const width = now.r - now.l
+    moveTo(now.l + steps[e.key] * (1 - width), width)
+  }
+  // On an edge, an arrow key moves it to the next mark that way.
+  const onEdgeKey = (side) => (e) => {
+    const back = e.key === 'ArrowLeft' || e.key === 'ArrowDown'
+    const on = e.key === 'ArrowRight' || e.key === 'ArrowUp'
+    const now = edges()
+    if (!(back || on || e.key === 'Home' || e.key === 'End') || !now) return
+    e.preventDefault()
+    takeOver()
+    const { marks } = layoutOf(glass.current)
+    const open = openMarks(side, now, marks)
+    const to = e.key === 'Home' ? open[0]
+      : e.key === 'End' ? open[open.length - 1]
+        : back ? [...open].reverse().find((n) => marks[n] < now[side] - 1e-4)
+          : open.find((n) => marks[n] > now[side] + 1e-4)
+    if (to !== undefined) settle(side, to, now, marks)
   }
   // A click on the frost brings the lens there, its middle on the click.
   const bringTo = (e) => {
-    const room = travel()
-    if (room <= 0) return
+    const now = edges()
+    if (!now) return
     takeOver()
-    moveTo((e.clientX - glass.current.getBoundingClientRect().left - lens.current.offsetWidth / 2) / room)
+    const box = glass.current.getBoundingClientRect()
+    const width = now.r - now.l
+    moveTo((e.clientX - box.left) / box.width - width / 2, width)
   }
+
+  const room = span ? 1 - (span.r - span.l) : 1
+  const at = span ? (room > 1e-4 ? span.l / room : 0) : 1
+  const first = PHOTOS[clamp(ends.l, 0, PHOTOS.length - 1)]
+  const last = PHOTOS[clamp(ends.r, 1, PHOTOS.length) - 1]
+  const pull = { onPointerMove: drag, onPointerUp: release, onPointerCancel: release, onLostPointerCapture: release }
 
   return (
     <div className="about-photos" tabIndex={0} role="region" aria-label="Photos" style={{ '--ratios': PHOTOS.reduce((sum, photo) => sum + photo.w / photo.h, 0), '--gaps': PHOTOS.length - 1, '--first': PHOTOS[0].w / PHOTOS[0].h }}>
@@ -200,12 +328,23 @@ function PhotoRow() {
         <img key={photo.src} className="about-photo" src={photo.src} alt={photo.alt} width={photo.w} height={photo.h} style={{ '--ar': photo.w / photo.h }} loading="lazy" decoding="async" />
       ))}
       <p className="about-note">{LENS_NOTE}</p>
-      <div ref={glass} className={`about-glass${dragging ? ' is-dragging' : ''}${nudging ? ' is-nudging' : ''}`} style={{ '--lens-at': at }}>
+      <div
+        ref={glass}
+        className={`about-glass${hold ? ' is-held' : ''}${hold === 'move' ? ' is-dragging' : ''}${nudging ? ' is-nudging' : ''}`}
+        style={span ? { '--lens-left': `${span.l * 100}%`, '--lens-right': `${(1 - span.r) * 100}%` } : undefined}
+      >
         {bend && (
           <svg className="about-lens-defs" aria-hidden="true" focusable="false">
             <defs>
               <filter id="about-lens-bend" primitiveUnits="objectBoundingBox" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
-                <feImage href={bend.across} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="across" />
+                <feFlood floodColor="rgb(128,0,0)" result="still" />
+                <feImage href={RIM_LEFT} x="0" y="0" width={bend.rim} height="1" preserveAspectRatio="none" result="rimLeft" />
+                <feImage href={RIM_RIGHT} x={1 - bend.rim} y="0" width={bend.rim} height="1" preserveAspectRatio="none" result="rimRight" />
+                <feMerge result="across">
+                  <feMergeNode in="still" />
+                  <feMergeNode in="rimLeft" />
+                  <feMergeNode in="rimRight" />
+                </feMerge>
                 <feImage href={bend.down} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="down" />
                 <feComposite in="across" in2="down" operator="arithmetic" k2="1" k3="1" result="map" />
                 <feDisplacementMap in="SourceGraphic" in2="map" scale={bend.scale} xChannelSelector="R" yChannelSelector="G" result="bent" />
@@ -217,6 +356,20 @@ function PhotoRow() {
         <span className="about-frost about-frost-left" aria-hidden="true" onClick={bringTo} />
         <span className="about-frost about-frost-right" aria-hidden="true" onClick={bringTo} />
         <div
+          className="about-lens-edge about-lens-edge-left"
+          role="slider"
+          tabIndex={0}
+          aria-label="Lens left edge"
+          aria-orientation="horizontal"
+          aria-valuemin={0}
+          aria-valuemax={PHOTOS.length - 1}
+          aria-valuenow={clamp(ends.l, 0, PHOTOS.length - 1)}
+          aria-valuetext={`Starts at ${first.name}`}
+          onPointerDown={start('l')}
+          {...pull}
+          onKeyDown={onEdgeKey('l')}
+        />
+        <div
           ref={lens}
           className={`about-lens${bend ? ' bends' : ''}`}
           role="slider"
@@ -227,13 +380,24 @@ function PhotoRow() {
           aria-valuemax={100}
           aria-valuenow={Math.round(at * 100)}
           aria-valuetext={inView || undefined}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={release}
-          onPointerCancel={release}
-          onLostPointerCapture={release}
+          onPointerDown={start('move')}
+          {...pull}
           onKeyDown={onKeyDown}
-          onFocus={() => setInView(describe(at))}
+          onFocus={() => { const now = edges(); if (now) say(now) }}
+        />
+        <div
+          className="about-lens-edge about-lens-edge-right"
+          role="slider"
+          tabIndex={0}
+          aria-label="Lens right edge"
+          aria-orientation="horizontal"
+          aria-valuemin={1}
+          aria-valuemax={PHOTOS.length}
+          aria-valuenow={clamp(ends.r, 1, PHOTOS.length)}
+          aria-valuetext={`Ends at ${last.name}`}
+          onPointerDown={start('r')}
+          {...pull}
+          onKeyDown={onEdgeKey('r')}
         />
       </div>
     </div>
