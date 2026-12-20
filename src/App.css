@@ -857,7 +857,11 @@ html[data-lens="on"] .link-card {
   gap: 10px;
 }
 .social-list .social-chip { display: flex; flex: 1; min-width: 0; gap: 10px; }
-.social-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The label clips what runs past its box, so a long handle can end in an
+   ellipsis. Its line box has to be taller than the type for that reason: at
+   the chip's line-height of 1 the tails of "g" and "y" were cut off (Grant,
+   2026-12-20: "g is cut off"). */
+.social-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 20px; }
 
 /* A row's end: the copy button, a small round button. */
 .social-list .copy-email {
