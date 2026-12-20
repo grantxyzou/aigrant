@@ -374,7 +374,8 @@ const SocialLinks = () => (
 )
 
 // Grant's name, top left on Home and About. It reads "a product designer";
-// a semibold "ai" fades in over the "a" as the page scrolls (App's effect).
+// a semibold "ai" fades in over the "a" as the page starts to scroll (App's
+// effect), before the name has left.
 // The name at the top of Home and About. It scrolls away with the page, as a
 // case study's top does: only the controls float (Grant, 2026-12-14, "the
 // blur on the top bar is inconsistent with the rest of the page now").
@@ -508,21 +509,20 @@ export default function App(){
 
   useEffect(() => {
     // The header reads "a product designer" at the top of the page. A
-    // semibold "ai" fades in over the plain "a" with the scroll and is fully
-    // there by the project (BPM), where the AI work is; on About, by the end. The slot is always
+    // semibold "ai" fades in over the plain "a" as the page starts to scroll,
+    // and is fully there once the page has moved by that line's own height:
+    // the name scrolls away with the page, so the change has to finish while
+    // the line is still in view (Grant, 2026-12-20: "the scrolling showing AI
+    // Product designer text fails to display now"; it was timed to the
+    // projects, far below where the header leaves). The slot is always
     // the width of the semibold "ai", so the line never changes width; only
     // opacity moves (--ai, read by .header-a and .header-ai-full).
     const revealAi = () => {
       const slot = document.querySelector('.header-ai')
       if (!slot) return
-      const projectsSection = document.querySelector('#project')
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      const atProjects = projectsSection
-        ? projectsSection.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.55
-        : maxScroll
-      const end = Math.max(1, Math.min(atProjects, maxScroll))
+      const end = Math.max(1, slot.offsetHeight)
       const progress = Math.min(1, Math.max(0, window.scrollY / end))
-      // Eased in, so the top of the page stays a plain "a" for a while.
+      // Eased in, so the very top of the page stays a plain "a".
       slot.style.setProperty('--ai', Math.pow(progress, 1.5).toFixed(3))
     }
 
