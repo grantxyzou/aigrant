@@ -111,9 +111,8 @@ Wraps any inline text with:
 - No "AI story" button under answers: AI stories are switched off (Grant, 2026-12-04, `STORIES_ENABLED` in `src/config.js`)
 
 ### Sticky Header
-- Scrolled state: triggered at `scrollY > 50`
-- Backing when scrolled: the page colour and a 12px blur that both fade out over 40px below the header (`.header-sticky::before`, masked). No hard bottom edge: content dissolves as it passes under
-- Left: name + "a product designer". A semibold "ai" sits on top of the plain "a", invisible at the top of the page; as the page scrolls the two crossfade, and "ai" is fully there by the projects (BPM), where the AI work is. The slot is always as wide as the semibold "ai", so the line never changes width (`revealAi` in `src/App.jsx`, `.header-ai` in `src/App.css`)
+- Not sticky since 2026-12-14: the name is in the page and scrolls away with it, with no backing band; only the controls float
+- Left: name + "a product designer". A semibold "ai" sits on top of the plain "a", invisible at the top of the page; as the page starts to scroll the two crossfade, and "ai" is fully there once the page has moved by that line's own height, while the name is still in view (until 2026-12-20 it was timed to the projects, which a header that scrolls away never showed). The slot is always as wide as the semibold "ai", so the line never changes width (`revealAi` in `src/App.jsx`, `.header-ai` in `src/App.css`)
 - Right: AI toggle (will become Perspectives segmented control)
 
 ---
@@ -153,7 +152,7 @@ Wraps any inline text with:
 | A source link in the chat | The page changes at once behind the sheet; the sheet sliding away reveals it | 0.5s |
 | Docked chat (every page, wherever the bio card is on the side: 769px and wider) | The ask bar sits at the bottom of the left column, under the bio card on the homepage. Clicking it grows it upward into a chat card, and the bio card rises by the same distance, so the two stay one column. Closing reverses it. In a window too short for both, the bio fades out while the chat is open. The card stays open while pages change beside it. Case studies keep the left column for it: their text starts where the homepage's does | 0.4s |
 | Chat on the phone layout (768px and narrower, bio card on top) | A centred bar along the bottom and the sheet below | — |
-| "a" → "ai" in the header | Only opacity: a plain "a" fades out as a semibold "ai" fades in over it, tied to how far the page has scrolled | follows the scroll |
+| "a" → "ai" in the header | Only opacity: a plain "a" fades out as a semibold "ai" fades in over it, tied to the first line's height of scrolling, so it is done before the name leaves | follows the scroll |
 | Footer line | Types once when scrolled into view | — |
 
 Page changes use the browser's View Transitions API (`showPage` in `src/App.jsx`); a browser without it changes the page with no animation.
