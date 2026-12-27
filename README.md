@@ -38,7 +38,7 @@ The Azure Static Web App, its Front Door (`portfolio-fd-prod`) and the Azure Ope
 npm run dev           # Frontend only (Vite :5173); the chat shows "not available"
 npm run dev:all       # Site + API together (npx vercel dev, :3000)
 npm run build         # Production build → /dist
-npm run eval:chat     # Ten recruiter questions against the live chat
+npm run eval:chat     # 25 visitor questions against the live chat (about 5 minutes)
 npm run resume:pdf    # Remake public/Grant-Zou-Resume.pdf from the resume (Home, /) (needs Playwright with Chromium)
 ```
 
@@ -95,7 +95,7 @@ aigrant/
 ├── scripts/
 │   ├── export-knowledge.mjs      # Build step 1: pages + facts.json → api/_lib/*.generated.js
 │   ├── check-sources.mjs         # Build step 2: every citation points at a real section
-│   ├── eval-chat.mjs             # npm run eval:chat — 10 recruiter questions against a live chat
+│   ├── eval-chat.mjs             # npm run eval:chat — 25 visitor questions against a live chat
 │   └── og-card.html              # The link-preview card. Open at 1200×630 and screenshot → public/og.jpg
 │
 ├── vercel.json                   # Redirects (/bpm → /work/bpm), SPA routing, security headers
@@ -121,7 +121,7 @@ aigrant/
 
 **What it knows:** only what the site publishes, plus `api/_lib/facts.json`. `npm run build` first runs `scripts/export-knowledge.mjs`, which files every case-study section under the citation id whose anchor it sits below, and the homepage text (`src/profile.js`) under its own id, into `api/_lib/knowledge.generated.js`; the prompt carries that block. There is no hand-written copy of a fact to drift: change a page and the chat changes with the next build. A fact with no page goes in `api/_lib/facts.json`, and only once Grant has confirmed it.
 
-**Checking it:** `npm run eval:chat` asks the live chat the ten questions a recruiter asks and fails if an answer speaks as Grant, refuses, cites nothing, misses the email hand-off, or gives any other email. Pass a URL to test elsewhere (`npm run eval:chat -- https://<preview>.vercel.app`). Run it after every prompt or knowledge change has deployed. It uses ten of the ten questions a visitor gets per two minutes.
+**Checking it:** `npm run eval:chat` asks the live chat 25 questions: the ten a recruiter asks, then fifteen that follow how questions reach the chat (asked from a case study or About, as a follow-up, in Chinese, about the resume and how to reach Grant, and requests it should turn down). It fails if an answer speaks as Grant, refuses, cites nothing or the wrong page, misses the email hand-off, gives any other email, or runs past 120 words. Pass a URL to test elsewhere (`npm run eval:chat -- https://<preview>.vercel.app`), and a word after it to run only the questions that contain it. Run it after every prompt or knowledge change has deployed. Its questions are marked as Grant's own, so they don't count as visitors on `/insights`; a full run waits out the rate limit twice and takes about five minutes.
 
 **Rate limit:** 10 requests / 2 min per IP (in memory, per server instance — it slows a visitor down rather than guaranteeing a hard cap)
 

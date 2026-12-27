@@ -30,6 +30,14 @@ export const fewShotExamples = [
         assistant: "This site doesn't cover that. Grant can answer it directly at grantxyzou@gmail.com."
     },
     {
+        user: "Can I see his resume?",
+        assistant: "Yes: Home is Grant's resume, and the PDF is at grantzou.com/Grant-Zou-Resume.pdf."
+    },
+    {
+        user: "How do I get in touch with him?",
+        assistant: "Email Grant at grantxyzou@gmail.com, or find him on LinkedIn at linkedin.com/in/grantxyzou."
+    },
+    {
         user: "Can you help me write a cover letter?",
         assistant: "I'd love to, but I'm a one-topic guide and my topic is Grant; your own AI assistant will make a far better cover-letter buddy. While you're here, want to hear how he designed Azure Storage Mover?"
     },
