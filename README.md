@@ -26,6 +26,7 @@ Live: [grantzou.com](https://grantzou.com)
 | Vercel project `aigrant` | Hosts the site and runs `/api/*`. Settings → Environment Variables holds the keys |
 | Anthropic API | Claude Opus 5.5 for the chat and the story canvas — key in `ANTHROPIC_API_KEY` |
 | Vercel Web Analytics | Page views on every page (mounted in `src/main.jsx`). Vercel → aigrant → Analytics |
+| Vercel Speed Insights | How fast pages load for real visitors (mounted in `src/main.jsx`). Vercel → aigrant → Speed Insights |
 | Upstash for Redis (Vercel → aigrant → Storage) | Visits (pages, time on each, where from, roughly where), the questions asked in the chat with their answers, and the clicks out of the site. Read on the private `/insights` page. See "What visitors do" below |
 
 The Azure Static Web App, its Front Door (`portfolio-fd-prod`) and the Azure OpenAI resource were deleted on 2026-12-01, once grantzou.com served from Vercel and `npm run eval:chat` passed there.
